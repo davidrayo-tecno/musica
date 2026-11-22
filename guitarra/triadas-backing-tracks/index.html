@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tríadas sobre backing tracks · Práctica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#13100e;--panel:#1d1916;--panel2:#251f1b;--line:#3a312a;--text:#f3ebe1;--muted:#a8998a;--accent:#e8a33d;--root:#ef5b4c;--third:#3fa7d6;--fifth:#f2c14e;--ok:#7fd38b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 4px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cap{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:6px;font-weight:500}
+.exlist{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.ex{flex:none;width:168px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px;text-align:left;color:var(--text);font:inherit;cursor:pointer;position:relative}
+.ex .num{font-family:"DM Mono",monospace;font-size:11px;color:var(--muted)}
+.ex .t{font-size:14px;font-weight:700;line-height:1.2;margin-top:2px}
+.ex .lv{font-size:11px;color:var(--muted);margin-top:4px}
+.ex.on{border-color:var(--accent);background:#2c2219;box-shadow:0 0 0 1px var(--accent) inset}
+.ex .done{position:absolute;top:8px;right:9px;font-size:11px;color:var(--ok);font-family:"DM Mono",monospace}
+.exinfo{margin-top:12px;display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media(max-width:820px){.exinfo{grid-template-columns:1fr}}
+.exinfo h2{margin:0 0 6px;font-size:20px}
+.goal{color:var(--muted);font-size:14px;margin:0 0 8px}
+.steps{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+.steps li{margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-family:"DM Mono",monospace;font-size:12px;padding:3px 8px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.player{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+@media(max-width:820px){.player{grid-template-columns:1fr}}
+.transport{display:flex;align-items:center;gap:10px}
+.playbtn{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:#1b1206;font-size:24px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 24px rgba(232,163,61,.25)}
+.playbtn.stop{background:#ef5b4c;color:#fff}
+.bpmbox{display:flex;align-items:center;gap:6px}
+.bpmbox button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:18px;cursor:pointer}
+.bpm{font-family:"DM Mono",monospace;font-size:26px;font-weight:500;min-width:52px;text-align:center}
+.bpm small{display:block;font-size:10px;color:var(--muted);letter-spacing:.1em}
+.now{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.nowbox .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.nowbox .nm{font-size:48px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.nowbox .dg{font-family:"DM Mono",monospace;color:var(--accent);font-size:15px;margin-left:6px}
+.nowbox .iv{font-size:13px;color:var(--muted);margin-top:3px}
+.nextbox .nm{font-size:26px;color:#cdbda9}
+.beats{display:flex;gap:8px;margin-top:8px}
+.beats i{width:16px;height:16px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);transition:background .05s}
+.beats i.on{background:var(--accent);border-color:var(--accent)}
+.beats i.on.first{background:#fff}
+.stats{font-family:"DM Mono",monospace;font-size:13px;color:var(--muted);text-align:right;line-height:1.6}
+.stats b{color:var(--text);font-weight:500}
+.count{font-size:15px;color:var(--accent);font-weight:700;min-height:20px;margin-top:4px}
+.pattern{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pgrid{display:grid;gap:3px;flex:1;min-width:260px}
+.pc{height:34px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-family:"DM Mono",monospace;font-size:11px;color:var(--muted)}
+.pc.beat{border-color:#5a4c40}
+.pc.hit{background:#3b2b18;color:var(--accent);border-color:#6b4b22;font-weight:500}
+.pc.cur{outline:2px solid #fff;outline-offset:-1px}
+.pc.hit.cur{background:var(--accent);color:#1b1206}
+.pname{font-size:13px;color:var(--muted);min-width:150px}
+.pname b{color:var(--text);display:block;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font:inherit;font-size:13px;color:var(--text);cursor:pointer}
+.chip span{font-family:"DM Mono",monospace;font-size:10.5px;color:var(--muted);margin-right:4px}
+.chip.on{border-color:var(--accent);background:#2c2219}
+.boardWrap{margin-top:12px;overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:linear-gradient(#1a1512,#120f0d);position:relative;-webkit-overflow-scrolling:touch}
+#board{display:block;width:100%;min-width:860px;height:auto}
+.reveal{position:absolute;right:10px;top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 2px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.settings{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+select,input[type=text]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 9px;font:inherit;font-size:14px;outline:none;max-width:100%}
+input[type=text]{width:100%;font-family:"DM Mono",monospace;font-size:15px}
+select:focus,input:focus{border-color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{background:var(--panel2);color:var(--muted);border:0;border-right:1px solid var(--line);padding:8px 10px;font-family:"DM Mono",monospace;font-size:13px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#1b1206;font-weight:500}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none;margin:6px 0}
+.toggle input{accent-color:var(--accent);width:17px;height:17px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.mix{display:grid;grid-template-columns:70px 1fr;gap:4px 8px;align-items:center;font-size:13px;color:var(--muted)}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.ok{border-color:#3d6a44;color:var(--ok)}
+.err{color:#ff8a7a;font-size:12px;margin-top:4px}
+.h3{font-size:15px;margin:22px 0 8px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:14px}
+.note code{font-family:"DM Mono",monospace;color:var(--text);background:var(--panel2);padding:1px 5px;border-radius:5px}
+.progress{font-size:13px;color:var(--muted);margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tríadas sobre <span>backing tracks</span></h1>
+  <p class="sub">Elige un ejercicio, dale al play y toca la tríada que marca el mástil a tiempo con la base. Todo suena en tu navegador.</p>
+
+  <span class="cap">Ejercicios</span>
+  <div class="exlist" id="exlist"></div>
+
+  <div class="exinfo">
+    <div class="card" id="exText"></div>
+    <div class="card">
+      <span class="cap">Cómo saber que lo tienes</span>
+      <ul class="steps" style="padding-left:18px" id="exCheck"></ul>
+      <div class="progress" id="progress"></div>
+    </div>
+  </div>
+
+  <div class="card player">
+    <div class="transport">
+      <button class="playbtn" id="play" aria-label="Reproducir">▶</button>
+      <div class="bpmbox">
+        <button id="bpmDown" aria-label="Bajar tempo">−</button>
+        <div class="bpm"><span id="bpmVal">80</span><small>BPM</small></div>
+        <button id="bpmUp" aria-label="Subir tempo">+</button>
+      </div>
+    </div>
+    <div>
+      <div class="now">
+        <div class="nowbox"><div class="lbl">Ahora</div><div><span class="nm" id="nowName">–</span><span class="dg" id="nowDeg"></span></div><div class="iv" id="nowInv"></div></div>
+        <div class="nowbox nextbox"><div class="lbl">Siguiente</div><div><span class="nm" id="nextName">–</span><span class="dg" id="nextDeg"></span></div><div class="iv" id="nextInv"></div></div>
+      </div>
+      <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="pattern">
+    <div class="pname" id="pname"></div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="boardWrap" id="boardWrap">
+    <svg id="board" viewBox="0 0 1100 228" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--root)"></i>R fundamental</span>
+    <span><i style="background:var(--third)"></i>3 tercera</span>
+    <span><i style="background:var(--fifth)"></i>5 quinta</span>
+    <span><i style="border:1.5px dashed #e8a33d"></i>siguiente acorde</span>
+    <span><i style="background:#fff"></i>cuerda que toca ahora</span>
+  </div>
+
+  <h3 class="h3">Ajustes del ejercicio</h3>
+  <div class="card settings">
+    <div>
+      <span class="cap">Tonalidad</span>
+      <div class="row"><select id="keyRoot"></select><select id="mode"></select></div>
+      <span class="cap" style="margin-top:12px">Grados</span>
+      <input type="text" id="prog" spellcheck="false" autocomplete="off">
+      <div class="err" id="err"></div>
+      <span class="cap" style="margin-top:12px">Compases por acorde</span>
+      <div class="seg" id="bpc"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div>
+    </div>
+    <div>
+      <span class="cap">Estilo de la base</span>
+      <select id="style"></select>
+      <span class="cap" style="margin-top:12px">Patrón de mano derecha</span>
+      <select id="pattern"></select>
+      <span class="cap" style="margin-top:12px">Ver la posición</span>
+      <select id="hide">
+        <option value="never">Siempre visible</option>
+        <option value="half">Se muestra a mitad de compás</option>
+        <option value="always">Oculta (toca «Mostrar»)</option>
+      </select>
+    </div>
+    <div>
+      <span class="cap">Cuerdas</span>
+      <div class="seg" id="sets"></div>
+      <label class="toggle"><input type="checkbox" id="rotate"> Cambiar de grupo cada vuelta</label>
+      <span class="cap" style="margin-top:8px">Zona del mástil · traste <span id="zoneVal"></span></span>
+      <input type="range" id="zone" min="0" max="13">
+      <span class="cap" style="margin-top:8px">Notación</span>
+      <div class="seg" id="notation"><button data-v="latin">Do Re Mi</button><button data-v="en">C D E</button></div>
+    </div>
+    <div>
+      <span class="cap">Mezcla</span>
+      <div class="mix">
+        <span>Batería</span><input type="range" min="0" max="100" id="vDrums">
+        <span>Bajo</span><input type="range" min="0" max="100" id="vBass">
+        <span>Teclado</span><input type="range" min="0" max="100" id="vKeys">
+        <span>Guitarra</span><input type="range" min="0" max="100" id="vGtr">
+      </div>
+      <label class="toggle"><input type="checkbox" id="trainer"> Subir 5 BPM cada 2 vueltas</label>
+      <label class="toggle"><input type="checkbox" id="countin"> Cuenta de entrada</label>
+      <button class="btn" id="reset" style="margin-top:4px">Restablecer este ejercicio</button>
+    </div>
+  </div>
+  <p class="note">«Guitarra» es una guía que toca el patrón por ti: súbela para escuchar cómo debe sonar y bájala a 0 cuando toques tú. Grados: mayúscula = mayor (<code>IV</code>), minúscula = menor (<code>vi</code>), <code>°</code> disminuido, <code>bVII</code> prestado; o números <code>1 4 5</code>. En iPhone, si no oyes nada, quita el modo silencio. Atajo: <code>espacio</code> para reproducir o parar.</p>
+</div>
+
+<script>
+(function(){
+/* ================= teoría ================= */
+const LET_EN=['C','D','E','F','G','A','B'], LET_LAT=['Do','Re','Mi','Fa','Sol','La','Si'];
+const NAT=[0,2,4,5,7,9,11];
+const OPEN={1:64,2:59,3:55,4:50,5:45,6:40};
+const STR_LETTER={1:2,2:6,3:4,4:1,5:5,6:2};
+const SETS={'123':[3,2,1],'234':[4,3,2],'345':[5,4,3],'456':[6,5,4]};
+const ROT=['456','345','234','123'];
+const MAXF=15;
+const MODES={major:{name:'Mayor',iv:[0,2,4,5,7,9,11]},minor:{name:'Menor natural',iv:[0,2,3,5,7,8,10]},harmonic:{name:'Menor armónica',iv:[0,2,3,5,7,8,11]},dorian:{name:'Dórico',iv:[0,2,3,5,7,9,10]},mixolydian:{name:'Mixolidio',iv:[0,2,4,5,7,9,10]}};
+const QUAL={maj:{iv:[0,4,7],suf:''},min:{iv:[0,3,7],suf:'m'},dim:{iv:[0,3,6],suf:'°'},aug:{iv:[0,4,8],suf:'+'}};
+const ROLE=['R','3','5'], ROLEHEX=['#ef5b4c','#3fa7d6','#f2c14e'];
+const INVNAME=['Estado fundamental','1ª inversión','2ª inversión'];
+const KEYS=[[0,0],[0,1],[1,-1],[1,0],[1,1],[2,-1],[2,0],[3,0],[3,1],[4,-1],[4,0],[4,1],[5,-1],[5,0],[5,1],[6,-1],[6,0]];
+const mod=(n,m)=>((n%m)+m)%m;
+const accStr=a=>a===0?'':a===1?'♯':a===-1?'♭':a===2?'𝄪':a===-2?'𝄫':'';
+const letters=()=>S.notation==='latin'?LET_LAT:LET_EN;
+const nm=sp=>letters()[sp.letter]+accStr(sp.acc);
+function spell(letter,pc){let a=mod(pc-NAT[letter],12);if(a>6)a-=12;return{letter,acc:a,pc:mod(pc,12)}}
+function keyObj(){const[l,a]=S.key.split(',').map(Number);return{l,a,pc:mod(NAT[l]+a,12)}}
+const ROMAN={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7};
+function parseProg(text){
+  const toks=text.replace(/[–—]/g,' ').split(/[\s,|]+|-(?=\S)/).filter(Boolean);const out=[],bad=[];
+  for(const t of toks){
+    const m=t.match(/^([b♭#♯]?)(vii|iii|iv|vi|ii|v|i|[1-7])(°|º|o|dim|\+|aug|m|M)?$/i);
+    if(!m){bad.push(t);continue}
+    const num=m[2],suf=m[3]||'',alt=/[b♭]/i.test(m[1])?-1:(m[1]?1:0),arabic=/[1-7]/.test(num);
+    const deg=arabic?+num:ROMAN[num.toLowerCase()];let q=null;
+    if(/^(°|º|o|dim)$/i.test(suf))q='dim';else if(/^(\+|aug)$/i.test(suf))q='aug';else if(suf==='m')q='min';else if(suf==='M')q='maj';else if(!arabic)q=num===num.toUpperCase()?'maj':'min';
+    out.push({deg,alt,q});
+  }
+  return{out,bad};
+}
+function buildChord(tok){
+  const K=keyObj(),sc=MODES[S.mode].iv,i=tok.deg-1,rootLetter=(K.l+i)%7,rootPc=mod(K.pc+sc[i]+tok.alt,12);
+  let q=tok.q;
+  if(!q){if(tok.alt!==0)q='maj';else{const t=mod(sc[(i+2)%7]-sc[i],12),f=mod(sc[(i+4)%7]-sc[i],12);q=(t===4&&f===7)?'maj':(t===3&&f===7)?'min':(t===3&&f===6)?'dim':(t===4&&f===8)?'aug':'maj'}}
+  const iv=QUAL[q].iv,notes=[0,1,2].map(k=>spell((rootLetter+2*k)%7,rootPc+iv[k]));
+  const R=['I','II','III','IV','V','VI','VII'][i];
+  const roman=(tok.alt<0?'♭':tok.alt>0?'♯':'')+((q==='maj'||q==='aug')?R:R.toLowerCase())+(q==='dim'?'°':q==='aug'?'+':'');
+  return{q,iv,rootPc,notes,pcs:notes.map(n=>n.pc),roman,name:()=>nm(notes[0])+QUAL[q].suf};
+}
+function voicings(ch,set){
+  const res=[];
+  for(let r=0;r<3;r++){
+    const tones=[r,(r+1)%3,(r+2)%3];
+    const opts=set.map((s,k)=>{const f0=mod(ch.pcs[tones[k]]-OPEN[s],12);const a=[f0];if(f0+12<=MAXF)a.push(f0+12);return a});
+    for(const a of opts[0])for(const b of opts[1])for(const c of opts[2]){
+      const fr=[a,b,c],mi=fr.map((f,k)=>OPEN[set[k]]+f);
+      if(!(mi[0]<mi[1]&&mi[1]<mi[2]&&mi[2]-mi[0]<12))continue;
+      if(Math.max(...fr)-Math.min(...fr)>5)continue;
+      res.push({frets:fr,tones,inv:r,midi:mi,avg:(a+b+c)/3,key:fr.join('-')});
+    }
+  }
+  return res;
+}
+const move=(u,v)=>u.frets.reduce((s,f,k)=>s+Math.abs(f-v.frets[k]),0);
+function solve(chs,set,z){
+  const C=chs.map(ch=>voicings(ch,set));if(!C.length)return[];
+  let cost=C[0].map(v=>Math.abs(v.avg-z));const back=[];
+  for(let i=1;i<C.length;i++){const nc=[],bk=[];C[i].forEach(v=>{let best=Infinity,bj=0;C[i-1].forEach((u,j)=>{const c=cost[j]+move(u,v);if(c<best-1e-9){best=c;bj=j}});nc.push(best+0.15*Math.abs(v.avg-z));bk.push(bj)});cost=nc;back.push(bk)}
+  let j=0;cost.forEach((c,k)=>{if(c<cost[j])j=k});const p=[C[C.length-1][j]];
+  for(let i=C.length-2;i>=0;i--){j=back[i][j];p.unshift(C[i][j])}
+  return p;
+}
+
+/* ================= patrones y estilos ================= */
+// hits: [paso, objetivo] objetivo: 'all' o 0/1/2 = cuerda grave/media/aguda del grupo
+const PATTERNS={
+  redonda:{name:'Redonda',desc:'1 golpe por compás',grid:8,hits:[[0,'all']]},
+  blancas:{name:'Blancas',desc:'tiempos 1 y 3',grid:8,hits:[[0,'all'],[4,'all']]},
+  negras:{name:'Negras',desc:'los 4 tiempos',grid:8,hits:[[0,'all'],[2,'all'],[4,'all'],[6,'all']]},
+  corcheas:{name:'Corcheas',desc:'abajo-arriba constante',grid:8,hits:[0,1,2,3,4,5,6,7].map(s=>[s,'all'])},
+  charleston:{name:'Charleston',desc:'1 y la «y» del 2',grid:8,hits:[[0,'all'],[3,'all']]},
+  contra:{name:'Contratiempos',desc:'solo las «y»',grid:8,hits:[[1,'all'],[3,'all'],[5,'all'],[7,'all']]},
+  arpegio:{name:'Arpegio G-M-A-M',desc:'una cuerda por corchea',grid:8,hits:[[0,0],[1,1],[2,2],[3,1],[4,0],[5,1],[6,2],[7,1]]},
+  arpegio2:{name:'Arpegio A-M-G + golpe',desc:'baja y rasguea',grid:8,hits:[[0,2],[1,1],[2,0],[4,'all'],[6,2],[7,1]]},
+  funk:{name:'Funk en semicorcheas',desc:'golpes cortos, mano sin parar',grid:16,hits:[[0,'all'],[3,'all'],[6,'all'],[10,'all'],[12,'all']]},
+  shuffle:{name:'Shuffle',desc:'1 y la «y» swing del 2',grid:12,hits:[[0,'all'],[5,'all'],[6,'all'],[11,'all']]},
+  shuffleNeg:{name:'Shuffle negras',desc:'4 golpes con swing',grid:12,hits:[[0,'all'],[3,'all'],[6,'all'],[9,'all']]}
+};
+// drums: k kick, s snare, g ghost, h hat, o open hat, c click  | bass: [paso, intervalo(0/'5'/12/...), duración en pasos]
+const STYLES={
+  balada:{name:'Balada pop',grid:16,d:{k:[0,10],s:[8],h:[0,4,8,12]},bass:[[0,0,10],[10,0,6]],keys:1},
+  rock:{name:'Pop / rock',grid:16,d:{k:[0,8,10],s:[4,12],h:[0,2,4,6,8,10,12,14]},bass:[[0,0,2],[2,0,2],[4,0,2],[6,0,2],[8,0,2],[10,0,2],[12,0,2],[14,0,2]],keys:1},
+  funk:{name:'Funk',grid:16,d:{k:[0,3,10],s:[4,12],g:[7,9,14],h:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},bass:[[0,0,1],[3,12,1],[6,0,1],[10,0,1],[11,12,1],[14,'5',1]],keys:0.5},
+  shuffle:{name:'Shuffle / blues',grid:12,d:{k:[0,6],s:[3,9],h:[0,2,3,5,6,8,9,11]},bass:[[0,0,2],[2,0,1],[3,'5',2],[5,'5',1],[6,12,2],[8,12,1],[9,'5',2],[11,'5',1]],keys:1},
+  metro:{name:'Solo metrónomo',grid:16,d:{c:[0,4,8,12]},bass:[],keys:0}
+};
+
+/* ================= ejercicios ================= */
+const EX=[
+ {id:'e1',t:'Redondas en las agudas',lv:'Nivel 1',key:'4,0',mode:'major',prog:'I V vi IV',bpc:1,style:'balada',bpm:70,set:'123',zone:3,pattern:'redonda',hide:'never',rotate:false,
+  goal:'Cambiar de tríada a tiempo, sin cortar el compás, en las cuerdas 1-2-3.',
+  steps:['Escucha una vuelta con la guitarra guía alta para tener el sonido en la cabeza.','Toca la tríada en el tiempo 1 y déjala sonar todo el compás.','En el tiempo 4 mira el contorno punteado: ahí va tu mano. Muévete justo antes del 1.','Cuando salga limpio, baja la guitarra guía a 0 y toca tú solo.'],
+  check:['Las tres cuerdas suenan, ninguna apagada.','El acorde entra exactamente con el bombo del 1.','Dos vueltas seguidas sin parar.']},
+ {id:'e2',t:'Negras y cambios limpios',lv:'Nivel 1',key:'0,0',mode:'major',prog:'I vi IV V',bpc:1,style:'rock',bpm:80,set:'234',zone:5,pattern:'negras',hide:'never',rotate:false,
+  goal:'Mantener el pulso con la mano derecha mientras la izquierda cambia de forma.',
+  steps:['Golpe hacia abajo en cada tiempo, en las cuerdas 2-3-4.','El golpe del 4 es el más difícil: suéltalo un poco antes para llegar al siguiente acorde.','Las notas que no se mueven entre acordes son tu ancla: no levantes ese dedo.'],
+  check:['No hay silencio entre el 4 y el 1.','Ningún golpe se adelanta ni se retrasa respecto al charles.','Subes a 95 BPM y sigue limpio.']},
+ {id:'e3',t:'Arpegio por cuerdas',lv:'Nivel 2',key:'1,0',mode:'major',prog:'I IV V IV',bpc:1,style:'balada',bpm:72,set:'123',zone:7,pattern:'arpegio',hide:'never',rotate:false,
+  goal:'Separar las notas de la tríada: grave, media, aguda, media.',
+  steps:['Pisa la forma completa y deja que suenen las notas mientras arpegias.','El punto blanco en el mástil indica qué cuerda toca en cada momento.','Alterna púa abajo-arriba o usa dedos p-i-m-i.'],
+  check:['Cada nota suena igual de fuerte.','Las notas se superponen (no se apagan) dentro del compás.','Cambias de forma sin romper la cadena de corcheas.']},
+ {id:'e4',t:'Conducción de voces ii–V–I',lv:'Nivel 2',key:'0,0',mode:'major',prog:'ii V I vi',bpc:1,style:'balada',bpm:76,set:'234',zone:7,pattern:'blancas',hide:'never',rotate:false,
+  goal:'Moverte lo mínimo: casi siempre basta con mover una o dos notas un traste o dos.',
+  steps:['Todo ocurre alrededor del traste 7: no saltes de zona.','Antes de tocar, fíjate qué dedo se queda quieto en cada cambio.','Canta la nota más aguda de cada acorde: forma una pequeña melodía.'],
+  check:['La mano no se desplaza más de 2 trastes en ningún cambio.','Puedes cantar la melodía de la voz aguda.','Repite en la zona del traste 3 (ajuste «Zona del mástil»).']},
+ {id:'e5',t:'Contratiempos',lv:'Nivel 2',key:'0,0',mode:'major',prog:'vi IV I V',bpc:1,style:'rock',bpm:84,set:'123',zone:8,pattern:'contra',hide:'never',rotate:false,
+  goal:'Tocar solo en las «y» (entre los tiempos), con golpe corto hacia arriba.',
+  steps:['Marca el tiempo con el pie y toca justo entre pisada y pisada.','Golpe corto: tras rasguear, afloja la presión de la mano izquierda para cortar el sonido.','Si te pierdes, cuenta en voz alta «1 y 2 y 3 y 4 y» y toca en cada «y».'],
+  check:['Los golpes caen entre los charles, no encima.','El sonido es corto y seco.','Aguantas 4 vueltas sin caer en el tiempo.']},
+ {id:'e6',t:'Funk en las agudas',lv:'Nivel 3',key:'2,0',mode:'dorian',prog:'i IV',bpc:2,style:'funk',bpm:94,set:'123',zone:9,pattern:'funk',hide:'never',rotate:false,
+  goal:'Tríadas pequeñas y percusivas sobre un groove de funk.',
+  steps:['La mano derecha no para: semicorcheas continuas arriba-abajo.','Solo aprietas la forma en los pasos marcados; el resto, rasgueo apagado.','Truco funk: entra a la forma desde un traste por debajo con un pequeño deslizamiento.'],
+  check:['Los golpes marcados suenan, los demás son solo «chk».','El groove no se acelera.','Lo tocas a 100 BPM.']},
+ {id:'e7',t:'Blues de 12 compases',lv:'Nivel 3',key:'5,0',mode:'major',prog:'I I I I IV IV I I V IV I V',bpc:1,style:'shuffle',bpm:88,set:'234',zone:5,pattern:'shuffle',hide:'never',rotate:false,
+  goal:'Acompañar un blues en La con tríadas y sensación de swing.',
+  steps:['Tres acordes (La, Re, Mi) en las cuerdas 2-3-4.','Golpe en el 1 y en la «y» del 2, con swing: largo-corto.','Sigue la forma de 12 compases: los chips de abajo muestran dónde estás.'],
+  check:['Sabes en qué compás estás sin mirar los chips.','El swing se mantiene (no se vuelve recto).','Pruébalo luego con el patrón «Shuffle negras».']},
+ {id:'e8',t:'Recorre los 4 grupos',lv:'Nivel 3',key:'4,0',mode:'major',prog:'I V vi IV',bpc:1,style:'rock',bpm:76,set:'456',zone:5,pattern:'blancas',hide:'never',rotate:true,
+  goal:'Tocar la misma progresión en todos los grupos de cuerdas: 4-5-6, 3-4-5, 2-3-4 y 1-2-3.',
+  steps:['Cada vuelta, el grupo de cuerdas sube uno.','Fíjate en que las formas cambian sobre todo al cruzar las cuerdas 2 y 3, por la afinación.','Quédate siempre en la misma zona del mástil.'],
+  check:['Haces las 4 vueltas sin parar.','Sabes decir qué inversión estás tocando en cada acorde.','Repite empezando en otra zona.']},
+ {id:'e9',t:'Modo memoria',lv:'Nivel 4',key:'3,0',mode:'major',prog:'vi IV I V',bpc:1,style:'balada',bpm:72,set:'234',zone:5,pattern:'negras',hide:'half',rotate:false,
+  goal:'Encontrar la tríada tú solo: la posición se oculta y aparece a mitad de compás para que compruebes.',
+  steps:['Lee el grado y el nombre del acorde, piensa en la nota fundamental y busca la forma más cercana.','A mitad de compás aparece la solución: compara.','Cuando aciertes casi siempre, cambia «Ver la posición» a «Oculta».'],
+  check:['Aciertas antes de que aparezca la solución en 3 de cada 4 acordes.','La guitarra guía está a 0.','Lo consigues en otra tonalidad.']},
+ {id:'e10',t:'Cadencia andaluza',lv:'Nivel 4',key:'5,0',mode:'minor',prog:'i VII VI V',bpc:1,style:'rock',bpm:90,set:'123',zone:5,pattern:'arpegio2',hide:'never',rotate:false,
+  goal:'La progresión descendente más reconocible en menor: Lam, Sol, Fa, Mi.',
+  steps:['Arpegio de aguda a grave y luego un golpe en el 3.','Observa que la voz aguda baja por grados.','El acorde de Mi mayor (V) lleva Sol♯: es la nota que tira hacia La.'],
+  check:['La voz aguda desciende sin saltos.','El Sol♯ del V suena claro.','Tócalo después en las cuerdas 2-3-4.']}
+];
+
+/* ================= estado ================= */
+const DEF_MIX={vDrums:70,vBass:70,vKeys:45,vGtr:55};
+let S={ex:'e1',notation:'latin',trainer:false,countin:true,...DEF_MIX};
+let PROG={};
+try{const s=JSON.parse(localStorage.getItem('triadas-practica')||'null');if(s){Object.assign(S,s.S||{});PROG=s.P||{}}}catch(e){}
+function save(){try{localStorage.setItem('triadas-practica',JSON.stringify({S,P:PROG}))}catch(e){}}
+function loadEx(id,keepSaved){
+  const e=EX.find(x=>x.id===id)||EX[0];S.ex=e.id;
+  const custom=keepSaved&&S.custom&&S.custom[e.id];
+  Object.assign(S,{key:e.key,mode:e.mode,prog:e.prog,bpc:e.bpc,style:e.style,bpm:e.bpm,set:e.set,zone:e.zone,pattern:e.pattern,hide:e.hide,rotate:e.rotate},custom||{});
+}
+function saveCustom(){
+  S.custom=S.custom||{};
+  const {key,mode,prog,bpc,style,bpm,set,zone,pattern,hide,rotate}=S;
+  S.custom[S.ex]={key,mode,prog,bpc,style,bpm,set,zone,pattern,hide,rotate};save();
+}
+loadEx(S.ex,true);
+
+let chords=[],paths={},bars=[];
+let viewIdx=0;
+function recompute(){
+  const{out,bad}=parseProg(S.prog);
+  $('err').textContent=bad.length?'No reconozco: '+bad.join(', '):(out.length?'':'Escribe al menos un grado.');
+  chords=out.map(buildChord);
+  paths={};Object.keys(SETS).forEach(k=>paths[k]=solve(chords,SETS[k],+S.zone));
+  bars=[];chords.forEach((c,i)=>{for(let b=0;b<S.bpc;b++)bars.push(i)});
+  if(viewIdx>=chords.length)viewIdx=0;
+}
+
+/* ================= audio ================= */
+let actx=null,master=null,bus={},noiseBuf=null;
+function initAudio(){
+  if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();const len=actx.sampleRate;noiseBuf=actx.createBuffer(1,len,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}
+  if(actx.state==='suspended')actx.resume();
+  if(master){try{master.disconnect()}catch(e){}}
+  const comp=actx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  master=actx.createGain();master.gain.value=0.9;master.connect(comp);comp.connect(actx.destination);
+  ['drums','bass','keys','gtr'].forEach(k=>{bus[k]=actx.createGain();bus[k].connect(master)});
+  applyMix();
+}
+function applyMix(){if(!bus.drums)return;bus.drums.gain.value=(S.vDrums/100)*1.0;bus.bass.gain.value=(S.vBass/100)*0.9;bus.keys.gain.value=(S.vKeys/100)*0.8;bus.gtr.gain.value=(S.vGtr/100)*1.0}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function env(g,t,peak,att,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
+function noise(t,dur,type,freq,peak,dest,q){const s=actx.createBufferSource();s.buffer=noiseBuf;const f=actx.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=actx.createGain();env(g,t,peak,0.002,dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+0.05)}
+function kick(t){const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+0.12);env(g,t,1,0.003,0.32);o.connect(g);g.connect(bus.drums);o.start(t);o.stop(t+0.4)}
+function snare(t,v=1){noise(t,0.16*v,'highpass',1300,0.45*v,bus.drums);const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(140,t+0.08);env(g,t,0.3*v,0.002,0.08);o.connect(g);g.connect(bus.drums);o.start(t);o.stop(t+0.15)}
+function hat(t,v=1){noise(t,0.035,'highpass',7500,0.16*v,bus.drums)}
+function click(t,hi){const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=hi?1760:1180;env(g,t,0.18,0.001,0.04);const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=hi?1760:1180;o.connect(f);f.connect(g);g.connect(bus.drums);o.start(t);o.stop(t+0.08)}
+function bassNote(t,midi,dur){const o=actx.createOscillator(),o2=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();o.type='sawtooth';o2.type='sine';o.frequency.value=hz(midi);o2.frequency.value=hz(midi);f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(260,t+0.25);f.Q.value=2;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);g.gain.setValueAtTime(0.42,t+Math.max(0.02,dur-0.05));g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.04);
+  const g2=actx.createGain();g2.gain.value=0.6;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(bus.bass);o.start(t);o2.start(t);o.stop(t+dur+0.1);o2.stop(t+dur+0.1)}
+function pad(t,midis,dur,lvl){midis.forEach(m=>{[0,-6].forEach(det=>{const o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();o.type='triangle';o.frequency.value=hz(m);o.detune.value=det;f.type='lowpass';f.frequency.value=1600;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045*lvl,t+0.08);g.gain.setValueAtTime(0.04*lvl,t+dur-0.12);g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.15);o.connect(f);f.connect(g);g.connect(bus.keys);o.start(t);o.stop(t+dur+0.2)})})}
+function pluck(t,midi,dur){const o=actx.createOscillator(),o2=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();o.type='triangle';o2.type='sawtooth';o.frequency.value=hz(midi);o2.frequency.value=hz(midi)*1.003;
+  f.type='lowpass';f.frequency.setValueAtTime(3800,t);f.frequency.exponentialRampToValueAtTime(800,t+0.6);env(g,t,0.17,0.004,Math.max(0.15,dur));const g2=actx.createGain();g2.gain.value=0.3;
+  o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(bus.gtr);o.start(t);o2.start(t);o.stop(t+dur+0.3);o2.stop(t+dur+0.3)}
+
+/* ================= secuenciador ================= */
+let playing=false,timer=null,raf=null,queue=[],nextBarT=0,barNo=0,laps=0,setNow=S.set;
+let disp={chordIdx:0,set:S.set,beat:-1,pstep:-1,active:null,reveal:true,counting:false};
+function currentSetForLap(lap){if(!S.rotate)return S.set;const st=ROT.indexOf(S.set);return ROT[mod((st<0?0:st)+lap,4)]}
+
+function scheduleBar(n,t0){
+  const beat=60/S.bpm, barDur=beat*4;
+  if(n<0){ // cuenta
+    for(let b=0;b<4;b++){click(t0+b*beat,b===0);queue.push({t:t0+b*beat,type:'count',beat:b})}
+    return barDur;
+  }
+  const bi=n%bars.length, lap=Math.floor(n/bars.length);
+  if(bi===0&&n>0){
+    if(S.trainer&&lap%2===0){S.bpm=Math.min(200,S.bpm+5)}
+    queue.push({t:t0,type:'lap',lap,bpm:S.bpm});
+  }
+  const b2=60/S.bpm,bd=b2*4;
+  const set=currentSetForLap(lap);
+  const ci=bars[bi], ch=chords[ci], v=paths[set][ci];
+  const st=STYLES[S.style], sd=bd/st.grid;
+  const d=st.d;
+  (d.k||[]).forEach(s=>kick(t0+s*sd));
+  (d.s||[]).forEach(s=>snare(t0+s*sd));
+  (d.g||[]).forEach(s=>snare(t0+s*sd,0.3));
+  (d.h||[]).forEach(s=>hat(t0+s*sd,s%(st.grid/4)===0?1:0.6));
+  (d.c||[]).forEach(s=>click(t0+s*sd,s===0));
+  const bassRoot=28+mod(ch.rootPc-4,12);
+  st.bass.forEach(([s,iv,len])=>{const semi=iv==='5'?ch.iv[2]:iv;bassNote(t0+s*sd,bassRoot+semi,len*sd*0.95)});
+  if(st.keys){const pm=ch.pcs.map(pc=>55+mod(pc-7,12)).sort((a,b)=>a-b);pad(t0,pm,bd*0.97,st.keys)}
+  const P=PATTERNS[S.pattern], ps=bd/P.grid;
+  P.hits.forEach(([s,tg],hi)=>{
+    const t=t0+s*ps; const nextS=(P.hits[hi+1]?P.hits[hi+1][0]:P.grid);const dur=(S.pattern==='funk'||S.pattern==='contra')?ps*0.9:Math.max(ps,(nextS-s)*ps);
+    if(tg==='all')v.midi.forEach((m,k)=>pluck(t+k*0.012,m,tg==='all'&&P.grid===8&&P.hits.length<=2?bd*0.6:dur));
+    else pluck(t,v.midi[tg],ps*(P.grid===8?3:2));
+  });
+  // eventos de interfaz
+  queue.push({t:t0,type:'bar',ci,set,bi,lap});
+  for(let b=0;b<4;b++)queue.push({t:t0+b*b2,type:'beat',beat:b});
+  for(let s=0;s<P.grid;s++){const h=P.hits.find(x=>x[0]===s);queue.push({t:t0+s*ps,type:'pstep',s,tg:h?h[1]:null})}
+  queue.sort((a,b)=>a.t-b.t);
+  return bd;
+}
+function scheduler(){
+  while(nextBarT<actx.currentTime+0.2){nextBarT+=scheduleBar(barNo,nextBarT);barNo++}
+}
+function uiLoop(){
+  const now=actx.currentTime;let changed=false;
+  while(queue.length&&queue[0].t<=now){const e=queue.shift();applyEv(e);changed=true}
+  if(changed)renderLive();
+  raf=requestAnimationFrame(uiLoop);
+}
+function applyEv(e){
+  if(e.type==='count'){disp.counting=true;disp.beat=e.beat;$('count').textContent='Entrada: '+'1 2 3 4'.split(' ').slice(0,e.beat+1).join(' · ')}
+  else if(e.type==='bar'){disp.counting=false;$('count').textContent='';disp.chordIdx=e.ci;disp.set=e.set;disp.reveal=S.hide==='never';disp.bi=e.bi;disp.dirty=true}
+  else if(e.type==='beat'){disp.beat=e.beat;if(S.hide==='half'&&e.beat>=2&&!disp.reveal){disp.reveal=true;disp.dirty=true}}
+  else if(e.type==='pstep'){disp.pstep=e.s;disp.active=e.tg;disp.dirtyBoard=true}
+  else if(e.type==='lap'){laps++;$('bpmVal').textContent=S.bpm;disp.dirty=true}
+}
+function start(){
+  if(!chords.length)return;
+  initAudio();playing=true;queue=[];laps=0;barNo=S.countin?-1:0;nextBarT=actx.currentTime+0.08;
+  disp.chordIdx=0;disp.set=currentSetForLap(0);disp.reveal=S.hide==='never';
+  scheduler();timer=setInterval(scheduler,25);raf=requestAnimationFrame(uiLoop);
+  $('play').textContent='■';$('play').classList.add('stop');
+  renderAll();
+}
+function stop(){
+  playing=false;clearInterval(timer);cancelAnimationFrame(raf);queue=[];
+  if(master){try{master.gain.setTargetAtTime(0,actx.currentTime,0.03)}catch(e){}}
+  $('play').textContent='▶';$('play').classList.remove('stop');$('count').textContent='';
+  disp.beat=-1;disp.pstep=-1;disp.active=null;disp.reveal=true;disp.chordIdx=viewIdx;disp.set=S.set;
+  if(S.trainer)saveCustom();
+  renderAll();
+}
+
+/* ================= dibujo ================= */
+const W=1100,NUT=76,END=1086,TOP=32,SP=30;
+const Lx=f=>NUT+(END-NUT)*(1-Math.pow(2,-f/12))/(1-Math.pow(2,-15.5/12));
+const nx=f=>f===0?NUT-24:(Lx(f-1)+Lx(f))/2;
+const sy=s=>TOP+(s-1)*SP;
+let lastScrollKey='';
+function drawBoard(){
+  const setKey=disp.set, set=SETS[setKey];
+  let h=`<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b261a"/><stop offset=".5" stop-color="#2e1d14"/><stop offset="1" stop-color="#3a2519"/></linearGradient><linearGradient id="fret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e8a84"/><stop offset=".5" stop-color="#e2ddd5"/><stop offset="1" stop-color="#8e8a84"/></linearGradient></defs>`;
+  h+=`<rect x="${NUT}" y="${TOP-16}" width="${END-NUT}" height="${SP*5+32}" rx="3" fill="url(#wood)"/>`;
+  [3,5,7,9,15].forEach(f=>{h+=`<circle cx="${nx(f)}" cy="${sy(3.5)}" r="6" fill="#d9cbb3" opacity=".22"/>`});
+  h+=`<circle cx="${nx(12)}" cy="${sy(2.5)}" r="6" fill="#d9cbb3" opacity=".22"/><circle cx="${nx(12)}" cy="${sy(4.5)}" r="6" fill="#d9cbb3" opacity=".22"/>`;
+  h+=`<rect x="${NUT-40}" y="${sy(Math.min(...set))-13}" width="${END-NUT+40}" height="${SP*2+26}" rx="12" fill="#e8a33d" opacity=".06"/>`;
+  for(let f=1;f<=MAXF;f++)h+=`<rect x="${Lx(f)-1.6}" y="${TOP-16}" width="3.2" height="${SP*5+32}" fill="url(#fret)" opacity=".75"/>`;
+  h+=`<rect x="${NUT-5}" y="${TOP-17}" width="7" height="${SP*5+34}" rx="1.5" fill="#efe6d6"/>`;
+  for(let f=0;f<=MAXF;f++){const mk=[3,5,7,9,12,15].includes(f);h+=`<text x="${nx(f)}" y="${TOP+SP*5+36}" text-anchor="middle" font-family="DM Mono,monospace" font-size="${mk?12:10.5}" fill="${mk?'#c9b9a5':'#6e6156'}">${f}</text>`}
+  for(let s=1;s<=6;s++){const on=set.includes(s);
+    h+=`<line x1="${NUT-40}" x2="${END}" y1="${sy(s)}" y2="${sy(s)}" stroke="${on?'#efe3cf':'#9c8f80'}" stroke-width="${0.8+s*0.38}" opacity="${on?.95:.3}"/>`;
+    h+=`<text x="12" y="${sy(s)+4}" font-family="DM Mono,monospace" font-size="11" fill="${on?'#e8a33d':'#5f544b'}">${s}</text><text x="24" y="${sy(s)+4}" font-size="10.5" font-family="DM Sans,sans-serif" fill="${on?'#cdbda9':'#5f544b'}">${letters()[STR_LETTER[s]]}</text>`}
+  if(chords.length){
+    const ci=disp.chordIdx, ch=chords[ci], v=paths[setKey][ci];
+    // siguiente
+    const nbi=playing?(disp.bi+1)%bars.length:null;
+    const nci=playing?bars[nbi]:(ci+1)%chords.length;
+    const nlap=playing&&nbi===0;
+    const nset=playing&&nlap&&S.rotate?ROT[mod(ROT.indexOf(setKey)+1,4)]:setKey;
+    const nv=paths[nset][nci];
+    if(disp.reveal&&nv&&(nci!==ci||nset!==setKey)){
+      nv.frets.forEach((f,k)=>{h+=`<circle cx="${nx(f)}" cy="${sy(SETS[nset][k])}" r="13" fill="none" stroke="${ROLEHEX[nv.tones[k]]}" stroke-width="1.8" stroke-dasharray="3.5 3" opacity=".8"/>`});
+    }
+    if(disp.reveal){
+      h+=`<polyline points="${v.frets.map((f,k)=>`${nx(f)},${sy(set[k])}`).join(' ')}" fill="none" stroke="#e8a33d" stroke-width="3" opacity=".5" stroke-linejoin="round"/>`;
+      v.frets.forEach((f,k)=>{const t=v.tones[k],x=nx(f),y=sy(set[k]);
+        const act=disp.active!==null&&(disp.active==='all'||disp.active===k);
+        if(act)h+=`<circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+        h+=`<circle cx="${x}" cy="${y}" r="14" fill="${ROLEHEX[t]}" stroke="#140f0b" stroke-width="2"/><text x="${x}" y="${y+4.2}" text-anchor="middle" font-family="DM Mono,monospace" font-size="12.5" font-weight="500" fill="#140f0b">${ROLE[t]}</text>`});
+    }else{
+      const cx=nx(Math.round(v.avg));
+      h+=`<rect x="${Math.min(Math.max(cx,200),900)-130}" y="${sy(set[1])-16}" width="260" height="30" rx="8" fill="#13100e" opacity=".85"/><text x="${Math.min(Math.max(cx,200),900)}" y="${sy(set[1])+5}" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="18" font-weight="700" fill="#e8a33d">¿Dónde está ${ch.name()}?</text>`;
+    }
+    $('board').innerHTML=h;
+    const sk=setKey+'|'+v.key;
+    if(sk!==lastScrollKey){lastScrollKey=sk;const wrap=$('boardWrap'),svgW=$('board').getBoundingClientRect().width;if(wrap.scrollWidth>wrap.clientWidth+4){wrap.scrollTo({left:Math.max(0,nx(v.avg)/W*svgW-wrap.clientWidth/2),behavior:'smooth'})}}
+  }else $('board').innerHTML=h;
+}
+function renderNow(){
+  if(!chords.length){['nowName','nextName'].forEach(i=>$(i).textContent='–');return}
+  const ci=disp.chordIdx,ch=chords[ci],v=paths[disp.set][ci];
+  $('nowName').textContent=ch.name();$('nowDeg').textContent=ch.roman;
+  $('nowInv').textContent=(disp.reveal?INVNAME[v.inv]+' · ':'')+'cuerdas '+disp.set.split('').join('-');
+  let nci;
+  if(playing&&disp.bi!=null){nci=bars[(disp.bi+1)%bars.length]}else nci=(ci+1)%chords.length;
+  const nc=chords[nci];$('nextName').textContent=nc.name();$('nextDeg').textContent=nc.roman;
+  $('nextInv').textContent=playing&&bars[(disp.bi+1)%bars.length]===ci?'(se repite)':'';
+}
+function renderBeats(){[...$('beats').children].forEach((el,i)=>{el.classList.toggle('on',playing&&i===disp.beat);el.classList.toggle('first',i===0)})}
+function renderPattern(){
+  const P=PATTERNS[S.pattern];
+  $('pname').innerHTML=`<b>${P.name}</b>${P.desc}`;
+  const g=$('pgrid');g.style.gridTemplateColumns=`repeat(${P.grid},1fr)`;
+  const per=P.grid/4, lab=['G','M','A'];
+  let h='';
+  for(let s=0;s<P.grid;s++){const hit=P.hits.find(x=>x[0]===s);const isBeat=s%per===0;
+    const txt=hit?(hit[1]==='all'?'●':lab[hit[1]]):(isBeat?(s/per+1):'');
+    h+=`<div class="pc${hit?' hit':''}${isBeat?' beat':''}${playing&&!disp.counting&&disp.pstep===s?' cur':''}">${txt}</div>`}
+  g.innerHTML=h;
+}
+function renderChips(){
+  const cur=playing?disp.bi:null;
+  $('chips').innerHTML=bars.map((ci,i)=>`<button class="chip${(playing?cur===i:(i%(bars.length)===bars.indexOf(viewIdx)))?' on':''}" data-i="${ci}"><span>${i+1}</span>${chords[ci].name()}</button>`).join('');
+}
+function renderStats(){
+  const e=EX.find(x=>x.id===S.ex);const P=PROG[S.ex];
+  $('stats').innerHTML=`Vueltas <b>${laps}</b><br>Compás <b>${playing&&disp.bi!=null&&!disp.counting?disp.bi+1:'–'}/${bars.length}</b><br>Récord <b>${P&&P.best?P.best+' BPM':'–'}</b>`;
+}
+function renderLive(){
+  if(disp.dirty){disp.dirty=false;renderNow();renderChips();drawBoard();}
+  else if(disp.dirtyBoard){drawBoard()}
+  disp.dirtyBoard=false;
+  renderBeats();renderPattern();renderStats();
+}
+function renderExList(){
+  $('exlist').innerHTML=EX.map((e,i)=>`<button class="ex${e.id===S.ex?' on':''}" data-id="${e.id}">${PROG[e.id]&&PROG[e.id].best?`<span class="done">✓ ${PROG[e.id].best}</span>`:''}<div class="num">${String(i+1).padStart(2,'0')}</div><div class="t">${e.t}</div><div class="lv">${e.lv}</div></button>`).join('');
+}
+function renderExText(){
+  const e=EX.find(x=>x.id===S.ex), K=keyObj();
+  $('exText').innerHTML=`<h2>${e.t}</h2><p class="goal">${e.goal}</p><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+   <div class="meta"><span class="tag">${letters()[K.l]+accStr(K.a)} ${MODES[S.mode].name.toLowerCase()}</span><span class="tag">${S.prog}</span><span class="tag">${STYLES[S.style].name}</span><span class="tag">cuerdas ${S.rotate?'4 grupos':S.set.split('').join('-')}</span></div>`;
+  $('exCheck').innerHTML=e.check.map(s=>`<li>${s}</li>`).join('');
+  const P=PROG[S.ex];
+  $('progress').innerHTML=`<button class="btn ok" id="markDone">✓ Me ha salido limpio a ${S.bpm} BPM</button>${P&&P.best?`<span>Tu mejor marca: <b style="color:var(--text)">${P.best} BPM</b></span>`:'<span>Aún sin marca.</span>'}`;
+  $('markDone').onclick=()=>{PROG[S.ex]={best:Math.max(S.bpm,(PROG[S.ex]||{}).best||0)};save();renderExText();renderExList();renderStats()};
+}
+function renderAll(){
+  if(!playing){disp.chordIdx=viewIdx;disp.set=S.set;disp.reveal=true;disp.bi=null}
+  $('bpmVal').textContent=S.bpm;
+  renderExList();renderExText();renderNow();renderBeats();renderPattern();renderChips();renderStats();drawBoard();
+}
+
+/* ================= controles ================= */
+function $(id){return document.getElementById(id)}
+function syncControls(){
+  $('keyRoot').innerHTML=KEYS.map(([l,a])=>`<option value="${l},${a}">${letters()[l]+accStr(a)}</option>`).join('');
+  $('keyRoot').value=S.key;
+  $('mode').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');$('mode').value=S.mode;
+  $('prog').value=S.prog;
+  $('style').innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');$('style').value=S.style;
+  $('pattern').innerHTML=Object.entries(PATTERNS).map(([k,v])=>`<option value="${k}">${v.name} — ${v.desc}</option>`).join('');$('pattern').value=S.pattern;
+  $('hide').value=S.hide;
+  $('sets').innerHTML=Object.keys(SETS).map(k=>`<button data-v="${k}">${k.split('').join('-')}</button>`).join('');
+  $('rotate').checked=S.rotate;$('zone').value=S.zone;$('zoneVal').textContent=S.zone;
+  ['vDrums','vBass','vKeys','vGtr'].forEach(k=>$(k).value=S[k]);
+  $('trainer').checked=S.trainer;$('countin').checked=S.countin;
+  segSync();
+}
+function segSync(){
+  $('sets').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.set));
+  $('bpc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.bpc));
+  $('notation').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.notation));
+}
+function changed(full){saveCustom();if(full){recompute()}if(playing&&full){stop();}renderAll()}
+
+$('exlist').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;if(playing)stop();viewIdx=0;loadEx(b.dataset.id,true);save();syncControls();recompute();renderAll()});
+$('play').addEventListener('click',()=>playing?stop():start());
+$('bpmDown').addEventListener('click',()=>{S.bpm=Math.max(40,S.bpm-5);saveCustom();$('bpmVal').textContent=S.bpm;renderExText()});
+$('bpmUp').addEventListener('click',()=>{S.bpm=Math.min(200,S.bpm+5);saveCustom();$('bpmVal').textContent=S.bpm;renderExText()});
+$('keyRoot').addEventListener('change',e=>{S.key=e.target.value;changed(true)});
+$('mode').addEventListener('change',e=>{S.mode=e.target.value;changed(true)});
+let pt;$('prog').addEventListener('input',e=>{clearTimeout(pt);pt=setTimeout(()=>{S.prog=e.target.value;viewIdx=0;changed(true)},300)});
+$('bpc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.bpc=+b.dataset.v;segSync();changed(true)});
+$('style').addEventListener('change',e=>{S.style=e.target.value;changed(false)});
+$('pattern').addEventListener('change',e=>{S.pattern=e.target.value;changed(false)});
+$('hide').addEventListener('change',e=>{S.hide=e.target.value;changed(false)});
+$('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.set=b.dataset.v;segSync();changed(true)});
+$('rotate').addEventListener('change',e=>{S.rotate=e.target.checked;changed(false)});
+$('zone').addEventListener('input',e=>{S.zone=+e.target.value;$('zoneVal').textContent=S.zone;changed(true)});
+$('notation').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.notation=b.dataset.v;save();syncControls();renderAll()});
+['vDrums','vBass','vKeys','vGtr'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=+e.target.value;save();applyMix()}));
+$('trainer').addEventListener('change',e=>{S.trainer=e.target.checked;save()});
+$('countin').addEventListener('change',e=>{S.countin=e.target.checked;save()});
+$('reset').addEventListener('click',()=>{if(playing)stop();if(S.custom)delete S.custom[S.ex];loadEx(S.ex,false);Object.assign(S,DEF_MIX);save();syncControls();recompute();applyMix();renderAll()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||playing)return;viewIdx=+b.dataset.i;renderAll()});
+$('boardWrap').addEventListener('click',e=>{if(S.hide==='always'&&!disp.reveal){disp.reveal=true;drawBoard();renderNow()}});
+document.addEventListener('keydown',e=>{const tg=document.activeElement.tagName;if(tg==='INPUT'&&document.activeElement.type==='text')return;if(tg==='SELECT')return;
+  if(e.key===' '){e.preventDefault();playing?stop():start()}});
+window.addEventListener('resize',()=>drawBoard());
+
+syncControls();recompute();renderAll();
+// botón mostrar para modo oculto
+const rb=document.createElement('button');rb.className='btn reveal';rb.textContent='Mostrar';rb.onclick=ev=>{ev.stopPropagation();disp.reveal=true;drawBoard();renderNow()};$('boardWrap').appendChild(rb);
+const updRb=()=>{rb.style.display=(S.hide==='always'&&playing)?'block':'none'};setInterval(updRb,300);
+})();
+</script>
+</body>
+</html>

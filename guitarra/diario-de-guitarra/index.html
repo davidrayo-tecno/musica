@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*,*::before,*::after{box-sizing:inherit}body{margin:0}[hidden]{display:none!important}</style>
+<title>Diario de guitarra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: una columna — subir práctica arriba (ejercicio, vídeo, datos), historial debajo con vídeo y comentarios */
+:root{
+  --bg:#F2F4F1; --surface:#FFFFFF; --ink:#1B201C; --muted:#5E675F; --line:#D9DED8;
+  --accent:#A8731A; --accent-ink:#FFFFFF; --soft:#F7EEDD; --wood:#3B2A22; --wood-ink:#F6EFE2;
+  --ok:#2F8F55; --warn:#B7791F; --bad:#C2412D; --info:#3E86D6;
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111412;--surface:#1A1E1B;--ink:#E8ECE7;--muted:#9AA49B;--line:#2E352F;--accent:#E0A93F;--accent-ink:#1A1206;--soft:#2A2416;--ok:#5FC085;--warn:#E3B23C;--bad:#EF6B55;--info:#6FA8E8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111412;--surface:#1A1E1B;--ink:#E8ECE7;--muted:#9AA49B;--line:#2E352F;--accent:#E0A93F;--accent-ink:#1A1206;--soft:#2A2416;--ok:#5FC085;--warn:#E3B23C;--bad:#EF6B55;--info:#6FA8E8;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px;max-width:60ch}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+select,input[type=number],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 14px var(--f-body);padding:5px 11px;border-radius:8px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px var(--f-body);padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{color:var(--ink)}
+video{width:100%;max-width:100%;border-radius:10px;background:#000;max-height:360px}
+.status{font-size:14px;min-height:1.4em}
+.status.err{color:var(--bad)}.status.ok{color:var(--ok)}
+.exercise{background:var(--wood);color:var(--wood-ink);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.exercise .t{font-family:var(--f-display);font-weight:600;font-size:18px}
+.exercise .m{font-size:13px;opacity:.75}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.list{display:flex;flex-direction:column;gap:12px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.e-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-start}
+.e-title{font-weight:600}
+.e-meta{font-size:13px;color:var(--muted);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.nuevo{color:var(--muted)}.pill.pendiente{color:var(--warn)}.pill.revisado{color:var(--ok)}
+.note{font-size:14px;margin:0;white-space:pre-wrap}
+.fb{border-radius:10px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.fb.quick{background:var(--soft)}
+.fb.review{background:var(--soft);border-left:0;box-shadow:inset 0 0 0 2px var(--ok)}
+.fb h3{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fb div{white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:14px}
+.tabs{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;color:var(--muted);font:600 14px var(--f-body);padding:7px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.count{font-size:14px;color:var(--muted)}
+.song{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.song.focus{box-shadow:0 0 0 2px var(--accent)}
+.song.st-toco{border-left:4px solid var(--ok)}.song.st-aprendiendo{border-left:4px solid var(--warn)}
+.steprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.steprow .vids{font-size:13px;color:var(--muted)}
+.weekh{font-family:var(--f-display);font-weight:600;font-size:16px;margin-top:6px}
+.help{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.help p{margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="toolbar" style="align-items:flex-end">
+    <div><h1>Diario de guitarra</h1>
+    <p class="sub">Sube el vídeo de cada práctica del plan o de tu repertorio. Recibe un comentario rápido al momento y pide una revisión completa (con el sonido) cuando quieras.</p></div>
+    <div class="tabs" role="tablist"><button id="tab-p" role="tab" aria-selected="true">Prácticas</button><button id="tab-r" role="tab" aria-selected="false">Repertorio</button></div>
+  </header>
+
+  <section id="sec-p" style="display:flex;flex-direction:column;gap:20px">
+  <div class="card" id="new">
+    <h2>Nueva práctica</h2>
+    <div class="field"><span class="lbl">Qué has practicado</span><div class="chips" id="f-kind"></div></div>
+    <div class="grid2" id="g-plan">
+      <div class="field"><label class="lbl" for="f-week">Semana</label><select id="f-week"></select></div>
+      <div class="field"><label class="lbl" for="f-block">Bloque</label><select id="f-block"></select></div>
+    </div>
+    <div class="grid2" id="g-song" hidden>
+      <div class="field"><label class="lbl" for="f-song">Canción</label><select id="f-song"></select></div>
+      <div class="field"><label class="lbl" for="f-step">Paso rítmico</label><select id="f-step"></select></div>
+    </div>
+    <div class="exercise" id="ex"><span class="t" id="ex-t"></span><span class="m" id="ex-m"></span></div>
+    <label class="drop" id="drop" for="f-file">
+      <input type="file" id="f-file" accept="video/*">
+      <b>Elige o arrastra tu vídeo</b>
+      <span>Máximo 20 MB, unos 30–60 segundos. Si pesa más, se puede reducir aquí.</span>
+    </label>
+    <video id="preview" controls playsinline hidden></video>
+    <div class="grid2">
+      <div class="field"><label class="lbl" for="f-bpm">Tempo al que tocaste (bpm)</label><input type="number" id="f-bpm" min="30" max="240" placeholder="Ej. 70"></div>
+
+    </div>
+    <div class="field"><label class="lbl" for="f-notes">Tus notas</label><textarea id="f-notes" placeholder="Qué te ha costado, qué quieres que mire…"></textarea></div>
+    <div class="acts">
+      <button class="btn primary" id="save" disabled>Guardar práctica</button>
+      <button class="btn" id="shrink" hidden>Reducir el vídeo</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+
+  <div class="toolbar">
+    <h2>Tu historial</h2>
+    <div class="chips" id="filter"></div>
+  </div>
+  <div class="list" id="list"><div class="empty">Cargando tu historial…</div></div>
+  </section>
+
+  <section id="sec-r" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="toolbar"><h2>Mi repertorio</h2><div class="chips" id="r-filter"></div></div>
+    <div class="count" id="r-count"></div>
+    <div class="list" id="r-list"></div>
+    <div class="card">
+      <h2>Añadir una canción tuya</h2>
+      <div class="grid2"><div class="field"><label class="lbl" for="n-title">Canción</label><input type="text" id="n-title"></div>
+        <div class="field"><label class="lbl" for="n-artist">Artista</label><input type="text" id="n-artist"></div></div>
+      <div class="field"><label class="lbl" for="n-notes">Qué quieres aprender de ella</label><textarea id="n-notes" placeholder="Riff, acordes, solo…"></textarea></div>
+      <div class="acts"><button class="btn primary" id="n-add">Añadir</button><span class="status" id="n-msg"></span></div>
+    </div>
+  </section>
+
+  <div class="help">
+    <p><strong>Comentario rápido:</strong> Claude mira seis fotogramas del vídeo (postura, manos, dedos). No oye el sonido.</p>
+    <p><strong>Revisión completa:</strong> pulsa "Pedir revisión completa" y después escribe en el chat de Claude "revisa mis prácticas". Claude escuchará el audio (tempo, notas, limpieza) y dejará el comentario aquí, junto al vídeo.</p>
+  </div>
+</div>
+
+<script>/* Repertorio pop y rock: datos compartidos por repertorio.html, sesion.html y el diario.
+   Acordes en notación inglesa (A, F#m, D/F#…) y duraciones en pulsos: "A:8" = 8 pulsos (2 compases de 4/4).
+   verified: true  -> progresión y duraciones contrastadas con las partituras habituales; la forma está simplificada.
+   verified: false -> estructura aproximada: compárala con la grabación. */
+window.SONGS = [
+ /* ---------- Semana 1 · triadas en cuerdas 1-2-3 ---------- */
+ {id:'stand-by-me',t:'Stand by Me',a:'Ben E. King',y:1961,st:'pop',ph:1,wk:[1],diff:1,key:'La',keyPc:9,bpm:119,style:'pop',gset:0,verified:true,
+  sections:{i:{n:'Intro',ch:'A:8 F#m:8 D:4 E:4 A:8'},v:{n:'Estrofa',ch:'A:8 F#m:8 D:4 E:4 A:8 A:8 F#m:8 D:4 E:4 A:8'},c:{n:'Estribillo',ch:'A:8 F#m:8 D:4 E:4 A:8'}},
+  form:['i','v','c','v','c','c'],
+  learn:['La progresión I–vi–IV–V con triadas en las cuerdas 1-2-3','Cambiar justo en el pulso 1 sin perder el tempo'],
+  steps:[{n:'Una triada por compás',d:'Toca la triada al principio de cada compás y déjala sonar los cuatro pulsos.',goal:'La canción completa a 119 sin parar y sin llegar tarde a ningún cambio.'},
+         {n:'Cuatro golpes por compás',d:'Un golpe en cada pulso, todos iguales, contando 1-2-3-4.',goal:'Todos los golpes al mismo volumen y pegados al pulso durante toda la canción.'},
+         {n:'Golpes secos en 2 y 4',d:'Golpes cortos solo en los pulsos 2 y 4, como un chasquido. Para cortarlos, afloja la presión de los dedos justo después de tocar. Deja que el bajo lleve el ritmo.',goal:'Estrofa y estribillo a 119 con los golpes cortos y en su sitio.'}],
+  ear:'Saca de oído la línea de bajo de la intro antes de mirar la tablatura: escucha cómo sale de la tónica y vuelve a ella en cada acorde.',
+  sound:{desc:'Limpio y cálido, con un poco de reverb.',hr:'Amp 65 Black Prince (limpio tipo Fender). Gain 3 · Bass 5 · Mid 5 · Treble 6. Spring Reverb al 20 %.'}},
+ {id:'let-it-be',t:'Let It Be',a:'The Beatles',y:1970,st:'pop',ph:1,wk:[1],diff:1,key:'Do',keyPc:0,bpm:70,style:'balada',gset:0,verified:true,
+  sections:{i:{n:'Intro',ch:'C:2 G:2 Am:2 F:2 C:2 G:2 F:2 C:2'},v:{n:'Estrofa',ch:'C:2 G:2 Am:2 F:2 C:2 G:2 F:2 C:2 C:2 G:2 Am:2 F:2 C:2 G:2 F:2 C:2'},
+            c:{n:'Estribillo',ch:'Am:2 G:2 F:2 C:2 C:2 G:2 F:2 C:2'},s:{n:'Solo',ch:'C:2 G:2 Am:2 F:2 C:2 G:2 F:2 C:2 C:2 G:2 Am:2 F:2 C:2 G:2 F:2 C:2'}},
+  form:['i','v','c','v','c','s','c','v','c'],
+  learn:['Acordes que cambian cada dos pulsos: triadas cercanas para no saltar','Mismos acordes que el ejercicio de progresión de la semana 1'],
+  steps:[{n:'Una triada por acorde',d:'Una triada en cada cambio (cada dos pulsos), dejándola sonar.',goal:'Estrofa y estribillo a 70 sin parar.'},
+         {n:'Cuatro golpes por compás',d:'Un golpe suave en cada pulso. Cuando el acorde cambia a mitad de compás, cambia en el pulso 3.',goal:'Toda la canción con golpes uniformes y cambios en el pulso 3 limpios.'},
+         {n:'Corcheas como el piano',d:'Corcheas constantes, todas hacia abajo y con poco volumen. Acentúa un poco los pulsos 1 y 3.',goal:'La canción completa a 70 con corcheas regulares y acentos en 1 y 3.'}],
+  ear:'Antes de mirar nada, canta la melodía del estribillo y busca su primera nota en las cuerdas 1-2-3.',
+  sound:{desc:'Limpio y suave para los acordes; crunch con algo de delay para el solo.',hr:'Acordes: amp 59 Tweed Deluxe, Gain 2, Spring Reverb 15 %. Solo: amp 68 Plexiglas 50W, Gain 6, Tape Echo corto (mezcla 20 %).'}},
+
+ /* ---------- Semana 2 · triadas en cuerdas 2-3-4 ---------- */
+ {id:'knockin',t:'Knockin\' on Heaven\'s Door',a:'Bob Dylan',y:1973,st:'rock',ph:1,wk:[2],diff:1,key:'Sol',keyPc:7,bpm:70,style:'balada',gset:1,verified:true,
+  sections:{v:{n:'Estrofa',ch:'G:4 D:4 Am:8 G:4 D:4 C:8 G:4 D:4 Am:8 G:4 D:4 C:8'},c:{n:'Estribillo',ch:'G:4 D:4 Am:8 G:4 D:4 C:8 G:4 D:4 Am:8 G:4 D:4 C:8'}},
+  form:['v','c','v','c','c'],
+  learn:['Triadas de Sol, Re, Lam y Do en las cuerdas 2-3-4','Un acorde que dura dos compases: mantener el pulso sin cambiar'],
+  steps:[{n:'Una triada por compás',d:'Toca la triada en el pulso 1 de cada compás. Lam y Do duran dos compases.',goal:'La canción completa a 70 sin perder la cuenta de los compases largos.'},
+         {n:'Cuatro golpes por compás',d:'Un golpe en cada pulso, tranquilo.',goal:'Golpes regulares durante toda la canción, sin acelerar.'},
+         {n:'Rasgueo de balada',d:'Patrón abajo, abajo-arriba, arriba-abajo-arriba, con la mano siempre en movimiento (las subidas que no tocan van al aire).',goal:'Estrofa y estribillo a 70 con el patrón estable.'}],
+  ear:'Escucha el estribillo y distingue de oído cuándo suena Lam (menor) y cuándo Do (mayor).',
+  sound:{desc:'Limpio con reverb para los acordes; para el solo pentatónico, crunch con delay.',hr:'Acordes: amp 65 Black SR, Gain 3, Spring Reverb 25 %. Solo: amp 82 Lead 800 50W, Gain 5, Analog Delay 350 ms (mezcla 20 %).'}},
+ {id:'highway-to-hell',t:'Highway to Hell',a:'AC/DC',y:1979,st:'rock',ph:1,wk:[2],diff:2,key:'La',keyPc:9,bpm:113,style:'rock',gset:1,verified:false,
+  sections:{v:{n:'Estrofa (riff)',ch:'A:6 D/F#:1 G:1 D/F#:4 G:2 D/F#:2 A:6 D/F#:1 G:1 D/F#:4 G:2 D/F#:2'},c:{n:'Estribillo',ch:'A:4 D/F#:4 G:4 D/F#:4 A:4 D/F#:4 G:4 D/F#:4'}},
+  form:['v','v','c','v','c','c'],
+  learn:['La – Re – Sol: el acorde ♭VII del rock en triadas de las cuerdas 2-3-4','Ataque y silencios: tocar menos y más fuerte'],
+  steps:[{n:'Acordes en su sitio',d:'Toca cada acorde una sola vez, en el momento en que entra, y déjalo sonar.',goal:'El riff entero a 113 llegando a tiempo a los cambios rápidos.'},
+         {n:'Ataque y silencio',d:'Golpe fuerte en cada acorde y apágalo con la mano izquierda antes del siguiente.',goal:'Silencios limpios entre acordes, sin cuerdas sonando de más.'},
+         {n:'Como en la grabación',d:'Escucha la grabación e imita dónde caen los golpes del riff, contando en voz alta.',goal:'Estrofa y estribillo a 113 junto a la grabación.'}],
+  ear:'Antes de mirar la tablatura, saca de oído en qué orden suenan los tres acordes del riff.',
+  sound:{desc:'Ampli británico empujado, sin pedal de distorsión: crunch con mucha pegada.',hr:'Amp 68 Plexiglas 100W. Gain 5 · Bass 4 · Mid 6 · Treble 7. Sin delay; reverb de sala muy baja (10 %).'}},
+
+ /* ---------- Semana 3 · triadas en cuerdas 3-4-5 ---------- */
+ {id:'zombie',t:'Zombie',a:'The Cranberries',y:1994,st:'rock',ph:1,wk:[3],diff:1,key:'Mi menor',keyPc:4,bpm:84,style:'rock',gset:2,verified:true,
+  sections:{v:{n:'Estrofa',ch:'Em:4 C:4 G:4 D:4 Em:4 C:4 G:4 D:4'},c:{n:'Estribillo',ch:'Em:4 C:4 G:4 D:4 Em:4 C:4 G:4 D:4'}},
+  form:['v','v','c','v','c','c'],
+  learn:['i–VI–III–VII con triadas en las cuerdas 3-4-5','Contraste entre estrofa suave y estribillo con fuerza'],
+  steps:[{n:'Una triada por compás',d:'Triada en el pulso 1 de cada compás.',goal:'La canción entera a 84 sin parar.'},
+         {n:'Corcheas',d:'Corcheas abajo-arriba, suaves en la estrofa y fuertes en el estribillo.',goal:'Mantener el tempo al cambiar de intensidad.'},
+         {n:'Power chords en el estribillo',d:'Estrofa con triadas limpias; estribillo con los mismos acordes como power chords y distorsión.',goal:'Pasar de triadas a power chords sin perder el compás.'}],
+  ear:'Escucha la estrofa y canta la nota más grave de cada acorde.',
+  sound:{desc:'Estrofa limpia con chorus; estribillo con distorsión media.',hr:'Estrofa: amp 65 Black Prince, Gain 3, Chorus suave. Estribillo: amp 82 Lead 800 TS Mod, Gain 7, Mid 6.'}},
+ {id:'ama-ama',t:'Ama, ama, ama y ensancha el alma',a:'Extremoduro',y:null,st:'es',ph:1,wk:[3],diff:2,key:'La',keyPc:9,bpm:130,style:'poprock',gset:2,verified:false,
+  sections:{v:{n:'Estrofa',ch:'A:4 E:4 F#m:4 D:4 A:4 E:4 F#m:4 D:4'},c:{n:'Estribillo',ch:'A:4 E:4 F#m:4 D:4 A:4 E:4 F#m:4 D:4'}},
+  form:['v','c','v','c'],
+  learn:['I–V–vi–IV en La con triadas en las cuerdas 3-4-5','Palm muting y rasgueo con fuerza del rock español'],
+  steps:[{n:'Una triada por compás',d:'Triada en el pulso 1 de cada compás.',goal:'La progresión completa sin parar al tempo de la pista.'},
+         {n:'Palm muting en corcheas',d:'Corcheas apagadas con el canto de la mano derecha sobre el puente.',goal:'Corcheas iguales y apagadas, sin que se escape ninguna cuerda al aire.'},
+         {n:'Como en la grabación',d:'Alterna partes apagadas y partes abiertas siguiendo la grabación.',goal:'Tocar la canción junto a la grabación.'}],
+  ear:'Escucha la grabación y comprueba de oído que la progresión es La – Mi – Fa♯m – Re; fíjate en cuánto dura cada acorde.',
+  sound:{desc:'Crunch británico con bastante ganancia, sin efectos.',hr:'Amp 68 Plexiglas 50W. Gain 6 · Bass 5 · Mid 6 · Treble 6. Sin delay; reverb al 10 %.'},
+  note:'Acordes según el cancionero de LaCuerda (La – Mi – Fa♯m – Re). Duración de los acordes y tempo aproximados: no he encontrado el tempo original contrastado, ajústalo de oído.'},
+
+ /* ---------- Semana 4 · triadas en cuerdas 4-5-6 ---------- */
+ {id:'seven-nation-army',t:'Seven Nation Army',a:'The White Stripes',y:2003,st:'rock',ph:1,wk:[4],diff:1,key:'Mi menor',keyPc:4,bpm:123,style:'rock',gset:3,verified:true,
+  sections:{r:{n:'Riff',ch:'E5:4 C5:2 B5:2 E5:4 C5:2 B5:2'},c:{n:'Estribillo (power chords)',ch:'E5:4 C5:2 B5:2 E5:4 C5:2 B5:2'}},
+  form:['r','r','c','r','c'],
+  learn:['Power chords y triadas graves en las cuerdas 4-5-6','Pulso firme y repetitivo'],
+  steps:[{n:'El riff a una cuerda',d:'Aprende el riff en la tablatura y tócalo despacio con la pista.',goal:'El riff a 123 durante un minuto sin fallar.'},
+         {n:'Power chords',d:'Toca la armonía del riff (Mi, Do, Si) como power chords, un golpe por acorde.',goal:'Cambios limpios entre los tres power chords a tempo.'},
+         {n:'Triadas graves',d:'Mismos acordes como triadas en las cuerdas 4-5-6.',goal:'Riff y triadas alternando a 123.'}],
+  ear:'Saca el riff de oído antes de mirarlo: empieza en Mi y fíjate en si sube o baja.',
+  sound:{desc:'Fuzz grueso con octava grave, en un ampli limpio.',hr:'Pitch: una octava abajo (mezcla 50 %) → Round Fuzz (Gain alto) → amp 65 Black Prince, Gain 3.'}},
+ {id:'wild-thing',t:'Wild Thing',a:'The Troggs',y:1966,st:'rock',ph:1,wk:[4],diff:1,key:'La',keyPc:9,bpm:102,style:'rock',gset:3,verified:true,
+  sections:{v:{n:'Estrofa',ch:'A:2 D:2 E:2 D:2 A:2 D:2 E:2 D:2'},c:{n:'Estribillo',ch:'A:2 D:2 E:2 D:2 A:2 D:2 E:2 D:2'}},
+  form:['v','c','v','c'],
+  learn:['I–IV–V en triadas graves (cuerdas 4-5-6)','Cambios cada dos pulsos'],
+  steps:[{n:'Una triada por acorde',d:'Un golpe en cada cambio, cada dos pulsos.',goal:'La canción a 102 sin llegar tarde a ningún cambio.'},
+         {n:'Cuatro golpes por compás',d:'Dos golpes por acorde, uno en cada pulso.',goal:'Golpes regulares a 102.'},
+         {n:'Rasgueo garage',d:'Corcheas con fuerza, acentuando el primer golpe de cada acorde.',goal:'La canción completa con energía y sin acelerar.'}],
+  ear:'Escucha y cuenta cuántos pulsos dura cada acorde.',
+  sound:{desc:'Crunch de ampli vintage británico.',hr:'Amp 66 AC Hi Boost. Gain 6 · Treble 6 · Bass 5. Sin delay.'}},
+
+ /* ---------- Catálogo general (estructura pendiente de detallar) ---------- */
+ {id:'with-or-without-you',t:'With or Without You',a:'U2',y:1987,st:'rock',ph:2,wk:[5],key:'Re',prog:'I–V–vi–IV · Re – La – Sim – Sol',pista:'prog=1&key=2&style=balada&bpm=110',learn:['Arpegios y notas largas con delay']},
+ {id:'brown-eyed-girl',t:'Brown Eyed Girl',a:'Van Morrison',y:1967,st:'pop',ph:2,wk:[5],key:'Sol',prog:'I–IV–I–V · Sol – Do – Sol – Re',learn:['Riff melódico hecho con notas de los acordes']},
+ {id:'sweet-home-alabama',t:'Sweet Home Alabama',a:'Lynyrd Skynyrd',y:1974,st:'rock',ph:2,wk:[6],key:'Re',prog:'I–♭VII–IV · Re – Do – Sol',pista:'prog=8&key=2&style=poprock&bpm=98',learn:['Riff arpegiado sobre los acordes','La mixolidia en acción']},
+ {id:'every-breath',t:'Every Breath You Take',a:'The Police',y:1983,st:'pop',ph:2,wk:[6],learn:['Arpegios constantes sobre la progresión']},
+ {id:'entre-dos-tierras',t:'Entre dos tierras',a:'Héroes del Silencio',y:1990,st:'es',ph:2,wk:[7],learn:['Riff arpegiado con delay']},
+ {id:'un-buen-dia',t:'Un buen día',a:'Los Planetas',y:2000,st:'es',ph:2,wk:[7],learn:['Guitarras limpias y arpegiadas del indie español']},
+ {id:'losing-my-religion',t:'Losing My Religion',a:'R.E.M.',y:1991,st:'rock',ph:2,wk:[8],learn:['Arpegios en tonalidad menor']},
+ {id:'behind-blue-eyes',t:'Behind Blue Eyes',a:'The Who',y:1971,st:'rock',ph:2,wk:[8],learn:['Arpegios con acordes abiertos']},
+ {id:'message-in-a-bottle',t:'Message in a Bottle',a:'The Police',y:1979,st:'rock',ph:2,wk:[9],learn:['Arpegios con acordes add9 por todo el mástil']},
+ {id:'la-chica-de-ayer',t:'La chica de ayer',a:'Nacha Pop',y:1980,st:'es',ph:1,wk:[9],learn:['Clásico del pop español: acordes y arpegios']},
+ {id:'something',t:'Something',a:'The Beatles',y:1969,st:'pop',ph:2,wk:[10],learn:['Acordes maj7 y 7 en una balada pop']},
+ {id:'riders-on-the-storm',t:'Riders on the Storm',a:'The Doors',y:1971,st:'rock',ph:2,wk:[10],learn:['Groove sobre acordes m7']},
+ {id:'purple-haze',t:'Purple Haze',a:'Jimi Hendrix',y:1967,st:'rock',ph:2,wk:[11],learn:['El acorde de séptima dominante en el rock']},
+ {id:'la-grange',t:'La Grange',a:'ZZ Top',y:1973,st:'blues',ph:2,wk:[11],learn:['Boogie sobre acordes de séptima']},
+ {id:'hotel-california',t:'Hotel California',a:'Eagles',y:1976,st:'rock',ph:4,wk:[12],key:'Si menor',prog:'Sim – Fa♯ – La – Mi – Sol – Re – Mim – Fa♯',learn:['Arpegios encadenados y solo que persigue cada acorde']},
+ {id:'creep',t:'Creep',a:'Radiohead',y:1992,st:'rock',ph:5,wk:[12],key:'Sol',prog:'I–III–IV–iv · Sol – Si – Do – Dom',learn:['Arpegios en la estrofa y acordes prestados']},
+ {id:'smoke-on-the-water',t:'Smoke on the Water',a:'Deep Purple',y:1972,st:'rock',ph:3,wk:[13],key:'Sol menor',prog:'Riff de power chords en cuartas',pista:'prog=7&key=7&style=rock&bpm=112',learn:['El riff más famoso del rock','Solo en pentatónica menor de Sol']},
+ {id:'back-in-black',t:'Back in Black',a:'AC/DC',y:1980,st:'rock',ph:3,wk:[13],key:'Mi',prog:'I–♭VII–IV · Mi – Re – La',pista:'prog=8&key=4&style=rock&bpm=94',learn:['Riff con acordes y pentatónica menor de Mi']},
+ {id:'sunshine',t:'Sunshine of Your Love',a:'Cream',y:1967,st:'blues',ph:3,wk:[14],key:'Re',prog:'Riff de escala de blues',pista:'prog=7&key=2&style=rock&bpm=114',learn:['Riff con la escala de blues de Re']},
+ {id:'whole-lotta-love',t:'Whole Lotta Love',a:'Led Zeppelin',y:1969,st:'rock',ph:3,wk:[14],learn:['Riff de pentatónica menor en Mi']},
+ {id:'pride-and-joy',t:'Pride and Joy',a:'Stevie Ray Vaughan',y:1983,st:'blues',ph:4,wk:[15],key:'Mi',prog:'Blues de 12 compases en shuffle',pista:'prog=2&key=4&style=shuffle&bpm=118',learn:['Shuffle con cuerdas al aire','Solo de blues-rock']},
+ {id:'johnny-b-goode',t:'Johnny B. Goode',a:'Chuck Berry',y:1958,st:'blues',ph:3,wk:[15],key:'Si♭',prog:'Blues de 12 compases',pista:'prog=2&key=10&style=rock&bpm=160',learn:['Double stops del rock and roll']},
+ {id:'wish-you-were-here',t:'Wish You Were Here',a:'Pink Floyd',y:1975,st:'rock',ph:3,wk:[16],key:'Sol',prog:'Do – Re – Lam – Sol (estrofa)',learn:['Intro con la pentatónica mayor de Sol']},
+ {id:'have-you-ever-seen-the-rain',t:'Have You Ever Seen the Rain',a:'Creedence Clearwater Revival',y:1970,st:'rock',ph:3,wk:[16],learn:['Licks de pentatónica mayor']},
+ {id:'twist-and-shout',t:'Twist and Shout',a:'The Beatles',y:1963,st:'pop',ph:3,wk:[17],learn:['I–IV–V y melodías de la escala mayor']},
+ {id:'sin-documentos',t:'Sin documentos',a:'Los Rodríguez',y:1993,st:'es',ph:3,wk:[17],learn:['Rasgueo rumbero y solo melódico']},
+ {id:'sultans-of-swing',t:'Sultans of Swing',a:'Dire Straits',y:1978,st:'rock',ph:4,wk:[18],key:'Re menor',prog:'i–VII–VI–V · Rem – Do – Si♭ – La',pista:'prog=5&key=2&style=rock&bpm=148',learn:['Solos que siguen los acordes nota a nota']},
+ {id:'maldito-duende',t:'Maldito duende',a:'Héroes del Silencio',y:1990,st:'es',ph:3,wk:[18],learn:['Riffs en tonalidad menor del rock español']},
+ {id:'oye-como-va',t:'Oye cómo va',a:'Santana',y:1970,st:'rock',ph:3,wk:[19],learn:['La escala dórica sobre un vamp de dos acordes']},
+ {id:'gloria',t:'Gloria',a:'Them',y:1964,st:'rock',ph:3,wk:[19],learn:['Mi – Re – La: el sonido mixolidio del garage rock']},
+ {id:'layla',t:'Layla',a:'Derek and the Dominos',y:1970,st:'rock',ph:3,wk:[20],learn:['Riff y solos de pentatónica en varias posiciones']},
+ {id:'black-magic-woman',t:'Black Magic Woman',a:'Santana',y:1970,st:'rock',ph:3,wk:[20],learn:['Menor dórica y menor natural en un mismo tema']},
+ {id:'hey-joe',t:'Hey Joe',a:'Jimi Hendrix',y:1966,st:'rock',ph:4,wk:[21],key:'Mi',prog:'Do – Sol – Re – La – Mi (ciclo de quintas)',learn:['Notas guía sobre un ciclo de quintas']},
+ {id:'while-my-guitar',t:'While My Guitar Gently Weeps',a:'The Beatles',y:1968,st:'rock',ph:4,wk:[21],learn:['Solo que sigue la línea descendente de los acordes']},
+ {id:'sweet-child',t:'Sweet Child O\' Mine',a:'Guns N\' Roses',y:1987,st:'rock',ph:4,wk:[22],learn:['Riff arpegiado que sigue los cambios de acorde']},
+ {id:'here-comes-the-sun',t:'Here Comes the Sun',a:'The Beatles',y:1969,st:'pop',ph:4,wk:[22],learn:['Melodía que sigue los acordes']},
+ {id:'get-lucky',t:'Get Lucky',a:'Daft Punk',y:2013,st:'pop',ph:4,wk:[23],learn:['Guitarra rítmica funk-pop en semicorcheas']},
+ {id:'mr-brightside',t:'Mr. Brightside',a:'The Killers',y:2004,st:'rock',ph:4,wk:[23],learn:['Rasgueo rápido en semicorcheas del rock actual']},
+ {id:'teen-spirit',t:'Smells Like Teen Spirit',a:'Nirvana',y:1991,st:'rock',ph:4,wk:[24],learn:['Un motivo de cuatro acordes que sostiene toda la canción']},
+ {id:'satisfaction',t:'(I Can\'t Get No) Satisfaction',a:'The Rolling Stones',y:1965,st:'rock',ph:4,wk:[24],learn:['El riff como motivo que se repite y varía']},
+ {id:'wonderful-tonight',t:'Wonderful Tonight',a:'Eric Clapton',y:1977,st:'pop',ph:4,wk:[25],learn:['Frases que preguntan y responden']},
+ {id:'lucha-de-gigantes',t:'Lucha de gigantes',a:'Antonio Vega',y:null,st:'es',ph:4,wk:[25],learn:['Melodía y guitarras del pop español']},
+ {id:'little-wing',t:'Little Wing',a:'Jimi Hendrix',y:1967,st:'rock',ph:4,wk:[26],learn:['Adornos, ligados y vibrato en acordes y frases']},
+ {id:'parisienne-walkways',t:'Parisienne Walkways',a:'Gary Moore',y:1978,st:'rock',ph:4,wk:[26],learn:['Bends y notas largas con vibrato']},
+ {id:'yesterday',t:'Yesterday',a:'The Beatles',y:1965,st:'pop',ph:4,wk:[27],learn:['Sacar una melodía conocida de oído']},
+ {id:'lobo-hombre',t:'Lobo hombre en París',a:'La Unión',y:1984,st:'es',ph:4,wk:[27],learn:['Riff y melodía para sacar de oído']},
+ {id:'stairway',t:'Stairway to Heaven',a:'Led Zeppelin',y:1971,st:'rock',ph:4,wk:[28],learn:['Un solo con principio, desarrollo y clímax']},
+ {id:'comfortably-numb',t:'Comfortably Numb',a:'Pink Floyd',y:1979,st:'rock',ph:4,wk:[28],learn:['Solo melódico con bends y frases largas']},
+
+ /* ---------- Otras canciones del catálogo ---------- */
+ {id:'wonderwall',t:'Wonderwall',a:'Oasis',y:1995,st:'pop',ph:1,key:'Fa♯ menor (cejilla en 2)',prog:'Mim7 – Sol – Resus4 – La7sus4 (formas con cejilla en el traste 2)',learn:['Rasgueo con semicorcheas y acentos']}
+];
+
+/* Dos canciones por semana: lo que se estudia esa semana y por qué encajan */
+window.WEEK_SONGS = {
+ 1:{why:'Cuatro acordes mayores y menores que salen muy bien como triadas en las cuerdas 1-2-3.',songs:['stand-by-me','let-it-be']},
+ 2:{why:'Sol, Re, Lam, Do y La como triadas en las cuerdas 2-3-4.',songs:['knockin','highway-to-hell']},
+ 3:{why:'Progresiones de cuatro acordes con triadas en las cuerdas 3-4-5.',songs:['zombie','ama-ama']},
+ 4:{why:'Triadas graves y power chords en las cuerdas 4-5-6.',songs:['seven-nation-army','wild-thing']},
+ 5:{why:'Repaso: la misma progresión en los cuatro grupos de cuerdas.',songs:['with-or-without-you','brown-eyed-girl']},
+ 6:{why:'Riffs y acompañamientos arpegiados.',songs:['sweet-home-alabama','every-breath']},
+ 7:{why:'Arpegios limpios con delay del rock y el indie español.',songs:['entre-dos-tierras','un-buen-dia']},
+ 8:{why:'Arpegios en acordes abiertos y en tonalidad menor.',songs:['losing-my-religion','behind-blue-eyes']},
+ 9:{why:'Arpegios por todo el mástil.',songs:['message-in-a-bottle','la-chica-de-ayer']},
+ 10:{why:'Acordes maj7 y m7 en el pop y el rock.',songs:['something','riders-on-the-storm']},
+ 11:{why:'El acorde de séptima dominante en el rock.',songs:['purple-haze','la-grange']},
+ 12:{why:'Repaso de arpegios en canciones completas.',songs:['hotel-california','creep']},
+ 13:{why:'Riffs y solos en pentatónica menor (posiciones 1 y 2).',songs:['smoke-on-the-water','back-in-black']},
+ 14:{why:'Pentatónica menor por todo el mástil.',songs:['sunshine','whole-lotta-love']},
+ 15:{why:'La escala de blues sobre un blues de 12 compases.',songs:['pride-and-joy','johnny-b-goode']},
+ 16:{why:'Licks y melodías de pentatónica mayor.',songs:['wish-you-were-here','have-you-ever-seen-the-rain']},
+ 17:{why:'Melodías de la escala mayor.',songs:['twist-and-shout','sin-documentos']},
+ 18:{why:'Menor natural en solos y riffs.',songs:['sultans-of-swing','maldito-duende']},
+ 19:{why:'Dórica y mixolidia en el rock.',songs:['oye-como-va','gloria']},
+ 20:{why:'Repaso: cambiar de escala dentro de una canción.',songs:['layla','black-magic-woman']},
+ 21:{why:'Notas guía sobre cambios de acorde.',songs:['hey-joe','while-my-guitar']},
+ 22:{why:'Frases que siguen los acordes.',songs:['sweet-child','here-comes-the-sun']},
+ 23:{why:'El ritmo manda: rítmica funk-pop y rock actual.',songs:['get-lucky','mr-brightside']},
+ 24:{why:'Motivos y riffs que se repiten y varían.',songs:['teen-spirit','satisfaction']},
+ 25:{why:'Frases de pregunta y respuesta.',songs:['wonderful-tonight','lucha-de-gigantes']},
+ 26:{why:'Expresión: bends, ligados y vibrato.',songs:['little-wing','parisienne-walkways']},
+ 27:{why:'Sacar melodías de oído.',songs:['yesterday','lobo-hombre']},
+ 28:{why:'Solos completos para estudiar y versionar.',songs:['stairway','comfortably-numb']}
+};
+</script>
+<script>
+const PH={1:['Formas','Mayor ↔ menor','Progresión','Prueba'],2:['Forma con tempo','Triadas dentro del arpegio / la séptima','Improvisa','Prueba'],3:['Posición con tempo','Notas del acorde','Improvisa','Prueba']};
+const WEEKS=[
+ [1,'Triadas en cuerdas 1-2-3'],[1,'Triadas en cuerdas 2-3-4'],[1,'Triadas en cuerdas 3-4-5'],[1,'Triadas en cuerdas 4-5-6'],[1,'Repaso de triadas'],
+ [2,'Arpegios: forma de Mi'],[2,'Arpegios: forma de La'],[2,'Arpegios: formas de Do y Re'],[2,'Forma de Sol y unir las cinco'],[2,'Cuatriadas maj7 y m7'],[2,'Cuatriadas 7 y m7♭5'],[2,'Repaso de arpegios'],
+ [3,'Pentatónica menor: posiciones 1 y 2'],[3,'Pentatónica menor: posiciones 3-5'],[3,'Escala de blues'],[3,'Pentatónica mayor'],[3,'Escala mayor'],[3,'Menor natural'],[3,'Dórica y mixolidia'],[3,'Repaso de escalas'],
+ [4,'Notas guía',['Localiza las notas guía','Una nota por compás','Guías en el blues','Grábate']],
+ [4,'Seguir los acordes',['Arpegios de la progresión','La nota más cercana','Arpegio + escala','Oído: mayor o menor']],
+ [4,'Ritmo antes que notas',['Tres notas','Reto rítmico','Empezar en otro tiempo','Grábate']],
+ [4,'Motivos',['Inventa un motivo','Varía el ritmo','Varía las notas','Grábate']],
+ [4,'Pregunta y respuesta',['Notas que descansan','Dos compases y dos de silencio','Pregunta y respuesta','Oído: grados']],
+ [4,'Expresión',['Bends afinados','Slides y ligados','Vibrato en la nota final','Grábate']],
+ [4,'Oído',['Intervalos','Canta y toca','Saca una melodía','Grados']],
+ [4,'Un solo completo',['Plan del solo','Vuelta 1 y 2','Vuelta 3: clímax','Grábate']]];
+const PHN={1:'Triadas',2:'Arpegios',3:'Escalas',4:'Improvisación'};
+const blocksOf=w=>WEEKS[w][2]||PH[WEEKS[w][0]];
+const MAX=20*1024*1024;
+const $=id=>document.getElementById(id);
+let F={kind:'plan',week:0,block:0,song:'',step:0,feel:3,file:null},filter='all',DB=null,ASSETS=null,SAMPLE=null,entries=[],busy={},custom=[],states={},focusSong=null;
+const SONGS_ALL=()=>[...custom.map(c=>({id:'c-'+c.id,t:c.d.t,a:c.d.a,custom:true,notes:c.d.notes})),...(window.SONGS||[])];
+const songById=id=>SONGS_ALL().find(x=>x.id===id);
+const DEFSTEPS=['Acordes o riff','Ritmo','Como en la grabación'];
+const stepsOf=s=>s&&s.steps?s.steps.map(x=>x.n):DEFSTEPS;
+
+/* ---------- formulario ---------- */
+function fromHash(){const h=location.hash||'';let m;
+  if((m=/^#w(\d+)-b(\d+)$/.exec(h))){const w=+m[1]-1,b=+m[2]-1;if(WEEKS[w]){F.kind='plan';F.week=w;F.block=Math.min(b,3);}tab('p');}
+  else if((m=/^#song-(.+)-s(\d)$/.exec(h))){F.kind='song';F.song=m[1];F.step=+m[2]-1;tab('p');}
+  else if((m=/^#song-(.+)$/.exec(h))){focusSong=m[1];tab('r');}
+  else{try{const s=JSON.parse(localStorage.getItem('diario-last')||'null');if(s){F.week=s.week;F.block=s.block;}}catch(e){}}}
+function renderForm(){
+  $('f-kind').innerHTML=[['plan','Ejercicio del plan'],['song','Canción del repertorio']].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===F.kind}">${l}</button>`).join('');
+  $('g-plan').hidden=F.kind!=='plan';$('g-song').hidden=F.kind!=='song';
+  if(F.kind==='plan'){
+    $('f-week').innerHTML=WEEKS.map((w,i)=>`<option value="${i}" ${i===F.week?'selected':''}>${i+1} · ${w[1]} (${PHN[w[0]]})</option>`).join('');
+    $('f-block').innerHTML=blocksOf(F.week).map((b,i)=>`<option value="${i}" ${i===F.block?'selected':''}>${i+1} · ${b}</option>`).join('');
+    $('ex-t').textContent=blocksOf(F.week)[F.block];$('ex-m').textContent=`Semana ${F.week+1} · ${WEEKS[F.week][1]} · Fase ${WEEKS[F.week][0]}: ${PHN[WEEKS[F.week][0]]}`;}
+  else{const all=SONGS_ALL();if(!songById(F.song))F.song=all[0]?all[0].id:'';const so=songById(F.song);const st=stepsOf(so);if(F.step>=st.length)F.step=0;
+    $('f-song').innerHTML=all.map(x=>`<option value="${x.id}" ${x.id===F.song?'selected':''}>${x.custom?'★ ':''}${x.wk?'Sem. '+x.wk[0]+' · ':''}${x.t}${x.a?' — '+x.a:''}</option>`).join('');
+    $('f-step').innerHTML=st.map((n,i)=>`<option value="${i}" ${i===F.step?'selected':''}>${i+1} · ${n}</option>`).join('');
+    $('ex-t').textContent=so?`${so.t} · Paso ${F.step+1}: ${st[F.step]}`:'Elige una canción';
+    $('ex-m').textContent=so?(so.steps?`Objetivo: ${so.steps[F.step].goal}`:`${so.a||'Canción tuya'}`):'';}
+}
+$('f-kind').onclick=e=>{const b=e.target.closest('.chip');if(b){F.kind=b.dataset.v;renderForm();}};
+$('f-week').onchange=e=>{F.week=+e.target.value;F.block=0;renderForm();};
+$('f-block').onchange=e=>{F.block=+e.target.value;renderForm();};
+$('f-song').onchange=e=>{F.song=e.target.value;F.step=0;renderForm();};
+$('f-step').onchange=e=>{F.step=+e.target.value;renderForm();};
+
+window.addEventListener('hashchange',()=>{fromHash();renderForm();renderRep();});
+function tab(w){$('sec-p').hidden=w!=='p';$('sec-r').hidden=w!=='r';$('tab-p').setAttribute('aria-selected',w==='p');$('tab-r').setAttribute('aria-selected',w==='r');}
+$('tab-p').onclick=()=>tab('p');$('tab-r').onclick=()=>{tab('r');renderRep();};
+function setStatus(t,cls){const s=$('status');s.textContent=t;s.className='status'+(cls?' '+cls:'');}
+function pick(file){if(!file)return;if(!/^video\//.test(file.type)){setStatus('Ese archivo no es un vídeo. Elige un vídeo de tu galería.','err');return;}
+  F.file=file;const v=$('preview');v.src=URL.createObjectURL(file);v.hidden=false;
+  const mb=(file.size/1048576).toFixed(1);
+  if(file.size>MAX){setStatus(`El vídeo ocupa ${mb} MB y el máximo es 20 MB. Pulsa "Reducir el vídeo" (tarda lo mismo que dura) o recórtalo en el móvil.`,'err');$('shrink').hidden=false;}
+  else{setStatus(`Vídeo listo (${mb} MB).`,'ok');$('shrink').hidden=true;}
+  updateSave();}
+function updateSave(){$('save').disabled=!(F.file&&F.file.size<=MAX&&DB&&ASSETS);}
+$('f-file').onchange=e=>pick(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over');}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over');}));
+$('drop').addEventListener('drop',e=>pick(e.dataTransfer.files[0]));
+
+/* reducir: se vuelve a grabar el vídeo a menor resolución, en tiempo real */
+$('shrink').onclick=async()=>{const v=document.createElement('video');v.src=URL.createObjectURL(F.file);v.muted=false;v.playsInline=true;
+  try{await v.play();v.pause();v.currentTime=0;}catch(e){}
+  if(!v.captureStream&&!v.mozCaptureStream||!window.MediaRecorder){setStatus('Este navegador no puede reducir vídeos. Recórtalo en el móvil a menos de un minuto y vuelve a elegirlo.','err');return;}
+  await new Promise(r=>v.readyState>=1?r():v.onloadedmetadata=r);
+  const scale=Math.min(1,480/Math.max(1,Math.min(v.videoWidth,v.videoHeight)));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*scale/2)*2;c.height=Math.round(v.videoHeight*scale/2)*2;const g=c.getContext('2d');
+  const vs=c.captureStream(25),src=(v.captureStream||v.mozCaptureStream).call(v);src.getAudioTracks().forEach(t=>vs.addTrack(t));
+  const type=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const rec=new MediaRecorder(vs,{mimeType:type,videoBitsPerSecond:900000,audioBitsPerSecond:96000});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  $('shrink').disabled=true;$('save').disabled=true;let raf;const draw=()=>{g.drawImage(v,0,0,c.width,c.height);setStatus(`Reduciendo… ${Math.round(v.currentTime)} de ${Math.round(v.duration)} s`);raf=requestAnimationFrame(draw);};
+  rec.start(1000);v.volume=0.0001;await v.play();draw();
+  await new Promise(r=>v.onended=r);cancelAnimationFrame(raf);rec.stop();await new Promise(r=>rec.onstop=r);
+  const blob=new Blob(chunks,{type:type.split(';')[0]||'video/webm'});$('shrink').disabled=false;
+  if(blob.size>MAX){setStatus(`Aún ocupa ${(blob.size/1048576).toFixed(1)} MB. Recorta el vídeo a menos tiempo y vuelve a intentarlo.`,'err');return;}
+  pick(new File([blob],'practica.webm',{type:blob.type}));};
+
+$('save').onclick=async()=>{if(!F.file)return;$('save').disabled=true;setStatus('Subiendo el vídeo…');
+  try{const up=await ASSETS.upload(F.file);
+    const so=F.kind==='song'?songById(F.song):null,stn=so?stepsOf(so)[F.step]:'';
+    const base=so?{kind:'song',songId:so.id,songTitle:so.t,songArtist:so.a||'',step:F.step+1,stepName:stn,goal:so.steps?so.steps[F.step].goal:'',week:so.wk?so.wk[0]:null,block:null,phase:so.ph||null,exercise:`${so.t} · Paso ${F.step+1}: ${stn}`,weekTitle:'Repertorio'}
+      :{kind:'plan',week:F.week+1,block:F.block+1,phase:WEEKS[F.week][0],exercise:blocksOf(F.week)[F.block],weekTitle:WEEKS[F.week][1]};
+    const row={...base,
+      date:new Date().toISOString(),bpm:+$('f-bpm').value||null,notes:$('f-notes').value.trim(),assetId:up.id,videoUrl:up.url,contentType:up.contentType,
+      status:'nuevo',quick:'',review:''};
+    for(const k of Object.keys(row))if(row[k]===undefined)delete row[k];
+    await DB.collection('entries').add(row);
+    try{if(F.kind==='plan')localStorage.setItem('diario-last',JSON.stringify({week:F.week,block:F.block}));}catch(e){}
+
+    F.file=null;$('preview').hidden=true;$('preview').removeAttribute('src');$('f-file').value='';$('f-notes').value='';$('f-bpm').value='';
+    setStatus('Práctica guardada. Ya puedes pedir el comentario rápido en tu historial.','ok');
+  }catch(e){setStatus(e&&e.code==='quota_exceeded'?'No queda espacio en el diario. Borra prácticas antiguas y vuelve a intentarlo.':'No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.','err');}
+  updateSave();};
+
+/* ---------- historial ---------- */
+const FEEL=['','Mal','Regular','Bien','Muy bien','Perfecto'],STN={nuevo:'Sin revisar',pendiente:'Revisión pedida',revisado:'Revisado'};
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function renderList(){
+  $('filter').innerHTML=[['all','Todas'],['plan','Plan'],['song','Canciones'],['pendiente','Pendientes'],['revisado','Revisadas']].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===filter}">${l}</button>`).join('');
+  const rows=entries.filter(e=>filter==='all'||(filter==='song'?e.d.kind==='song':filter==='plan'?e.d.kind!=='song':e.d.status===filter));
+  if(!DB){$('list').innerHTML='<div class="empty">Abre esta página con tu cuenta de Claude para guardar y ver tus prácticas.</div>';return;}
+  if(!rows.length){$('list').innerHTML=`<div class="empty">${filter==='all'?'Aún no has subido ninguna práctica. Graba un ejercicio de tu sesión de hoy y súbelo arriba.':'No hay prácticas en este filtro.'}</div>`;return;}
+  $('list').innerHTML=rows.map(({id,d})=>{const dt=new Date(d.date);const b=busy[id];
+    return`<article class="entry" data-id="${id}">
+      <div class="e-head"><div><div class="e-title">${esc(d.exercise)}</div><div class="e-meta">${dt.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})} · ${d.kind==='song'?'Repertorio · Paso '+d.step:'Sem. '+d.week+' · Bloque '+d.block}${d.bpm?' · ♩ '+d.bpm:''}</div></div>
+      <span class="pill ${d.status}">${STN[d.status]||d.status}</span></div>
+      <video controls playsinline preload="metadata" src="${esc(d.assetId?'/_blob/'+d.assetId:d.videoUrl)}"></video>
+      ${d.notes?`<p class="note">${esc(d.notes)}</p>`:''}
+      ${d.quick?`<div class="fb quick"><h3>Comentario rápido (imagen)</h3><div>${esc(d.quick)}</div></div>`:''}
+      ${d.review?`<div class="fb review"><h3>Revisión completa</h3><div>${esc(d.review)}</div></div>`:''}
+      <div class="acts">
+        ${SAMPLE?`<button class="btn" data-act="quick" ${b?'disabled':''}>${b==='quick'?'Mirando el vídeo…':d.quick?'Repetir comentario rápido':'Comentario rápido'}</button>`:''}
+        ${d.status!=='pendiente'?`<button class="btn" data-act="pend">${d.status==='revisado'?'Pedir otra revisión':'Pedir revisión completa'}</button>`:`<span class="e-meta">Escribe "revisa mis prácticas" en el chat de Claude.</span>`}
+        ${b==='del'?`<span class="confirm">¿Borrar esta práctica y su vídeo? <button class="btn danger" data-act="del2">Borrar</button><button class="btn" data-act="cancel">Cancelar</button></span>`:`<button class="btn danger" data-act="del">Borrar</button>`}
+      </div></article>`;}).join('');}
+$('filter').onclick=e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.v;renderList();}};
+$('list').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('.entry').dataset.id,en=entries.find(x=>x.id===id);if(!en)return;const ref=DB.collection('entries').doc(id);
+  const act=b.dataset.act;
+  if(act==='pend'){await ref.update({status:'pendiente',requestedAt:new Date().toISOString()}).catch(()=>{});}
+  if(act==='del'){busy[id]='del';renderList();}
+  if(act==='cancel'){delete busy[id];renderList();}
+  if(act==='del2'){try{if(en.d.assetId)await ASSETS.delete(en.d.assetId);}catch(e){}await ref.delete().catch(()=>{});delete busy[id];}
+  if(act==='quick')quick(en,ref);});
+
+/* comentario rápido: seis fotogramas a Claude */
+async function frames(url,n=6){const v=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=()=>j(new Error('video'));});
+  const W=Math.min(768,v.videoWidth),H=Math.round(v.videoHeight*W/v.videoWidth),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const out=[];
+  for(let i=0;i<n;i++){v.currentTime=Math.min(v.duration-0.1,(i+0.5)*v.duration/n);await new Promise(r=>v.onseeked=r);g.drawImage(v,0,0,W,H);
+    out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',0.82)));}
+  return{blobs:out,dur:v.duration};}
+async function quick(en,ref){const id=en.id,d=en.d;busy[id]='quick';renderList();
+  try{const{blobs,dur}=await frames(d.assetId?'/_blob/'+d.assetId:d.videoUrl);
+    const prompt=`Eres un profesor de guitarra eléctrica paciente y concreto. Tu alumno estudia un plan para aprender a improvisar.
+Ejercicio: "${d.exercise}" ${d.kind==='song'?`(canción del repertorio "${d.songTitle}"${d.goal?'; objetivo del paso: '+d.goal:''})`:`(semana ${d.week}: ${d.weekTitle}, fase ${PHN[d.phase]})`}. Tempo declarado: ${d.bpm||'no indicado'} bpm. Sus notas: "${d.notes||'ninguna'}".
+Te envío ${blobs.length} fotogramas repartidos a lo largo de un vídeo de ${Math.round(dur)} segundos. NO tienes el audio: no opines sobre si suena bien, afinación ni tempo.
+Comenta solo lo que se ve: postura y altura de la guitarra, mano izquierda (dedos arqueados, yemas, pulgar, cercanía al traste, tensión de muñeca), mano derecha (púa, apoyo, tamaño del movimiento), y relajación general. Si algo no se ve en las imágenes, dilo en vez de suponer.
+Responde en español, en texto plano sin markdown, con este formato:
+Lo que va bien: (1-2 frases)
+Valoración: (una frase sincera: si ya puede pasar al siguiente paso o necesita repasar)
+Para mejorar: (2-3 puntos concretos, cada uno en una línea que empiece por "- ")
+Ejercicio para mañana: (1 frase)`;
+    const r=await SAMPLE(prompt,{images:blobs,modelTier:'default'});
+    await ref.update({quick:r.text.trim(),quickAt:new Date().toISOString()});
+  }catch(e){alertLine(id,e&&e.code==='rate_limited'?'Demasiadas peticiones seguidas. Espera un minuto.':e&&e.code==='not_granted'?'Este navegador no permite pedir comentarios a Claude desde aquí.':'No se ha podido analizar el vídeo. Prueba de nuevo.');}
+  delete busy[id];renderList();}
+function alertLine(id,t){setTimeout(()=>{const el=document.querySelector(`.entry[data-id="${id}"] .acts`);if(el){const s=document.createElement('span');s.className='status err';s.textContent=t;el.appendChild(s);}},50);}
+
+
+/* ---------- repertorio ---------- */
+let rFilter='all';
+const RST=[];
+async function setState(id,v){states[id]=v;renderRep();if(!DB)return;try{const ref=DB.collection('songstate').doc(id.replace(/[^A-Za-z0-9_\-.~:@+]/g,'_'));if(v)await ref.set({songId:id,state:v,updatedAt:new Date().toISOString()});else await ref.delete();}catch(e){}}
+function renderRep(){if($('sec-r').hidden&&!focusSong)return;
+  $('r-filter').innerHTML=[['all','Todas'],...RST,['toco','Superadas'],['videos','Con vídeos']].map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===rFilter}">${l}</button>`).join('');
+  if(!DB){$('r-list').innerHTML='<div class="empty">Abre esta página con tu cuenta de Claude para guardar tu repertorio.</div>';return;}
+  const vids={};entries.forEach(e=>{if(e.d.kind==='song'){(vids[e.d.songId]=vids[e.d.songId]||[]).push(e);}});
+  const list=SONGS_ALL().filter(s=>rFilter==='all'||(rFilter==='videos'?vids[s.id]:states[s.id]===rFilter));
+  const toco=Object.values(states).filter(x=>x==='toco').length;
+  $('r-count').textContent=`${list.length} canciones · ${toco} superadas · ${entries.filter(e=>e.d.kind==='song').length} vídeos de repertorio`;
+  let lastWk=null;
+  $('r-list').innerHTML=list.map(s=>{const st=states[s.id]||'',v=vids[s.id]||[],steps=stepsOf(s);let h='';
+    const wk=s.custom?'Mías':s.wk?'Semana '+s.wk[0]:'Otras';if(wk!==lastWk){h+=`<div class="weekh">${wk}</div>`;lastWk=wk;}
+    return h+`<article class="song ${st?'st-'+st:''} ${focusSong===s.id?'focus':''}" id="rs-${s.id}" data-id="${s.id}">
+      <div class="e-head"><div><div class="e-title">${esc(s.t)}</div><div class="e-meta">${esc(s.a||'')}${s.notes?' · '+esc(s.notes):''}</div></div>
+      ${s.sections?`<a class="btn" href="https://davidrayo-tecno.github.io/Tecno/guitarra/repertorio.html?c=${s.id}" target="_blank" rel="noopener">Ficha y pista ↗</a>`:''}</div>
+      <div class="chips">${st==='toco'?'<span class="pill revisado">Superada (validada por Claude)</span>':v.length?'<span class="pill pendiente">En práctica</span>':'<span class="pill nuevo">Sin empezar</span>'}</div>
+      ${steps.map((n,i)=>{const sv=v.filter(e=>e.d.step===i+1),rev=sv.filter(e=>e.d.status==='revisado').length;
+        return`<div class="steprow"><span><b>Paso ${i+1}:</b> ${esc(n)}</span><span class="vids">${sv.length?`${sv.length} vídeo${sv.length>1?'s':''}${rev?` · ${rev} revisado${rev>1?'s':''}`:''}`:'Sin vídeos'}</span>
+          <span class="acts">${sv.length?`<button class="btn" data-see="${s.id}">Ver</button>`:''}<button class="btn" data-up="${i}">Subir vídeo</button></span></div>`;}).join('')}
+      ${s.custom?`<div class="acts"><button class="btn danger" data-delc="${s.id}">Quitar canción</button></div>`:''}
+    </article>`;}).join('')||'<div class="empty">No hay canciones en este filtro.</div>';
+  if(focusSong){const el=document.getElementById('rs-'+focusSong);if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),60);focusSong=null;}}
+$('r-filter').onclick=e=>{const b=e.target.closest('.chip');if(b){rFilter=b.dataset.v;renderRep();}};
+$('r-list').addEventListener('click',async e=>{const card=e.target.closest('.song');if(!card)return;const id=card.dataset.id;
+  
+  const up=e.target.closest('[data-up]');if(up){F.kind='song';F.song=id;F.step=+up.dataset.up;tab('p');renderForm();$('new').scrollIntoView({behavior:'smooth'});return;}
+  if(e.target.closest('[data-see]')){filter='song';tab('p');renderList();const first=entries.find(x=>x.d.songId===id);if(first)setTimeout(()=>{const el=document.querySelector(`.entry[data-id="${first.id}"]`);if(el)el.scrollIntoView({block:'start'});},60);return;}
+  const dc=e.target.closest('[data-delc]');if(dc){const cid=id.slice(2);await DB.collection('customsongs').doc(cid).delete().catch(()=>{});setState(id,null);}});
+$('n-add').onclick=async()=>{const t=$('n-title').value.trim();if(!t){$('n-msg').textContent='Escribe al menos el nombre de la canción.';$('n-msg').className='status err';return;}
+  if(!DB)return;try{const ref=await DB.collection('customsongs').add({t,a:$('n-artist').value.trim(),notes:$('n-notes').value.trim(),createdAt:new Date().toISOString()});
+    ['n-title','n-artist','n-notes'].forEach(id=>$(id).value='');$('n-msg').textContent='Añadida.';$('n-msg').className='status ok';}catch(e){$('n-msg').textContent='No se ha podido añadir. Inténtalo de nuevo.';$('n-msg').className='status err';}};
+
+/* ---------- arranque ---------- */
+fromHash();renderForm();renderRep();
+(async()=>{
+  for(let i=0;i<20&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,250));
+  const c=window.claude;if(!c||!c.use){DB=null;renderList();return;}
+  [DB,ASSETS,SAMPLE]=await Promise.all([c.use('db'),c.use('assets'),c.use('sample')]);
+  if(SAMPLE){try{const l=await SAMPLE.limits();if(!l||!l.images)SAMPLE=null;}catch(e){SAMPLE=null;}}
+  if(!ASSETS){$('drop').querySelector('span').textContent='Solo el propietario de este diario puede subir vídeos.';}
+  updateSave();if(!DB){renderList();return;}
+  const timer=setTimeout(()=>{if(!entries.length)$('list').innerHTML='<div class="empty">No se puede cargar el historial ahora mismo. Revisa la conexión; se actualizará solo.</div>';},10000);
+  DB.collection('songstate').onSnapshot(s=>{states={};s.docs.forEach(x=>{const d=x.data();if(d&&d.songId&&d.state)states[d.songId]=d.state;});renderRep();},()=>{});
+  DB.collection('customsongs').orderBy('createdAt','desc').onSnapshot(s=>{custom=s.docs.map(x=>({id:x.id,d:x.data()}));renderForm();renderRep();},()=>{});
+  DB.collection('entries').orderBy('date','desc').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);entries=s.docs.map(x=>({id:x.id,d:x.data()}));renderList();renderRep();},
+    ()=>{clearTimeout(timer);$('list').innerHTML='<div class="empty">No se ha podido cargar el historial. Recarga la página más tarde.</div>';});
+})();
+</script>
+
+</body>
+</html>

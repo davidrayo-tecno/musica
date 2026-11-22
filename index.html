@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Música · Guitarra</title>
+<meta name="description" content="Materiales de estudio de guitarra: mástiles interactivos, prácticas con backing tracks, fichas de canciones y diario de práctica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16130f; --panel:#211c16; --panel-2:#2a241c; --line:#3a3127;
+  --ink:#f3ece0; --muted:#b5a893; --accent:#e9a23b; --accent-2:#d9613a;
+  --c-seg:#7fb3a6; --c-rep:#e9a23b; --c-tri:#d9613a; --c-arp:#a88ad8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* cabecera con cuerdas */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(120% 140% at 85% -20%,#3b2a17 0%,transparent 60%),var(--bg)}
+.strings{position:absolute;inset:0;pointer-events:none;opacity:.35}
+.strings i{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#c9b99a 20%,#c9b99a 80%,transparent)}
+.hero{position:relative;padding-top:56px;padding-bottom:40px}
+.eyebrow{font:500 .8rem "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(2.6rem,7vw,4.6rem)/.95 "Barlow Condensed",sans-serif;margin:.25em 0 .3em;letter-spacing:.01em}
+.lead{max-width:640px;color:var(--muted);font-size:1.05rem;margin:0}
+.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.stats b{display:block;font:700 2rem/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.stats span{font-size:.85rem;color:var(--muted)}
+
+/* filtros */
+.bar{position:sticky;top:0;z-index:5;background:rgba(22,19,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 .9rem "IBM Plex Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.search{margin-left:auto;flex:1 1 200px;max-width:280px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit}
+.search::placeholder{color:#8a7e6c}
+
+/* secciones y tarjetas */
+section{padding:36px 0 8px}
+section h2{font:700 1.7rem "Barlow Condensed",sans-serif;margin:0 0 4px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+section h2 .dot{width:12px;height:12px;border-radius:50%}
+section > .wrap > p{color:var(--muted);margin:0 0 18px;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;transition:transform .15s,border-color .15s,background .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--cat);background:var(--panel-2)}
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--cat)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.tag{font:500 .72rem "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--cat)}
+.kind{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.card h3{font:600 1.12rem/1.25 "IBM Plex Sans",sans-serif;margin:0 0 8px}
+.card h3 a{text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;border-radius:14px}
+.card p{margin:0 0 14px;color:var(--muted);font-size:.93rem;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.meta span{font-size:.75rem;background:#17130f;border:1px solid var(--line);color:#d5c8b2;border-radius:6px;padding:2px 8px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem}
+.open{font-weight:600;color:var(--cat)}
+.orig{position:relative;z-index:1;color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.orig:hover{color:var(--ink)}
+.note{font-size:.78rem;color:#c9a86a;margin:-6px 0 12px}
+.empty{display:none;color:var(--muted);padding:30px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.hero{padding-top:40px;padding-bottom:28px}.search{max-width:none;margin-left:0}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="strings" aria-hidden="true"><i style="top:18%"></i><i style="top:32%"></i><i style="top:46%"></i><i style="top:60%"></i><i style="top:74%"></i><i style="top:88%"></i></div>
+  <div class="wrap hero">
+    <div class="eyebrow">Música · Guitarra eléctrica</div>
+    <h1>Mi mesa de estudio</h1>
+    <p class="lead">Mástiles interactivos, prácticas con base, fichas de canciones y el diario de práctica. Todo funciona en el navegador: abre una tarjeta y dale al play.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap" id="filters" role="toolbar" aria-label="Filtrar por categoría">
+    <input class="search" id="q" type="search" placeholder="Buscar…" aria-label="Buscar materiales">
+  </div>
+</div>
+
+<main id="main"></main>
+<div class="wrap"><p class="empty" id="empty">No hay materiales que coincidan con la búsqueda.</p></div>
+
+<footer>
+  <div class="wrap">Cada tarjeta abre la copia guardada en este repositorio. «Original» abre la versión en Claude, donde se guardan el progreso, los vídeos y los datos personales.</div>
+</footer>
+
+<script>
+const CATS = {
+  seg: {name:"Seguimiento", color:"var(--c-seg)", desc:"Dónde apunto lo que practico y el plan de cada semana."},
+  rep: {name:"Repertorio y canciones", color:"var(--c-rep)", desc:"Canciones trabajadas compás a compás, con base para tocar encima y fichas de acordes."},
+  tri: {name:"Tríadas", color:"var(--c-tri)", desc:"Tríadas mayores y menores, inversiones, conducción de voces y ritmo."},
+  arp: {name:"Arpegios y técnica", color:"var(--c-arp)", desc:"Arpegios por zonas del mástil y ligados a velocidad."}
+};
+
+const ITEMS = [
+  {cat:"seg", title:"Diario de guitarra", path:"guitarra/diario-de-guitarra/", orig:"https://claude.ai/artifact/BhcyK9FnTXAsMdqniWiJs4",
+   kind:"Diario", desc:"Sube el vídeo de cada práctica del plan o del repertorio, recibe un comentario al momento y pide una revisión completa cuando quieras.",
+   tags:["Vídeo","Historial"], note:"El historial y los vídeos solo están en el original."},
+  {cat:"seg", title:"Rutinas de guitarra", path:"guitarra/rutinas-de-guitarra/", orig:"https://claude.ai/artifact/JAs6STwqLw1Bu8EP4mkZfn",
+   kind:"Plan", desc:"Plan de estudio con las rutinas de cada día, progreso marcado y comentarios.",
+   tags:["Plan","Progreso"], note:"Las rutinas se cargan desde el original."},
+
+  {cat:"rep", title:"Repertorio de estudio", path:"guitarra/repertorio-de-estudio/", orig:"https://claude.ai/artifact/H9ZydvR3fdX4xfgQsC8553",
+   kind:"Interactivo", desc:"Zona de estudio por canción a partir de archivos Guitar Pro: tablatura de cada pista, notas por compás, bucle con tempo y progreso.",
+   tags:["Guitar Pro","Tablatura","Bucle"]},
+  {cat:"rep", title:"Love Gun compás a compás", path:"guitarra/love-gun/", orig:"https://claude.ai/artifact/6vqduzAXv6EXYjGKrmsRGQ",
+   kind:"Interactivo", desc:"KISS · secciones y solo. Tablatura por pista, notas de técnica y reproducción en bucle con tempo ajustable.",
+   tags:["Mi menor","152 bpm","Shuffle"]},
+  {cat:"rep", title:"Cuaderno Bluest Blues", path:"guitarra/cuaderno-bluest-blues/", orig:"https://claude.ai/artifact/YCQsrstL9XbpqA1bzWXWjV",
+   kind:"Cuaderno", desc:"Plan de 12 semanas para el blues lento de Alvin Lee: pista de práctica en 12/8, la escala en el mástil y rutina diaria.",
+   tags:["Blues","12/8","12 semanas"]},
+  {cat:"rep", title:"It's a Heartache · Práctica", path:"guitarra/its-a-heartache/", orig:"https://claude.ai/artifact/AUeAHEyr1apNHe9G9ehAt5",
+   kind:"Backing", desc:"Bonnie Tyler. Base generada para estrofa y estribillo; el mástil enseña el arpegio del acorde que suena.",
+   tags:["Do Mayor","Trastes 7–11"]},
+  {cat:"rep", title:"Tunnel of Love · Práctica", path:"guitarra/tunnel-of-love/", orig:"https://claude.ai/artifact/JbwzsjKs8w7TCvBSziTTZS",
+   kind:"Backing", desc:"Progresión del solo final (F–C–Dm–B♭–C–F–B♭–C) para improvisar en el 4º sector.",
+   tags:["Fa Mayor","Improvisación"]},
+  {cat:"rep", title:"C C F G · Práctica", path:"guitarra/ccfg-practica/", orig:"https://claude.ai/artifact/AwWWY3iNTsg8YyJqutXpWM",
+   kind:"Backing", desc:"Progresión de inicio para improvisar: el mástil marca las notas del acorde y el resto de la escala de Do Mayor.",
+   tags:["Do Mayor","Trastes 7–11"], note:"La pista de audio solo suena en el original."},
+  {cat:"rep", title:"Un buen día (Los Planetas)", path:"guitarra/un-buen-dia/", orig:"https://claude.ai/artifact/Xf876KE1SERpLR7kLC39ew",
+   kind:"Ficha", desc:"Ficha de acordes con cinco tríadas en Re mayor: estructura, acordes verso a verso y dos posiciones en las cuerdas agudas.",
+   tags:["Re mayor","Tríadas"]},
+  {cat:"rep", title:"Knockin' on Heaven's Door", path:"guitarra/knockin-on-heavens-door/", orig:"https://claude.ai/artifact/RdsKRG1Tv5xFZ9HkR8tJtD",
+   kind:"Ficha", desc:"Notas de las cuerdas 1, 2 y 3 con método auditivo, y la canción de Bob Dylan con acordes y rasgueo.",
+   tags:["Notas","Rasgueo"]},
+
+  {cat:"tri", title:"Mástil de triadas", path:"guitarra/mastil-de-triadas-v2/", orig:"https://claude.ai/artifact/P7tRrpzkeg7dshDjXjG4F5",
+   kind:"Interactivo", desc:"Triadas, inversiones y escalas mayor y menor, con modo práctica y plan de estudio.",
+   tags:["Inversiones","Escalas","Plan"]},
+  {cat:"tri", title:"Mástil de triadas · cuatro grupos", path:"guitarra/mastil-de-triadas/", orig:"https://claude.ai/artifact/LHZ2frGP5W2TkkUX6Abr7J",
+   kind:"Interactivo", desc:"Triadas mayores y menores con sus tres inversiones en las cuerdas 1-2-3, 2-3-4, 3-4-5 y 4-5-6, con sonido.",
+   tags:["Inversiones","Sonido"]},
+  {cat:"tri", title:"Triadas de C, F y G", path:"guitarra/triadas-c-f-g/", orig:"https://claude.ai/artifact/29xLezzG9ErphTe91LFb4r",
+   kind:"Interactivo", desc:"Superpón las triadas de los grados I, IV y V y mira cómo forman la escala de C mayor.",
+   tags:["I · IV · V","Do Mayor"]},
+  {cat:"tri", title:"Tríadas en el mástil", path:"guitarra/triadas-en-el-mastil/", orig:"https://claude.ai/artifact/3vxViPR9hbv3m94bqxnJsw",
+   kind:"Interactivo", desc:"Elige tonalidad, secuencia de grados y grupo de cuerdas; las tríadas se enlazan con la mínima distancia.",
+   tags:["Conducción de voces"]},
+  {cat:"tri", title:"Tríadas sobre backing tracks", path:"guitarra/triadas-backing-tracks/", orig:"https://claude.ai/artifact/WiTgXEoHXNNSTtyD6h6oev",
+   kind:"Backing", desc:"Ejercicios con base: toca a tiempo la tríada que marca el mástil y sube el tempo cuando la tengas.",
+   tags:["Tempo","Ejercicios"]},
+  {cat:"tri", title:"Rítmica con tríadas", path:"guitarra/ritmica-con-triadas/", orig:"https://claude.ai/artifact/T2cwLbm18wVNYChJvJAVBb",
+   kind:"Interactivo", desc:"Patrones de rasgueo en 4/4 o una canción: sigue las flechas con la tríada que se ilumina.",
+   tags:["Rasgueo","4/4"]},
+
+  {cat:"arp", title:"Mástil de arpegios", path:"guitarra/mastil-de-arpegios/", orig:"https://claude.ai/artifact/2NeGmtnMdAFzuM2acvNHuc",
+   kind:"Interactivo", desc:"Arpegios mayores, menores y de séptima en las cinco formas, con reproducción a tempo y modo práctica.",
+   tags:["CAGED","Cuatriadas"]},
+  {cat:"arp", title:"Arpegios I · IV · V por zonas", path:"guitarra/arpegios-i-iv-v/", orig:"https://claude.ai/artifact/3CyYHUWiDnhfBw2FB4atYa",
+   kind:"Interactivo", desc:"Arpegios del I, IV y V enlazados en la misma zona del mástil para cambiar de acorde sin mover la mano.",
+   tags:["Zonas","Progresiones"]},
+  {cat:"arp", title:"Ligados pentatónicos", path:"guitarra/ligados-pentatonicos/", orig:"https://claude.ai/artifact/36GZkmYHzUdxNvberC66ux",
+   kind:"Técnica", desc:"Martillazo + pull-off, barrido + pull-off y bucles en La menor pentatónica, posición 5.",
+   tags:["Legato","Pentatónica"]}
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let active = "all";
+
+function buildFilters(){
+  const f = $("#filters"), q = $("#q");
+  const mk = (id, label, color) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.dataset.cat = id; b.setAttribute("aria-pressed", id === active);
+    b.innerHTML = (color ? `<span class="dot" style="background:${color}"></span>` : "") + esc(label);
+    b.onclick = () => { active = id; document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === id)); render(); };
+    f.insertBefore(b, q);
+  };
+  mk("all", "Todo");
+  for (const [id, c] of Object.entries(CATS)) mk(id, c.name, c.color);
+}
+
+function card(it){
+  const c = CATS[it.cat];
+  return `<article class="card" style="--cat:${c.color}">
+    <div class="top"><span class="tag">${esc(c.name)}</span><span class="kind">${esc(it.kind)}</span></div>
+    <h3><a href="${it.path}">${esc(it.title)}</a></h3>
+    <p>${esc(it.desc)}</p>
+    ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
+    <div class="meta">${it.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+    <div class="actions"><span class="open">Abrir →</span><a class="orig" href="${it.orig}" target="_blank" rel="noopener">Original</a></div>
+  </article>`;
+}
+
+function render(){
+  const q = $("#q").value.trim().toLowerCase();
+  const match = it => (active === "all" || it.cat === active) &&
+    (!q || [it.title, it.desc, it.kind, ...it.tags].join(" ").toLowerCase().includes(q));
+  let html = "", n = 0;
+  for (const [id, c] of Object.entries(CATS)) {
+    const list = ITEMS.filter(it => it.cat === id && match(it));
+    if (!list.length) continue;
+    n += list.length;
+    html += `<section><div class="wrap"><h2><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</h2><p>${esc(c.desc)}</p><div class="grid">${list.map(card).join("")}</div></div></section>`;
+  }
+  $("#main").innerHTML = html;
+  $("#empty").style.display = n ? "none" : "block";
+}
+
+$("#stats").innerHTML =
+  `<div><b>${ITEMS.length}</b><span>materiales</span></div>` +
+  `<div><b>${ITEMS.filter(i => i.cat === "rep").length}</b><span>canciones y fichas</span></div>` +
+  `<div><b>${ITEMS.filter(i => ["tri","arp"].includes(i.cat)).length}</b><span>mástiles y técnica</span></div>`;
+$("#q").addEventListener("input", render);
+buildFilters();
+render();
+</script>
+</body>
+</html>

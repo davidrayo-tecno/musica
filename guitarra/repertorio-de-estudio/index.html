@@ -1,0 +1,1270 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Repertorio de estudio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: song bar + library on top, bar map, sticky transport, tab column + study notes column */
+:root{
+  --bg:#f3f1ec; --panel:#ffffff; --ink:#1b1d24; --muted:#666a75; --line:#dbd8d0;
+  --accent:#a8690c; --accent-ink:#ffffff; --tabline:#bab7ae; --hl:rgba(168,105,12,.13);
+  --s1:#b5730f; --s2:#4f8a6b; --s3:#8a5fa3; --s4:#5d7f99; --s5:#b44a3a; --s6:#7a8aa8;
+  --ok:#2f8a55; --err:#b3392b;
+  --wood:#e9dcc6; --inlay:#d8cab0; --nut:#f7f2e8; --fret:#a99c86; --string:#7d7466; --fn-r:#c2412d; --fn-3:#2f6fb5; --fn-5:#2f8a55; --fn-x:#8a8c94; --scale:#7a6a52; --scale-bg:#f6efe2;
+  --f-display:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Barlow",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161b; --panel:#1d2027; --ink:#ecebe6; --muted:#9a9ca6; --line:#2e323b;
+  --accent:#e7a83a; --accent-ink:#1a1306; --tabline:#4a4e58; --hl:rgba(231,168,58,.15);
+  --s1:#e7a83a; --s2:#6fb08d; --s3:#b28ad0; --s4:#7ea4c2; --s5:#e07563; --s6:#8fa0c0; --ok:#5cc286; --err:#f07a6a; --wood:#2a241d; --inlay:#3a3229; --nut:#d9d2c3; --fret:#6b6152; --string:#a59b8a; --fn-r:#e8664f; --fn-3:#5b9be0; --fn-5:#4fbf7d; --fn-x:#757884; --scale:#b8a888; --scale-bg:#3a3128; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161b; --panel:#1d2027; --ink:#ecebe6; --muted:#9a9ca6; --line:#2e323b;
+  --accent:#e7a83a; --accent-ink:#1a1306; --tabline:#4a4e58; --hl:rgba(231,168,58,.15);
+  --s1:#e7a83a; --s2:#6fb08d; --s3:#b28ad0; --s4:#7ea4c2; --s5:#e07563; --s6:#8fa0c0; --ok:#5cc286; --err:#f07a6a; --wood:#2a241d; --inlay:#3a3229; --nut:#d9d2c3; --fret:#6b6152; --string:#a59b8a; --fn-r:#e8664f; --fn-3:#5b9be0; --fn-5:#4fbf7d; --fn-x:#757884; --scale:#b8a888; --scale-bg:#3a3128; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end}
+@media (max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font:600 13px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1;margin:2px 0 4px;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}
+.artist{font:600 18px var(--f-display);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:var(--f-mono);font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--panel);white-space:nowrap}
+.chip b{color:var(--ink)}.chip.demo{border-color:var(--accent);color:var(--accent)}
+.open{display:grid;gap:6px;justify-items:start}
+.filebtn{display:inline-flex;align-items:center;gap:8px;font:700 16px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:12px 16px;border-radius:6px;cursor:pointer;border:0}
+.filebtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.hint{font-size:13px;color:var(--muted)}
+.status{font-size:13px;color:var(--muted);min-height:1.2em}.status.ok{color:var(--ok)}.status.err{color:var(--err);font-weight:600}
+.hometop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end}
+@media (max-width:760px){.hometop{grid-template-columns:minmax(0,1fr)}}
+.lede{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.songlist{display:grid;gap:8px}
+.song{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.song:hover{border-color:var(--accent)}
+.song:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.song .num{font:700 30px/1 var(--f-display);color:var(--muted);font-variant-numeric:tabular-nums}
+.song .t{display:grid;min-width:0;gap:2px}
+.song .t b{font:700 22px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.song .t span{font-size:14px;color:var(--muted)}
+.song .t em{font-style:normal;font:600 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.song .r{display:grid;justify-items:end;gap:6px;font:12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.song .r .go{font:700 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:560px){.song{grid-template-columns:36px minmax(0,1fr)}.song .num{font-size:22px}.song .r{grid-column:2;justify-items:start;grid-auto-flow:column;gap:12px}}
+.songrow{position:relative}
+.songrow .libdel{position:absolute;top:8px;right:8px;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:2px 8px}
+.back{border:0;background:transparent;color:var(--accent);font:600 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:4px 0;cursor:pointer;margin-bottom:4px}
+.back:focus-visible{outline:2px solid var(--accent)}
+.libwrap{display:grid;gap:6px}
+.lib{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.libitem{display:flex;border:1px solid var(--line);border-radius:6px;background:var(--panel);flex:0 0 auto;max-width:260px}
+.libitem.on{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.libopen{border:0;background:transparent;color:var(--ink);text-align:left;padding:8px 10px;cursor:pointer;display:grid;min-width:0}
+.libopen b{font:700 15px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.libopen span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.libdel{border:0;border-left:1px solid var(--line);background:transparent;color:var(--muted);padding:0 10px;cursor:pointer;font-size:16px}
+.libdel.confirm{color:var(--err);font-size:12px;font-weight:600}
+.map{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px}
+.secs{display:flex;flex-wrap:wrap;gap:6px}
+.secbtn{font:600 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 10px;border-radius:4px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.secbtn i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.secbtn .rng{color:var(--muted);font:11px var(--f-mono)}
+.secbtn.on{border-color:var(--ink)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;max-height:220px;overflow-y:auto}
+.cell{font:700 11px/1 var(--f-mono);height:30px;border-radius:3px;border:0;cursor:pointer;color:var(--ink);background:var(--bg);position:relative;border-bottom:3px solid var(--c)}
+.cell.cur{background:var(--ink);color:var(--bg)}
+.cell.done::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.cell.inloop{outline:2px solid var(--accent);outline-offset:-2px}
+.progress{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.pbar{width:120px;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;display:inline-block}.pbar i{display:block;height:100%;background:var(--ok)}
+.transport{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.btn{font:600 14px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;border-radius:5px;cursor:pointer;min-height:38px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:96px}
+.btn:focus-visible,.cell:focus-visible,.secbtn:focus-visible,select:focus-visible,input:focus-visible,.libopen:focus-visible,.libdel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp{display:flex;gap:6px;align-items:center}
+label.ctl{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+select,input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+select{font:14px var(--f-body);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:7px 6px;max-width:100%}
+.bpm{font:700 14px var(--f-mono);min-width:64px;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+@media (max-width:860px){.bar{grid-template-columns:minmax(0,1fr)}}
+.tabs{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:4px;min-width:0}
+.barhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.barno{font:700 44px/1 var(--f-display)}.bartot{font:600 16px var(--f-mono);color:var(--muted)}
+.barsec{font:600 14px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:3px;color:var(--panel)}
+.rep{font:600 12px var(--f-mono);color:var(--accent)}
+.track{display:grid;gap:2px;min-width:0}
+.track h3{margin:8px 0 0;font:600 13px/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center}
+.track.focus h3{color:var(--ink)}
+.badge{font:600 11px var(--f-body);letter-spacing:.02em;text-transform:none;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:0 7px}
+.svgbox{overflow-x:auto;-webkit-overflow-scrolling:touch}.svgbox svg{display:block}
+.rest{font-size:13px;color:var(--muted);padding:4px 0 8px;font-style:italic}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px;min-width:0}
+.notes h2{font:700 24px/1.1 var(--f-display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.lvl{display:flex;gap:3px;align-items:center;font-size:12px;color:var(--muted)}
+.lvl i{width:16px;height:5px;border-radius:2px;background:var(--line)}.lvl i.f{background:var(--accent)}
+.notes p{margin:0}
+.auto{font-size:12px;color:var(--muted);font-style:italic}
+.tip{border-left:3px solid var(--accent);padding:6px 0 6px 10px;background:var(--hl);border-radius:0 4px 4px 0}
+.tip b{font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;display:block;color:var(--accent)}
+.navrow{display:flex;gap:8px}.navrow .btn{flex:1}
+.done-toggle{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.done-toggle input{width:18px;height:18px;accent-color:var(--ok)}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.trackset{display:grid;gap:6px;font-size:13px;margin-top:8px}
+.tsrow{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.tsrow b{flex:1 1 100%;font-weight:600}
+.tsrow label{display:flex;align-items:center;gap:5px;cursor:pointer}.muted{color:var(--muted)}
+.legend{font-size:13px;color:var(--muted);display:grid;gap:4px;margin-top:8px}.legend code{font-family:var(--f-mono);color:var(--ink)}
+details summary{cursor:pointer;font:600 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.kbd{font:12px var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 4px}
+.drop{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 85%,transparent);border:4px dashed var(--accent);font:700 28px var(--f-display);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+body.dragging .drop{display:grid}
+.fbpanel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;min-width:0}
+.fbhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.fbhead h3{margin:0;font:700 20px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.fbkey{font:12px var(--f-mono);color:var(--muted)}
+.fbctl{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.fbchords{display:flex;flex-wrap:wrap;gap:6px}
+.tri{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:var(--bg)}
+.tri b{font:700 15px var(--f-display)}.tri small{color:var(--muted);font-size:12px}
+.tri.on{border-color:var(--fn-r);box-shadow:inset 0 -2px 0 var(--fn-r)}
+.fbbox{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-block:4px}
+.fbbox svg{display:block}
+.fbnav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.fbnav .btn{min-height:36px}
+.fbnav .btn:disabled{opacity:.4;cursor:default}
+#fbpos{font:700 13px var(--f-mono);min-width:96px;font-variant-numeric:tabular-nums}
+.fbinfo{display:grid;gap:3px;font-size:14px}
+.fbinfo .fbscale{font-size:13px;color:var(--ink)}
+.fbinfo .fbwhere{color:var(--muted);font-size:13px}
+.fbtech{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fbtech .tlabel{font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.tbig{font:600 15px var(--f-body);padding:5px 10px;border-radius:6px;background:var(--hl);border:1px solid var(--accent);color:var(--ink)}
+.tbig b{color:var(--accent);margin-right:2px}
+.tbig.t-n{border-color:var(--line);background:var(--bg)}.tbig.t-n b{color:var(--muted)}
+#fb.resting #fbd .curdot{opacity:.35}#fb.resting #fbd .techpill{opacity:.35}
+.fbhint{font-size:13px;padding:6px 10px;border-radius:6px;background:var(--hl);color:var(--ink)}
+.fbcards{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-behavior:smooth}
+.ncard{flex:0 0 auto;display:grid;gap:3px;justify-items:start;min-width:92px;max-width:170px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:7px 9px;cursor:pointer;font:inherit}
+.ncard.on{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent);background:var(--panel)}
+.ncard:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nnum{font:700 11px var(--f-mono);color:var(--muted)}
+.nname{font:700 18px/1 var(--f-display)}
+.npos{font:12px var(--f-mono);color:var(--muted)}
+.nfn{font:700 10px var(--f-mono);color:#fff;border-radius:3px;padding:0 5px}
+.ntech{display:flex;flex-wrap:wrap;gap:3px}
+.tchip{font:700 10.5px var(--f-display);letter-spacing:.05em;padding:1px 6px;border-radius:9px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+.tchip.t-n{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tchip.t-a{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.trbox{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;font-size:13px;color:var(--muted);padding-top:2px}
+.trbox input{width:56px;font:600 14px var(--f-mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 6px}
+.trbox span{margin-right:8px}
+.trstatus{flex:1 1 100%;font-weight:600;color:var(--accent)}
+.audiomsg{flex:1 1 100%;font-size:13px;color:var(--err);font-weight:600}.audiomsg.info{color:var(--muted);font-weight:500}
+.fblegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);align-items:center}
+.fblegend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="drop" aria-hidden="true">Suelta el archivo .gp</div>
+<div class="wrap" id="home">
+<section class="hometop">
+  <div style="min-width:0">
+    <div class="eyebrow">Repertorio de estudio · compás a compás</div>
+    <h1>Tus canciones</h1>
+    <p class="lede">Elige una canción para entrar en su zona de estudio: tablatura de cada pista, notas por compás, bucle con tempo y tu progreso.</p>
+  </div>
+  <div class="open">
+    <label class="filebtn">＋ Añadir archivo Guitar Pro<input type="file" id="file" accept=".gp,.gpif,.gpx,.gp5,.gp4,.gp3"></label>
+    <span class="hint">Archivos .gp (Guitar Pro 7 y 8). También puedes arrastrarlo a la página.</span>
+    <span class="status" id="status" role="status"></span>
+  </div>
+</section>
+<section class="songlist" id="songlist" aria-label="Listado de canciones"></section>
+</div>
+<div class="wrap" id="study" hidden>
+<section class="top">
+  <div style="min-width:0">
+    <button class="back" id="back">← Todas las canciones</button>
+    <h1 id="songtitle"></h1>
+    <div class="artist" id="songartist"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</section>
+<section class="map" aria-label="Mapa de compases">
+  <div class="secs" id="secs"></div>
+  <div class="cells" id="cells"></div>
+  <div class="progress" id="progress"></div>
+</section>
+
+<div class="transport" role="toolbar" aria-label="Reproducción">
+  <div class="grp">
+    <button class="btn" id="prev" aria-label="Compás anterior">◀</button>
+    <button class="btn primary" id="play">▶ Tocar</button>
+    <button class="btn" id="next" aria-label="Compás siguiente">▶</button>
+  </div>
+  <label class="ctl" for="loop">Repetir
+    <select id="loop">
+      <option value="bar">este compás</option>
+      <option value="two">este y el siguiente</option>
+      <option value="four">4 compases desde aquí</option>
+      <option value="sec">la sección</option>
+      <option value="from">desde aquí hasta el final</option>
+    </select>
+  </label>
+  <label class="ctl" for="tempo">Tempo
+    <input type="range" id="tempo" min="30" max="110" step="5" value="70">
+    <span class="bpm" id="bpm"></span>
+  </label>
+  <label class="ctl"><input type="checkbox" id="click" checked> Metrónomo</label>
+  <label class="ctl"><input type="checkbox" id="countin" checked> Cuenta previa</label>
+  <label class="ctl" for="tone">Sonido
+    <select id="tone"><option value="clean">Guitarra limpia</option><option value="drive">Con distorsión</option></select>
+  </label>
+  <label class="ctl"><input type="checkbox" id="tron"> Subir tempo automáticamente</label>
+  <div class="trbox" id="trbox" hidden>
+    <label for="trstart">Empieza en</label><input type="number" id="trstart" min="30" max="110" step="5"><span>%</span>
+    <label for="trstep">sube</label><input type="number" id="trstep" min="1" max="20"><span>%</span>
+    <label for="trevery">cada</label><input type="number" id="trevery" min="1" max="20"><span>repeticiones</span>
+    <label for="trtarget">hasta</label><input type="number" id="trtarget" min="35" max="110" step="5"><span>%</span>
+    <span class="trstatus" id="trstatus" aria-live="polite"></span>
+  </div>
+  <div class="audiomsg" id="audiomsg" role="alert" hidden></div>
+</div>
+
+
+<section class="fbpanel" aria-label="Mástil interactivo">
+  <div class="fbhead">
+    <h3>Mástil</h3>
+    <span class="fbkey" id="fbkey"></span>
+    <div class="fbctl">
+      <label class="ctl" for="fbview">Ver en el mástil
+        <select id="fbview">
+          <option value="tri">Tríada del momento</option>
+          <option value="pent">Pentatónica de la tonalidad</option>
+          <option value="blues">Escala de blues</option>
+          <option value="key">Escala de la tonalidad</option>
+          <option value="mode">Modo sobre cada acorde</option>
+          <option value="none">Solo las notas</option>
+        </select></label>
+      <label class="ctl"><input type="checkbox" id="fbfull"> Mástil completo</label>
+    </div>
+  </div>
+  <div class="fbchords" id="fbchords"></div>
+  <div class="fbbox" id="fbbox"><svg id="fb" role="img" aria-label="Mástil con las notas del compás"></svg><div class="rest" id="fbempty" hidden></div></div>
+  <div class="fbnav">
+    <button class="btn" id="fbprev" aria-label="Nota anterior">‹ Nota</button>
+    <span id="fbpos"></span>
+    <button class="btn" id="fbnext" aria-label="Nota siguiente">Nota ›</button>
+    <button class="btn" id="fbhear">♪ Escuchar y ver la técnica</button>
+  </div>
+  <div class="fbhint" id="fbhint" hidden></div>
+  <div class="fbtech" id="fbtech"></div>
+  <div class="fbinfo" id="fbinfo"></div>
+  <div class="fbcards" id="fbcards" aria-label="Notas del pasaje con su técnica"></div>
+  <div class="fblegend"><span><i style="background:var(--fn-r)"></i>Raíz</span><span><i style="background:var(--fn-3)"></i>Tercera</span><span><i style="background:var(--fn-5)"></i>Quinta</span><span><i style="background:var(--fn-x)"></i>Fuera de la tríada</span><span><i style="background:var(--scale-bg);border:1.5px solid var(--scale)"></i>Nota de la escala (con su grado)</span><span>Aros = tríada o escala en el resto del mástil · discontinuo = siguiente nota · teclas <span class="kbd">,</span> <span class="kbd">.</span> cambian de nota</span></div>
+</section>
+<div class="bar">
+  <div class="tabs">
+    <div class="barhead">
+      <span class="barno" id="barno"></span><span class="bartot" id="bartot"></span>
+      <span class="barsec" id="barsec"></span>
+      <span class="chip" id="barts"></span>
+      <span class="rep" id="barrep"></span>
+    </div>
+    <div id="tracks"></div>
+  </div>
+  <aside class="notes">
+    <label class="field" for="focus">Pista que estudias<select id="focus"></select></label>
+    <div class="lvl" id="lvl"></div>
+    <h2 id="nh"></h2>
+    <p id="nd"></p>
+    <span class="auto" id="auto">Notas generadas automáticamente a partir de la tablatura.</span>
+    <div class="tip"><b>Cómo practicarlo</b><span id="nt"></span></div>
+    <label class="done-toggle"><input type="checkbox" id="done"> Ya me sale este compás</label>
+    <div class="navrow"><button class="btn" id="prev2">◀ Anterior</button><button class="btn" id="next2">Siguiente ▶</button></div>
+    <details><summary>Pistas</summary><div class="trackset" id="trackset"></div></details>
+    <details>
+      <summary>Cómo leer la tablatura</summary>
+      <div class="legend">
+        <span>Línea de arriba = cuerda más aguda. El número es el traste.</span>
+        <span><code>full</code>/<code>½</code> bend de un tono o medio · <code>pb</code> pre-bend · <code>~~</code> vibrato · <code>/</code> slide · <code>h</code> ligado · <code>T</code> tapping</span>
+        <span><code>(9)</code> nota ligada, no se vuelve a tocar · <code>x</code> apagada · <code>&lt;12&gt;</code> armónico · <code>&gt;</code> acento · <code>PM</code> palm mute</span>
+        <span>El número sobre las plicas marca un tresillo u otro grupo irregular. Los números en color son una segunda voz.</span>
+        <span>Teclado: <span class="kbd">←</span> <span class="kbd">→</span> cambian de compás, <span class="kbd">espacio</span> toca o para.</span>
+        <span>Tu progreso y tus canciones se guardan solo en este navegador.</span>
+      </div>
+    </details>
+  </aside>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const LG={"v":1,"title":"Love Gun","artist":"Kiss","bpm":152,"tracks":[{"name":"Guitar Left","drum":false,"tuning":[40,45,50,55,59,64],"strings":6,"bass":false},{"name":"Guitar Right","drum":false,"tuning":[40,45,50,55,59,64],"strings":6,"bass":false},{"name":"Bass","drum":false,"tuning":[28,33,38,43],"strings":4,"bass":true},{"name":"Drums","drum":true,"tuning":[],"strings":0,"bass":false},{"name":"Lead Guitar","drum":false,"tuning":[40,45,50,55,59,64],"strings":6,"bass":false},{"name":"Lead Harmony","drum":false,"tuning":[40,45,50,55,59,64],"strings":6,"bass":false}],"bars":[{"n":1,"ts":[4,4],"sec":"Intro","sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]],[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":2,"ts":[3,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[2,0,[]],[1,0,[]]]],[[[2,0,[]],[1,0,[]]]]]},{"n":3,"ts":[4,4],"sec":"INTRO y ESTRIBILLO","rs":1,"sw":8,"tr":[[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":4,"ts":[4,4],"sec":"","sw":8,"tr":[[[[1,0,[[3,12,67,"",0,0],[4,12,62,"",0,0],[5,10,55,"",0,0]],"bIII"],[1,0,[[3,14,69,"",0,0],[4,14,64,"",0,0],[5,12,57,"",0,0]],"IVm"],[1,0,[[3,12,67,"",0,0],[4,12,62,"",0,0],[5,10,55,"",0,0]],"bIII"],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":5,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]],"bVI"]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":6,"ts":[4,4],"sec":"","re":2,"sw":8,"tr":[[[[2,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[1,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[5,5,50,"",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":7,"ts":[4,4],"sec":"ESTROFA","rs":1,"sw":8,"tr":[[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":8,"ts":[4,4],"sec":"","sw":8,"tr":[[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[4,12,62,"",0,0],[5,10,55,"",0,0],[3,12,67,"",0,0]],"bIII"],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[4,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[1,0,[[2,5,43,"",0,0]]],[1,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":9,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"]]],[[[4,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":10,"ts":[4,4],"sec":"","sw":8,"tr":[[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,12,67,"",0,0],[4,12,62,"",0,0],[5,10,55,"",0,0]],"bIII"],[1,0,[[5,5,50,"",0,0],[6,3,43,"",0,0],[4,5,55,"",0,0]],"bIII"]]],[[[4,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[1,0,[[2,5,43,"",0,0]]],[1,0,[[4,3,31,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":11,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]],"bVI"]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[1,0,[[3,3,36,"",0,0]]],[1,0,[[3,2,35,"",0,0]]],[1,0,[[3,0,33,"",0,0]]],[1,0,[[4,3,31,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":12,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[4,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[3,7,40,"s",0,16]]],[1,0,[[3,5,38,"",0,0]]],[1,0,[[4,7,35,"",0,0]]],[1,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":13,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[1,9,52,"",0,0]]],[0.5,0,[[1,9,52,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":14,"ts":[4,4],"sec":"","re":2,"sw":8,"tr":[[[[4,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]]]],[[[4,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[1,0,[[2,5,43,"",0,0]]],[1,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":15,"ts":[4,4],"sec":"PUENTE","rs":1,"sw":8,"tr":[[[[4,0,[[4,7,57,"",0,0],[5,7,52,"",0,0],[6,5,45,"",0,0]],"IVm"]]],[[[4,0,[[2,10,69,"",0,0],[3,9,64,"",0,0]]]]],[[[1,0,[[4,5,33,"",0,0]]],[1,0,[[4,7,35,"",0,0]]],[1,0,[[4,8,36,"",0,0]]],[1,0,[[4,5,33,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":16,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[2,7,66,"",0,0],[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[4,0,[[2,7,66,"",0,0],[3,7,62,"",0,0]]]]],[[[1,0,[[3,7,40,"",0,0]]],[1,0,[[3,5,38,"",0,0]]],[1,0,[[4,7,35,"",0,0]]],[1,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":17,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"]]],[[[4,0,[[2,8,67,"",0,0],[3,9,64,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":18,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]]]],[[[4,0,[[2,8,67,"t",0,0],[3,9,64,"t",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[]],[0.5,0,[[3,7,40,"",0,0]]],[1,0,[[2,5,43,"",0,0]]],[1,0,[[4,3,31,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":19,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,7,57,"",0,0],[5,7,52,"",0,0],[6,5,45,"",0,0]],"IVm"]]],[[[4,0,[[2,10,69,"",0,0],[3,9,64,"",0,0]]]]],[[[1,0,[[4,5,33,"",0,0]]],[1,0,[[4,7,35,"",0,0]]],[1,0,[[4,8,36,"",0,0]]],[1,0,[[4,5,33,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":20,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[2,7,66,"",0,0],[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[4,0,[[1,10,74,"",0,0],[2,10,69,"",0,0]]]]],[[[1,0,[[3,7,40,"",0,0]]],[1,0,[[3,5,38,"",0,0]]],[1,0,[[4,7,35,"",0,0]]],[1,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":21,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]],[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":22,"ts":[4,4],"sec":"","re":2,"sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[]],[1,0,[]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.5,0,[]],[1,0,[]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[2,0,[[1,9,52,"",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[2,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":23,"ts":[4,4],"sec":"ESTRIBILLO","rs":1,"sw":8,"tr":[[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":24,"ts":[4,4],"sec":"","sw":8,"tr":[[[[1,0,[[3,12,67,"",0,0],[4,12,62,"",0,0],[5,10,55,"",0,0]],"bIII"],[1,0,[[3,14,69,"",0,0],[4,14,64,"",0,0],[5,12,57,"",0,0]],"IVm"],[1,0,[[3,12,67,"",0,0],[4,12,62,"",0,0],[5,10,55,"",0,0]],"bIII"],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":25,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]],"bVI"]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":26,"ts":[4,4],"sec":"","re":2,"sw":8,"tr":[[[[2,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[1,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]],"Im"],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]],"bVII"]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":27,"ts":[4,4],"sec":"PUENTE AL SOLO","sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]],[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":28,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":29,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]],[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":30,"ts":[4,4],"sec":"SOLO","sw":8,"tr":[[[[2,0,[]],[1,0,[]],[0.5,0,[]],[0.5,0,[[6,12,52,"",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[2,0,[]],[1,0,[]],[0.5,0,[]],[0.5,0,[[6,12,52,"",0,0]]]]],[[[4,0,[]]]]]},{"n":31,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[6,15,55,"",0,0]]],[0.3333,3,[[6,12,52,"",0,0]]],[0.3333,3,[[6,15,55,"",0,0]]],[0.3333,3,[[5,12,57,"",0,0]]],[0.3333,3,[[6,15,55,"",0,0]]],[0.3333,3,[[5,12,57,"",0,0]]],[0.3333,3,[[5,14,59,"",0,0]]],[0.3333,3,[[5,12,57,"",0,0]]],[0.3333,3,[[5,14,59,"",0,0]]],[0.3333,3,[[4,12,62,"",0,0]]],[0.3333,3,[[5,14,59,"",0,0]]],[0.3333,3,[[4,12,62,"",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]],[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[0.3333,3,[[5,10,55,"",0,0]]],[0.3333,3,[[6,12,52,"",0,0]]],[0.3333,3,[[5,10,55,"",0,0]]],[0.3333,3,[[5,12,57,"",0,0]]],[0.3333,3,[[5,10,55,"",0,0]]],[0.3333,3,[[5,12,57,"s",0,1]]],[0.3333,3,[[5,14,59,"",0,0]]],[0.3333,3,[[5,12,57,"",0,0]]],[0.3333,3,[[5,14,59,"",0,0]]],[0.3333,3,[[4,12,62,"",0,0]]],[0.3333,3,[[5,14,59,"",0,0]]],[0.3333,3,[[4,12,62,"",0,0]]]]],[[[4,0,[]]]]]},{"n":32,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[4,14,64,"",0,0]]],[0.3333,3,[[4,12,62,"",0,0]]],[0.3333,3,[[4,14,64,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[4,14,64,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[0.3333,3,[[4,14,64,"",0,0]]],[0.3333,3,[[4,12,62,"",0,0]]],[0.3333,3,[[4,14,64,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[4,14,64,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"s",0,1]]],[0.3333,3,[[3,16,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,16,71,"",0,0]]]]],[[[4,0,[]]]]]},{"n":33,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,17,81,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,17,81,"",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]],[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[3,16,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,17,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,17,76,"s",0,1]]],[0.3333,3,[[2,20,79,"",0,0]]],[0.3333,3,[[2,17,76,"",0,0]]],[0.3333,3,[[2,20,79,"",0,0]]],[0.5,0,[[1,17,81,"",0,0]]],[0.5,0,[[1,0,64,"x",0,0]]]]],[[[4,0,[]]]]]},{"n":34,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[1,19,83,"",0,0]]],[0.3333,3,[[1,17,81,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,19,83,"",0,0]]],[0.3333,3,[[1,17,81,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.6667,3,[[1,22,86,"",0,0]]],[0.6667,3,[[1,19,83,"",0,0]]],[0.6667,3,[[1,22,86,"",0,0]]]]],[[[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,9,64,"a",0,0],[4,9,59,"a",0,0],[5,7,52,"a",0,0]]]]],[[[0.3333,3,[[1,7,50,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[0.3333,3,[[1,9,52,"",0,0]]],[1,0,[[1,9,52,"a",0,0]]]]],[[[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[1,0,[[0,0,38,"",0,0]]]]],[[[0.3333,3,[[1,19,83,"",0,0]]],[0.3333,3,[[1,17,81,"",0,0]]],[0.3333,3,[[2,20,79,"",0,0]]],[0.3333,3,[[1,19,83,"",0,0]]],[0.3333,3,[[1,17,81,"",0,0]]],[0.3333,3,[[2,20,79,"",0,0]]],[0.6667,3,[[1,22,86,"",0,0]]],[0.6667,3,[[1,19,83,"",0,0]]],[0.6667,3,[[1,22,86,"",0,0]]]]],[[[4,0,[]]]]]},{"n":35,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[1,22,86,"b",[0,2,2],0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[1,22,86,"b",[0,2,2],0]]]]],[[[4,0,[]]]]]},{"n":36,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[1,22,86,"b",[0,2,2],0]]]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[1,0,[[1,22,86,"b",[0,2,2],0]]],[3,0,[]]]],[[[4,0,[]]]]]},{"n":37,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[]]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":38,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"ab",[0,2,2],0]]],[0.6667,3,[[3,14,69,"ab",[0,2,2],0]]],[0.6667,3,[[3,14,69,"ab",[0,2,2],0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[3,14,69,"t",0,0]]],[1,0,[[3,14,69,"t",0,0]]]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[0.6667,3,[[3,14,69,"ab",[0,2,2],0]]],[0.6667,3,[[3,14,69,"ab",[0,2,2],0]]],[0.6667,3,[[3,14,69,"ab",[0,2,2],0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[3,14,69,"",0,0]]],[1,0,[[3,14,69,"a",0,0]]]]],[[[4,0,[]]]]]},{"n":39,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[]]]]]},{"n":40,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[]]]]]},{"n":41,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[]]]]]},{"n":42,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,45,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,43,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[]]]]]},{"n":43,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[]]]]]},{"n":44,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]]]],[[[4,0,[]]]]]},{"n":45,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[0.6667,3,[[3,14,69,"b",[0,2,2],0]]],[0.3333,3,[[2,12,71,"",0,0],[1,12,76,"",0,0]]],[1,0,[[3,14,69,"b",[0,2,2],0]]]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[0.5,0,[[3,14,69,"b",[0,2,2],0]]],[0.5,0,[[1,12,76,"",0,0]]],[1,0,[[3,14,69,"b",[0,2,2],0]]]]],[[[4,0,[]]]]]},{"n":46,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"s",0,2]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]]]],[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[4,0,[]]]]]},{"n":47,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,14,64,"v",0,0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[4,14,64,"v",0,0]]]]],[[[4,0,[]]]]]},{"n":48,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,14,64,"tv",0,0]]]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[4,14,64,"tv",0,0]]]]],[[[4,0,[]]]]]},{"n":49,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[]]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":50,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"s",0,2]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,38,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,45,"",0,0]]],[0.3333,3,[[0,0,43,"",0,0]]]]],[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]]]]]},{"n":51,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,14,64,"v",0,0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[4,14,64,"v",0,0]]]]],[[[4,0,[[3,12,67,"v",0,0]]]]]]},{"n":52,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,14,64,"tv",0,0]]]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[4,14,64,"tv",0,0]]]]],[[[4,0,[[3,12,67,"tv",0,0]]]]]]},{"n":53,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[]]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":54,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"s",0,2]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]]]]]},{"n":55,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,14,64,"v",0,0]]]]],[[[4,0,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]]]],[[[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]],[0.5,0,[[3,7,40,"",0,0]]]]],[[[0.5,0,[[0,0,49,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[4,14,64,"v",0,0]]]]],[[[4,0,[[3,12,67,"v",0,0]]]]]]},{"n":56,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[[4,14,64,"tv",0,0]]]]],[[[2,0,[[3,9,64,"t",0,0],[4,9,59,"t",0,0],[5,7,52,"t",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[1,0,[[2,5,43,"",0,0]]],[1,0,[[2,4,42,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[[4,14,64,"tv",0,0]]]]],[[[4,0,[[3,12,67,"tv",0,0]]]]]]},{"n":57,"ts":[4,4],"sec":"","sw":8,"tr":[[[[4,0,[]]]],[[[4,0,[[3,5,60,"",0,0],[4,5,55,"",0,0],[5,3,48,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[4,0,[]]]],[[[4,0,[]]]]]},{"n":58,"ts":[4,4],"sec":"","sw":8,"tr":[[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"s",0,2]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[1.5,0,[[3,5,60,"t",0,0],[4,5,55,"t",0,0],[5,3,48,"t",0,0]]],[0.5,0,[[3,0,55,"x",0,0],[4,0,50,"x",0,0],[5,0,45,"x",0,0]]],[0.3333,3,[[3,7,62,"s",0,1],[4,7,57,"s",0,1],[5,5,50,"s",0,1]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[0.3333,3,[[3,9,64,"",0,0],[4,9,59,"",0,0],[5,7,52,"",0,0]]],[1,0,[[3,7,62,"",0,0],[4,7,57,"",0,0],[5,5,50,"",0,0]]]]],[[[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.5,0,[[3,3,36,"",0,0]]],[0.3333,3,[[3,5,38,"h",0,0]]],[0.3333,3,[[3,7,40,"H",0,0]]],[0.3333,3,[[3,7,40,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]],[0.5,0,[[3,5,38,"",0,0]]]]],[[[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]],[0.5,0,[[0,0,36,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,38,"",0,0]]],[0.5,0,[[0,0,42,"",0,0],[0,0,36,"",0,0]]]]],[[[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]],[0.3333,3,[[3,12,67,"",0,0]]],[0.3333,3,[[3,11,66,"",0,0]]]]],[[[0.3333,3,[[1,15,79,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[1,14,78,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[1,12,76,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[2,15,74,"",0,0]]],[0.3333,3,[[2,12,71,"",0,0]]],[0.3333,3,[[3,14,69,"",0,0]]]]]]}]};
+const LG_NOTES = {
+1:{h:"Riff de intro en E5",l:1,d:"Quinta de Mi (5ª cuerda traste 7, 4ª y 3ª traste 9). Tres golpes en tresillo y una negra acentuada, dos veces. El bajo hace un pequeño arrastre de Re a Mi (3ª cuerda, 7→9).",tip:"Todo con púa hacia abajo. Apaga con la palma de la mano derecha entre golpes y suelta el acento en la negra."},
+2:{h:"Compás de 3/4",l:2,d:"Ojo: este compás es más corto (3 tiempos). Seis golpes en tresillo de E5 y una negra acentuada.",tip:"Cuenta «1-y-a 2-y-a 3» en voz alta. Es el error típico: entrar tarde al compás 3 por contar 4."},
+3:{h:"Estribillo · E5 largo",l:1,d:"Empieza la repetición (se toca 2 veces). E5 sostenido todo el compás mientras el bajo marca corcheas en Mi.",tip:"Deja sonar el acorde; no lo cortes antes del compás siguiente."},
+4:{h:"G5 · A5 · G5 · D5",l:2,d:"Una negra por acorde con la misma forma de quinta: traste 10 (G5), traste 12 (A5), vuelta al 10 y salto al traste 5 (D5). Ritmo 2 mantiene E5 y luego D5.",tip:"Practica solo el salto del traste 10 al 5: mira el traste de destino antes de moverte."},
+5:{h:"C5 redonda",l:1,d:"Quinta de Do en el traste 3 de la 5ª cuerda. Bajo en corcheas sobre Do.",tip:"Prepara la mano izquierda durante el compás anterior; aquí puedes relajarte."},
+6:{h:"C5 → E5 → D5 (fin de repetición)",l:2,d:"Ritmo 1: C5 blanca, E5 y D5 en negras. Ritmo 2 hace el adorno: golpe apagado, deslizamiento de D5 a E5 (traste 7→9) en tresillos y D5. Vuelve al compás 3 (×2).",tip:"El slide de Ritmo 2 es el «gancho» de la canción: practícalo lento, que el deslizamiento caiga justo en el tiempo 3."},
+7:{h:"Estrofa · E5",l:1,d:"Empieza la estrofa (se repite 2 veces). E5 sostenido; el bajo deja huecos en el contratiempo.",tip:"Escucha el bajo: sus silencios marcan el groove de la estrofa."},
+8:{h:"E5 · G5 · D5",l:2,d:"E5 dos tiempos, luego G5 (traste 10) y D5 (traste 5) en negras.",tip:"Igual que el compás 4 pero más corto. Llega a G5 en el tiempo 3 exacto."},
+9:{h:"E5",l:1,d:"Igual que el compás 7.",tip:"Aprovecha para relajar la mano."},
+10:{h:"E5 · G5 · G5 grave",l:2,d:"E5 dos tiempos, G5 en el traste 10 y en el tiempo 4 G5 grave en la 6ª cuerda (traste 3).",tip:"El cambio de G5 agudo a G5 grave es un salto de cuerda: practica solo los tiempos 3 y 4."},
+11:{h:"C5",l:1,d:"C5 redonda. El bajo baja por Do, Si, La y Sol.",tip:"Escucha la línea del bajo, te avisa de que viene D5."},
+12:{h:"D5",l:1,d:"D5 redonda (traste 5 de la 5ª cuerda).",tip:"Mantén la presión hasta el final del compás."},
+13:{h:"E5",l:1,d:"E5 redonda. El bajo sube a la 3ª cuerda al final.",tip:"—"},
+14:{h:"E5 ligado (fin de repetición)",l:1,d:"E5 ligado desde el compás anterior: no vuelvas a atacar. Vuelve al compás 7 (×2).",tip:"Cuenta los 8 tiempos de E5 sin tocar de nuevo."},
+15:{h:"Puente · A5 grave",l:2,d:"Ritmo 1 cambia de posición: A5 en la 6ª cuerda traste 5. Ritmo 2 toca una díada aguda (2ª cuerda traste 10 + 3ª traste 9). Se repite 2 veces.",tip:"Si tocas solo una guitarra, elige Ritmo 1 para la base o Ritmo 2 para el color."},
+16:{h:"Re mayor",l:2,d:"Ritmo 1: acorde de Re con cejilla en el traste 5 (5ª cuerda) usando 4 cuerdas. Ritmo 2: díada en traste 7.",tip:"Cuarta cuerda nueva (2ª cuerda traste 7): comprueba que suene limpia."},
+17:{h:"E5 + díada",l:1,d:"Vuelta a E5. Ritmo 2: 2ª cuerda traste 8 + 3ª traste 9.",tip:"—"},
+18:{h:"E5 ligado",l:1,d:"Se sostiene E5 del compás anterior.",tip:"—"},
+19:{h:"A5 grave",l:2,d:"Igual que el compás 15.",tip:"—"},
+20:{h:"Re mayor + díada aguda",l:2,d:"Ritmo 1 igual que el 16. Ritmo 2 sube a la 1ª cuerda traste 10 + 2ª traste 10.",tip:"Ritmo 2: cejilla pequeña con un dedo en el traste 10."},
+21:{h:"Riff con paradas",l:2,d:"Vuelve el riff de tresillos de E5, pero cada grupo termina en corchea con silencio.",tip:"Los silencios son lo importante: apaga en seco con la palma."},
+22:{h:"Riff con paradas (fin de repetición)",l:2,d:"Seis tresillos, corchea y silencio de tres tiempos y medio. Vuelve al 15 (×2).",tip:"Cuenta el silencio entero antes de volver a entrar."},
+23:{h:"Estribillo · E5",l:1,d:"Igual que el compás 3 (se repite 2 veces).",tip:"—"},
+24:{h:"G5 · A5 · G5 · D5",l:2,d:"Igual que el compás 4.",tip:"—"},
+25:{h:"C5",l:1,d:"Igual que el compás 5.",tip:"—"},
+26:{h:"C5 → E5 → D5 (fin de repetición)",l:2,d:"Igual que el compás 6, con golpe apagado (x) en Ritmo 2 antes del slide.",tip:"El golpe apagado: rasguea con la mano izquierda apoyada sin pisar."},
+27:{h:"Puente al solo",l:1,d:"Riff de tresillos como el compás 1.",tip:"Prepara la mano para el solo."},
+28:{h:"Tresillos seguidos",l:2,d:"Nueve tresillos seguidos y una negra acentuada.",tip:"Resistencia de mano derecha: mantén el brazo relajado."},
+29:{h:"Riff de tresillos",l:1,d:"Igual que el compás 27.",tip:"—"},
+30:{h:"Solo · nota de entrada",l:1,d:"Empieza el solo con una sola nota en el último contratiempo: 6ª cuerda traste 12 (Mi).",tip:"Entra en el «y» del 4. La base sigue con el riff."},
+31:{h:"Solo · subida en tresillos (1)",l:3,d:"Patrón de tresillos en la pentatónica de Mi menor en el traste 12, por las cuerdas 6ª y 5ª. Hay un slide 12→14 en la 5ª cuerda.",tip:"Toca cada grupo de 3 como una unidad. Empieza al 60% de tempo."},
+32:{h:"Solo · subida en tresillos (2)",l:3,d:"El mismo patrón pasa a las cuerdas 4ª y 3ª. Al final, slide 14→16 en la 3ª cuerda.",tip:"Es la misma forma que el compás 31, una cuerda más arriba."},
+33:{h:"Solo · subida en tresillos (3)",l:3,d:"Sigue por la 2ª cuerda hasta el traste 20 (con slide) y acaba en la 1ª traste 17 y una nota apagada.",tip:"Desplaza la mano con el slide, no con un salto."},
+34:{h:"Solo · tresillos de negra",l:3,d:"Dos grupos rápidos (1ª cuerda 19-17, 2ª cuerda 20) y luego tres negras de tresillo: 22-19-22 en la 1ª cuerda.",tip:"Las negras de tresillo reparten 2 tiempos en 3 notas. Practícalas con metrónomo antes de juntar."},
+35:{h:"Solo · bend largo",l:2,d:"Bend de un tono en la 1ª cuerda traste 22 (Re → Mi). Se mantiene arriba.",tip:"Sube con tres dedos y comprueba la afinación del Mi contra la cuerda al aire."},
+36:{h:"Solo · bend sostenido",l:2,d:"El bend sigue arriba un tiempo más y luego silencio.",tip:"Mantén el bend sin que baje de tono."},
+37:{h:"Solo · silencio",l:1,d:"El solo descansa; la base toca C5.",tip:"Prepara la mano en el traste 14 de la 3ª cuerda."},
+38:{h:"Solo · bends en tresillos de negra",l:3,d:"Tres bends acentuados de un tono en la 3ª cuerda traste 14 (La → Si) en negras de tresillo, y dos más.",tip:"Suelta un poco entre bends para que se oiga cada ataque."},
+39:{h:"Solo · lick de bend (1)",l:3,d:"Alterna bend en 3ª cuerda traste 14 con la 1ª cuerda traste 12 (Mi) en corcheas con swing, y luego tresillos en la 1ª y 2ª cuerda (15-12-14-12, 15-12). Ritmo 1 toca la 2ª y 1ª cuerda juntas en traste 12.",tip:"Lick típico de rock 70s: aprende primero solo la mitad del bend."},
+40:{h:"Solo · lick de bend (2)",l:3,d:"Igual que el compás 39.",tip:"Repetición: busca que suene idéntico."},
+41:{h:"Solo · lick de bend (3)",l:3,d:"Igual que el compás 39.",tip:"—"},
+42:{h:"Solo · lick de bend (4)",l:3,d:"Igual que el compás 39.",tip:"—"},
+43:{h:"Solo · lick de bend (5)",l:3,d:"Igual que el compás 39.",tip:"—"},
+44:{h:"Solo · lick de bend (6)",l:3,d:"Igual que el compás 39.",tip:"Cuenta las repeticiones: son seis."},
+45:{h:"Solo · remate de bends",l:2,d:"Tres veces bend + 1ª cuerda traste 12 y un bend final de negra.",tip:"No hay tresillos al final: es la salida del lick."},
+46:{h:"Solo · línea descendente",l:3,d:"Tresillos que bajan de la 1ª cuerda traste 12 a la 3ª, con slide 12→11 al final.",tip:"Ésta es la melodía que luego se armoniza: apréndela de memoria."},
+47:{h:"Solo · Mi sostenido",l:1,d:"4ª cuerda traste 14 (Mi) con vibrato todo el compás.",tip:"Vibrato ancho y lento, al estilo de la época."},
+48:{h:"Solo · Mi ligado",l:1,d:"La misma nota ligada del compás anterior, con vibrato.",tip:"—"},
+49:{h:"Solo · silencio",l:1,d:"Descanso del solo; la base toca C5.",tip:"Vuelve a colocar la mano en el traste 12."},
+50:{h:"Melodía armonizada (1)",l:3,d:"Repite la línea del compás 46. La guitarra de armonía toca la misma figura una tercera por encima (1ª cuerda 15-14-12…).",tip:"Si estudias la armonía, practícala junto a la melodía para oír las terceras."},
+51:{h:"Armonía · notas largas",l:1,d:"Melodía: 4ª cuerda traste 14 (Mi). Armonía: 3ª cuerda traste 12 (Sol). Ambas con vibrato.",tip:"Haz el vibrato al mismo ritmo que la otra guitarra."},
+52:{h:"Armonía · ligado",l:1,d:"Las dos notas siguen ligadas.",tip:"—"},
+53:{h:"Silencio",l:1,d:"Descanso; base en C5.",tip:"—"},
+54:{h:"Melodía armonizada (2)",l:3,d:"Igual que el compás 50.",tip:"—"},
+55:{h:"Armonía · notas largas",l:1,d:"Igual que el compás 51.",tip:"—"},
+56:{h:"Armonía · ligado",l:1,d:"Igual que el compás 52.",tip:"—"},
+57:{h:"Silencio",l:1,d:"Igual que el compás 53.",tip:"—"},
+58:{h:"Melodía armonizada (final)",l:3,d:"Última vez la línea armonizada. Aquí termina el archivo.",tip:"Toca 46–58 de corrido cuando cada parte salga sola."}
+};
+
+LG.notes=LG_NOTES;LG.notesTrack=0;
+const PRE=[{"id": "love-gun", "title": "Love Gun", "artist": "KISS", "sub": "Secciones y solo", "bpm": 152, "bars": 58, "inline": LG}, {"id": "jessica", "title": "Jessica", "artist": "The Allman Brothers Band", "sub": "1ª parte, 2ª parte y jams en La y Re", "bpm": 104, "bars": 50, "file": "songs/jessica.json"}, {"id": "cuisine", "title": "La cuisine de Bernard", "artist": "Fito & Fitipaldis", "sub": "Progresiones", "bpm": 135, "bars": 64, "file": "songs/cuisine.json"}, {"id": "numb-1", "title": "Comfortably Numb", "artist": "Pink Floyd", "sub": "Ejercicios de métrica con la melodía 1", "bpm": 66, "bars": 25, "file": "songs/numb1.json"}, {"id": "numb-2", "title": "Comfortably Numb", "artist": "Pink Floyd", "sub": "Ejercicios de métrica con la melodía 2", "bpm": 66, "bars": 35, "file": "songs/numb2.json"}];
+/* ===== Guitar Pro 7/8 (.gp) reader ===== */
+const NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const NV={Whole:4,Half:2,Quarter:1,Eighth:.5,"16th":.25,"32nd":.125,"64th":.0625,"128th":.03125};
+function kid(el,tag){if(!el)return null;for(const c of el.children)if(c.tagName===tag)return c;return null}
+function kidsTxt(el,tag){const k=kid(el,tag);return k?k.textContent.trim():""}
+function propOf(el,name){const ps=kid(el,"Properties");if(!ps)return null;for(const p of ps.children)if(p.getAttribute("name")===name)return p;return null}
+function propVal(el,name,sub){const p=propOf(el,name);if(!p)return null;if(!sub){const c=p.firstElementChild;return c?c.textContent.trim():""}const s=p.getElementsByTagName(sub)[0];return s?s.textContent.trim():null}
+async function readGPFile(file){
+  const name=file.name.toLowerCase();
+  const buf=await file.arrayBuffer();
+  const head=new Uint8Array(buf.slice(0,4));
+  if(name.endsWith(".gpif"))return parseGPIF(new TextDecoder().decode(buf));
+  if(head[0]===0x50&&head[1]===0x4b){
+    const zip=await JSZip.loadAsync(buf);
+    const f=zip.file("Content/score.gpif")||zip.file(/score\.gpif$/i)[0];
+    if(!f)throw new Error("El archivo no contiene una partitura de Guitar Pro (falta score.gpif).");
+    return parseGPIF(await f.async("string"));
+  }
+  const sig=new TextDecoder("latin1").decode(new Uint8Array(buf.slice(0,32)));
+  if(/BCFZ|BCFS/.test(sig))throw new Error("Es un archivo de Guitar Pro 6 (.gpx). Ábrelo en Guitar Pro 7 u 8 y guárdalo como .gp para poder estudiarlo aquí.");
+  if(/FICHIER GUITAR PRO/i.test(sig))throw new Error("Es un archivo de Guitar Pro 3, 4 o 5. Ábrelo en Guitar Pro 7 u 8 y guárdalo como .gp para poder estudiarlo aquí.");
+  throw new Error("No reconozco este archivo. Usa un archivo .gp de Guitar Pro 7 u 8.");
+}
+function parseGPIF(xml){
+  const doc=new DOMParser().parseFromString(xml,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length)throw new Error("La partitura del archivo está dañada.");
+  const root=doc.documentElement;
+  const coll=tag=>{const m={};const c=kid(root,tag);if(c)for(const e of c.children)m[e.getAttribute("id")]=e;return m};
+  const BARS=coll("Bars"),VOICES=coll("Voices"),BEATS=coll("Beats"),NOTES=coll("Notes"),RHY=coll("Rhythms");
+  const score=kid(root,"Score");
+  const title=kidsTxt(score,"Title")||"Sin título",artist=kidsTxt(score,"Artist");
+  // tempo
+  let bpm=120;
+  const mt=kid(root,"MasterTrack");
+  if(mt){for(const a of mt.getElementsByTagName("Automation")){if(kidsTxt(a,"Type")==="Tempo"&&kidsTxt(a,"Bar")==="0"){const v=kidsTxt(a,"Value").split(/\s+/);let b=parseFloat(v[0]);const u=+v[1]||2;b*={1:.5,2:1,3:1.5,4:2,5:3}[u]||1;if(b>0)bpm=Math.round(b);break}}}
+  // tracks
+  const tracks=[];
+  for(const t of kid(root,"Tracks").children){
+    const tname=(kidsTxt(t,"Name")||"Pista").trim();
+    let pitches=null;
+    for(const p of t.getElementsByTagName("Property"))if(p.getAttribute("name")==="Tuning"){const pt=p.getElementsByTagName("Pitches")[0];if(pt){pitches=pt.textContent.trim().split(/\s+/).map(Number);break}}
+    const iset=t.getElementsByTagName("InstrumentSet")[0];
+    const itype=iset?kidsTxt(iset,"Type"):"";
+    const drum=itype==="drumKit"||!pitches||pitches.every(x=>x===0);
+    const artic=[];if(iset)for(const a of iset.getElementsByTagName("Articulation")){const o=a.getElementsByTagName("OutputMidiNumber")[0];artic.push(o?+o.textContent:null)}
+    const chords={};
+    for(const p of t.getElementsByTagName("Property")){const n=p.getAttribute("name");if(n==="ChordCollection"||n==="DiagramCollection")for(const it of p.getElementsByTagName("Item"))if(!chords[it.getAttribute("id")])chords[it.getAttribute("id")]=it.getAttribute("name")}
+    const staves=t.getElementsByTagName("Staff").length||1;
+    const pc=(t.getElementsByTagName("Program")[0]||{}).textContent;
+    tracks.push({name:tname,drum,tuning:drum?[]:pitches.slice(),strings:drum?0:pitches.length,artic,chords,staves,bassLike:!drum&&pitches.length&&pitches[0]<36});
+  }
+  const bars=[];
+  const mbs=kid(root,"MasterBars").children;
+  for(let i=0;i<mbs.length;i++){
+    const mb=mbs[i];
+    const [num,den]=(kidsTxt(mb,"Time")||"4/4").split("/").map(Number);
+    const sec=kid(mb,"Section");const rp=kid(mb,"Repeat");
+    const rec={n:i+1,ts:[num,den],sec:sec?((kidsTxt(sec,"Text")||kidsTxt(sec,"Letter")).replace(/\s+/g," ").replace(/[:;.\s]+$/,"").trim()):""};
+    if(rp){if(rp.getAttribute("start")==="true")rec.rs=1;if(rp.getAttribute("end")==="true")rec.re=+rp.getAttribute("count")||2}
+    const alt=kidsTxt(mb,"AlternateEndings");if(alt)rec.alt=alt;
+    const tf=kidsTxt(mb,"TripletFeel");if(tf==="Triplet8th")rec.sw=8;else if(tf==="Triplet16th")rec.sw=16;
+    const ids=kidsTxt(mb,"Bars").split(/\s+/);
+    rec.tr=[];let bi=0;
+    tracks.forEach((tr,ti)=>{
+      const bar=BARS[ids[bi]];bi+=tr.staves;
+      const voices=[];
+      if(bar)for(const vid of kidsTxt(bar,"Voices").split(/\s+/)){if(vid==="-1"||!VOICES[vid])continue;
+        const evs=[];
+        for(const beid of kidsTxt(VOICES[vid],"Beats").split(/\s+/)){const be=BEATS[beid];if(!be)continue;
+          const rh=RHY[kid(be,"Rhythm").getAttribute("ref")];
+          let d=NV[kidsTxt(rh,"NoteValue")]||1;const dot=kid(rh,"AugmentationDot");if(dot){const c=+dot.getAttribute("count")||1;d*=c===2?1.75:1.5}
+          let tp=0;const tu=kid(rh,"PrimaryTuplet");if(tu){const nn=+tu.getAttribute("num"),dd=+tu.getAttribute("den");d=d*dd/nn;tp=nn}
+          const grace=!!kid(be,"GraceNotes");
+          const ns=[];
+          const nt=kidsTxt(be,"Notes");
+          if(nt)for(const nid of nt.split(/\s+/)){const n=NOTES[nid];if(!n)continue;
+            let midi=null,row=0,fret=0;
+            if(tr.drum){const ia=+kidsTxt(n,"InstrumentArticulation");midi=tr.artic[ia]!=null?tr.artic[ia]:+propVal(n,"Midi","Number");}
+            else{const s=+propVal(n,"String","String");fret=+propVal(n,"Fret","Fret")||0;row=tr.strings-s;const m=propVal(n,"Midi","Number");midi=m!=null&&m!==""?+m:tr.tuning[s]+fret}
+            let fl="";const tie=kid(n,"Tie");
+            if(tie&&tie.getAttribute("destination")==="true")fl+="t";
+            if(kid(n,"Vibrato"))fl+="v";if(kid(n,"Accent"))fl+="a";
+            if(propOf(n,"Muted"))fl+="x";if(propOf(n,"PalmMuted"))fl+="p";
+            if(propOf(n,"Slide"))fl+="s";if(propOf(n,"HopoOrigin"))fl+="h";
+            if(propOf(n,"HarmonicType"))fl+="o";if(propOf(n,"Tapped")||propOf(n,"LeftHandTapped"))fl+="T";
+            if(kid(n,"LetRing"))fl+="r";
+            if(propOf(n,"HopoDestination"))fl+="H";
+            let bend=0;
+            if(propOf(n,"Bended")){const g=k=>parseFloat(propVal(n,k,"Float"))||0;const r=v=>Math.round(v/25)/2;
+              const o=r(g("BendOriginValue")),d=r(g("BendDestinationValue"));const mid=propOf(n,"BendMiddleValue")?r(g("BendMiddleValue")):Math.max(o,d);
+              bend=[o,mid,d];fl+="b";if(o>0)fl+="R"}
+            if(grace)fl+="g";
+            const sf=propOf(n,"Slide")?(+propVal(n,"Slide","Flags")||1):0;
+            ns.push([row,fret,midi,fl,bend,sf]);
+          }
+          const e=[Math.round(d*10000)/10000,tp,ns];
+          const ch=kidsTxt(be,"Chord");if(ch&&tr.chords[ch])e[3]=tr.chords[ch];
+          if(grace){e[0]=0}
+          evs.push(e);
+        }
+        voices.push(evs);
+      }
+      rec.tr.push(voices.length?voices:[[[num*4/den,0,[]]]]);
+    });
+    bars.push(rec);
+  }
+  return {v:1,title,artist,bpm,tracks:tracks.map(t=>({name:t.name,drum:t.drum,tuning:t.tuning,strings:t.strings,bass:t.bassLike})),bars};
+}
+/* ===== harmony: key + triad per beat ===== */
+const SOLF_S=["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
+const SOLF_F=["Do","Reb","Re","Mib","Mi","Fa","Solb","Sol","Lab","La","Sib","Si"];
+const LET_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const LET_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const TRI={maj:[0,4,7],min:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus4:[0,5,7],sus2:[0,2,7]};
+const QNAME={maj:"mayor",min:"menor",dim:"disminuida",aug:"aumentada",sus4:"sus4",sus2:"sus2"};
+const QSYM={maj:"",min:"m",dim:"°",aug:"+",sus4:"sus4",sus2:"sus2"};
+const FN_CHORD={maj:{0:"R",4:"3",7:"5"},min:{0:"R",3:"b3",7:"5"},dim:{0:"R",3:"b3",6:"b5"},aug:{0:"R",4:"3",8:"#5"},sus4:{0:"R",5:"4",7:"5"},sus2:{0:"R",2:"2",7:"5"}};
+const FN_OTHER={1:"b2",2:"2",3:"b3",4:"3",5:"4",6:"b5",7:"5",8:"b6",9:"6",10:"b7",11:"7"};
+let KEY={root:0,minor:false,flats:false};
+const bpk=b=>Array.isArray(b)?Math.max(...b):(b||0);
+function pcName(pc,solf){pc=((pc%12)+12)%12;return (solf?(KEY.flats?SOLF_F:SOLF_S):(KEY.flats?LET_F:LET_S))[pc]}
+function scalePcs(){return (KEY.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(i=>(i+KEY.root)%12)}
+function estimateKey(song){
+  const h=new Array(12).fill(0);
+  song.bars.forEach(b=>song.tracks.forEach((tr,ti)=>{if(tr.drum)return;b.tr[ti].forEach(v=>v.forEach(e=>e[2].forEach(n=>{if(!n[3].includes("x"))h[n[2]%12]+=e[0]||.1}))) }));
+  const MA=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MI=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  const corr=(p,r)=>{const xs=[],ys=[];for(let i=0;i<12;i++){xs.push(h[(i+r)%12]);ys.push(p[i])}const mx=xs.reduce((a,b)=>a+b)/12,my=ys.reduce((a,b)=>a+b)/12;let n=0,dx=0,dy=0;for(let i=0;i<12;i++){n+=(xs[i]-mx)*(ys[i]-my);dx+=(xs[i]-mx)**2;dy+=(ys[i]-my)**2}return n/Math.sqrt(dx*dy||1)};
+  let best={s:-9};for(let r=0;r<12;r++){const a=corr(MA,r),b=corr(MI,r);if(a>best.s)best={s:a,root:r,minor:false};if(b>best.s)best={s:b,root:r,minor:true}}
+  const flatMaj=[5,10,3,8,1,6],flatMin=[2,7,0,5,10,3];
+  KEY={root:best.root,minor:best.minor,flats:(best.minor?flatMin:flatMaj).includes(best.root)};
+  return KEY;
+}
+function resolvePower(root){const sc=scalePcs();const m3=sc.includes((root+3)%12),M3=sc.includes((root+4)%12);return M3&&!m3?"maj":m3&&!M3?"min":"maj"}
+function parseChordName(name){
+  if(!name)return null;let s=name.trim().replace(/♭/g,"b").replace(/♯/g,"#");let root,rest,roman=false;
+  let m=s.match(/^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(?![a-z]{2})(.*)$/);
+  if(m&&!/^[A-G]/.test(s)){roman=true;const deg={i:0,ii:2,iii:4,iv:5,v:7,vi:9,vii:11}[m[2].toLowerCase()];root=(KEY.root+deg+(m[1]==="b"?-1:m[1]==="#"?1:0)+12)%12;rest=m[3];
+    let q=m[2]===m[2].toLowerCase()?"min":"maj";
+    if(/^(°|o|dim)/.test(rest))q="dim";else if(/^(\+|aug)/.test(rest))q="aug";else if(/^m(?!aj)/.test(rest))q="min";else if(/^5/.test(rest))q=resolvePower(root);
+    return{root,q,power:/^5/.test(rest)}}
+  m=s.match(/^([A-G])([#b]?)(.*)$/);if(!m)return null;
+  root=(LET_S.indexOf(m[1])+(m[2]==="#"?1:m[2]==="b"?-1:0)+12)%12;rest=m[3].split("/")[0];
+  let q="maj",power=false;
+  if(/^(maj|M|Δ)/.test(rest))q="maj";else if(/^(m|min|-)/.test(rest))q="min";else if(/^(dim|°|o)/.test(rest))q="dim";else if(/^(aug|\+)/.test(rest))q="aug";
+  else if(/^5/.test(rest)){q=resolvePower(root);power=true}else if(/sus2/.test(rest))q="sus2";else if(/sus/.test(rest))q="sus4";
+  if(/^m7b5|ø/.test(rest))q="dim";
+  return{root,q,power};
+}
+function triadLabel(t,solf){return pcName(t.root,solf)+(solf?" "+QNAME[t.q]:QSYM[t.q])}
+function triadNotes(t){return TRI[t.q].map(i=>pcName(t.root+i,true)).join("–")}
+function noteFn(t,midi){if(!t)return{fn:"",chord:false};const iv=((midi-t.root)%12+12)%12;const c=FN_CHORD[t.q][iv];return c?{fn:c,chord:true,iv}:{fn:FN_OTHER[iv]||"?",chord:false,iv}}
+/* sounding notes per bar, per track, in quarter units (unswung) */
+function barSounding(bar,song){const out=[];song.tracks.forEach((tr,ti)=>{if(tr.drum)return;bar.tr[ti].forEach(v=>{let t=0;for(const e of v){for(const n of e[2])if(!n[3].includes("x"))out.push({ti,on:t,end:t+(e[0]||.1),m:n[2]});t+=e[0]}})});return out}
+function scoreTriads(notes,a,b){
+  const w=new Array(12).fill(0);let low=null,lowW=0,tot=0;
+  for(const n of notes){const ov=Math.min(b,n.end)-Math.max(a,n.on);if(ov<=0)continue;w[n.m%12]+=ov;tot+=ov;if(low==null||n.m<low){low=n.m;lowW=ov}}
+  if(tot<.2)return null;
+  const sc=scalePcs();let best=null;
+  for(let r=0;r<12;r++)for(const q of ["maj","min","dim","aug"]){const ivs=TRI[q];let s=0;
+    for(let pc=0;pc<12;pc++){const iv=(pc-r+12)%12;if(ivs.includes(iv))s+=w[pc]*(iv===0?1.25:1);else s-=w[pc]*.6}
+    if(low!=null&&low%12===r)s+=.5*tot;
+    if(ivs.every(i=>sc.includes((r+i)%12)))s+=.08*tot;
+    if(q==="dim"||q==="aug")s-=.1*tot;
+    const cover=ivs.reduce((a,i)=>a+w[(r+i)%12],0)/tot;
+    if(!best||s>best.s)best={s,root:r,q,cover}}
+  return best;
+}
+function chordCover(t,notes,a,b){let c=0,tot=0;for(const n of notes){const ov=Math.min(b,n.end)-Math.max(a,n.on);if(ov<=0)continue;tot+=ov;if(TRI[t.q].includes(((n.m-t.root)%12+12)%12))c+=ov}return tot?c/tot:1}
+function analyzeHarmony(song){
+  estimateKey(song);
+  // chord labels
+  const labels=[];song.bars.forEach((b,bi)=>{const seen={};song.tracks.forEach((tr,ti)=>{if(tr.drum)return;b.tr[ti].forEach(v=>{let t=0;for(const e of v){if(e[3]&&!seen[t]){const p=parseChordName(e[3]);if(p){labels.push({bi,t,p,name:e[3]});seen[t]=1}}t+=e[0]}})})});
+  labels.sort((x,y)=>x.bi-y.bi||x.t-y.t);
+  let li=0,curLabel=null,prev=null;const H=[];
+  song.bars.forEach((bar,bi)=>{
+    const len=bar.ts[0]*4/bar.ts[1],notes=barSounding(bar,song),segs=[];
+    const steps=Math.max(1,Math.ceil(len-1e-6));
+    for(let k=0;k<steps;k++){const a=k,b=Math.min(len,k+1);
+      while(li<labels.length&&(labels[li].bi<bi||(labels[li].bi===bi&&labels[li].t<b-1e-6))){curLabel=labels[li];li++}
+      let tri=null,src="";
+      const an=scoreTriads(notes,a,b);
+      if(curLabel&&bi-curLabel.bi<=8){tri={root:curLabel.p.root,q:curLabel.p.q};src="cifrado";
+        if(an&&chordCover(tri,notes,a,b)<.4&&an.cover>.7){tri={root:an.root,q:an.q};src="análisis"}}
+      else if(an&&an.cover>=.5){tri={root:an.root,q:an.q};src="análisis"}
+      else if(prev){tri=prev;src=prev.src}
+      if(tri){tri.src=src;prev=tri}
+      const last=segs[segs.length-1];
+      if(last&&tri&&last.root===tri.root&&last.q===tri.q)last.b=b;else segs.push({a,b,root:tri?tri.root:null,q:tri?tri.q:null,src})}
+    H.push(segs.filter(s=>s.root!=null));
+  });
+  return H;
+}
+function triadAt(H,barN,t){const segs=H[barN-1]||[];let r=null;for(const s of segs)if(t>=s.a-1e-6)r=s;return r||segs[0]||null}
+/* ===== automatic study notes ===== */
+const STRING_ORD=["1ª","2ª","3ª","4ª","5ª","6ª","7ª","8ª"];
+const noteName=m=>NOTE_NAMES[((m%12)+12)%12];
+function chordGuess(notes){
+  const ms=[...new Set(notes.filter(n=>!n[3].includes("x")).map(n=>n[2]))].sort((a,b)=>a-b);
+  if(ms.length<2)return null;
+  const root=ms[0],pcs=new Set(ms.map(m=>(m-root)%12));
+  const has=i=>pcs.has(i);const r=noteName(root);
+  if([...pcs].every(p=>p===0||p===7))return r+"5";
+  if(has(4)&&has(7)&&has(10))return r+"7";
+  if(has(4)&&has(7))return r;
+  if(has(3)&&has(7)&&has(10))return r+"m7";
+  if(has(3)&&has(7))return r+"m";
+  if(has(4)&&has(11))return r+"maj7";
+  if(pcs.size===2&&has(5))return null;
+  return null;
+}
+function flatEvents(voices){return voices.flat()}
+function barSig(voices){return JSON.stringify(voices.map(v=>v.map(e=>[e[0],e[1],e[2].map(n=>[n[0],n[1],n[3].replace("t","")])])))}
+function techList(evs){
+  const c={};const add=k=>c[k]=(c[k]||0)+1;
+  for(const e of evs)for(const n of e[2]){const f=n[3];
+    if(f.includes("b")){const k=bpk(n[4]);add(k>2?"bend amplio":k>=2?"bend de un tono":k>=1?"bend de medio tono":"bend")};
+    if(f.includes("R"))add("pre-bend");
+    if(f.includes("v"))add("vibrato");if(f.includes("s"))add("slide");if(f.includes("h"))add("ligado (hammer-on / pull-off)");
+    if(f.includes("p"))add("palm mute");if(f.includes("x"))add("notas apagadas");if(f.includes("o"))add("armónicos");
+    if(f.includes("T"))add("tapping");if(f.includes("g"))add("notas de adorno");if(f.includes("r"))add("dejar sonar");}
+  return c;
+}
+function makeNotes(song,ti){
+  const out={};const seen={};const bpm=song.bpm;let prevMin=null,prevTs=null;
+  const tr=song.tracks[ti];
+  song.bars.forEach((bar,bi)=>{
+    const n=bar.n,voices=bar.tr[ti],evs=flatEvents(voices),len=bar.ts[0]*4/bar.ts[1];
+    const played=evs.filter(e=>e[2].length);
+    const notes=played.flatMap(e=>e[2]);
+    const parts=[],tips=[];let score=0;
+    const sig=barSig(voices);
+    if(bar.ts.join()!==prevTs&&prevTs){parts.push(`Cambio de compás a ${bar.ts.join("/")}.`);tips.push(`Ojo al ${bar.ts.join("/")}: cuenta en voz alta los ${bar.ts[0]} tiempos.`);score+=1}
+    prevTs=bar.ts.join();
+    if(!played.length){out[n]={h:"Silencio",l:1,d:`${tr.name} no toca en este compás.`,tip:"Cuenta los tiempos y prepara la mano para lo que viene."};prevMin=null;return}
+    if(seen[sig]&&seen[sig]!==n){const m=seen[sig];const N0=out[m];out[n]={h:`Igual que el compás ${m}`,l:N0.l,d:`Se toca igual que el compás ${m}${N0.h&&!N0.h.startsWith("Igual")?` (${N0.h.toLowerCase()})`:""}.`,tip:"Si el otro ya te sale, aquí basta con encadenarlo."};return}
+    seen[sig]=n;
+    // chords vs lines
+    const chordBeats=played.filter(e=>e[2].filter(x=>!x[3].includes("t")).length>=2);
+    const names=[];for(const e of played){const g=e[2].length>=2?chordGuess(e[2]):null;const nm=g||(e[3]&&!/^b?[IV]+m?$/i.test(e[3])?e[3]:null);if(nm&&names[names.length-1]!==nm)names.push(nm)}
+    const frets=notes.filter(x=>x[1]>0&&!x[3].includes("x")).map(x=>x[1]);
+    const mn=frets.length?Math.min(...frets):0,mx=frets.length?Math.max(...frets):0;
+    const strs=[...new Set(notes.map(x=>x[0]))].sort((a,b)=>a-b);
+    let head="";
+    if(tr.drum){head="Batería";parts.push(`${played.length} golpes.`)}
+    else if(chordBeats.length>=played.length*.6){
+      head=names.length?names.join(" · "):"Acordes";
+      parts.push(names.length?`Acordes: ${names.join(", ")}.`:"Parte de acordes.");
+      if(played.length<=2&&len>=3){parts.push("Acordes largos: déjalos sonar.");}
+    }else{
+      const attacks=played.filter(e=>e[2].some(x=>!x[3].includes("t"))).length;
+      head=attacks<=2?"Notas largas":"Línea de notas sueltas";
+      const nm=[];for(const e of played)for(const x of e[2])if(!x[3].includes("t")&&!x[3].includes("x")){const s=noteName(x[2]);if(nm[nm.length-1]!==s)nm.push(s)}
+      parts.push(`${attacks} ${attacks===1?"nota":"notas"}${nm.length&&nm.length<=10?`: ${nm.join(" ")}`:""}.`);
+      if(names.length)parts.push(`Sobre ${names.join(", ")}.`);
+    }
+    if(!tr.drum&&frets.length){
+      parts.push(mn===mx?`Traste ${mn}`+(strs.length===1?`, ${STRING_ORD[strs[0]-1]} cuerda.`:"."):`Entre los trastes ${mn} y ${mx}${strs.length<=2?`, ${strs.map(s=>STRING_ORD[s-1]).join(" y ")} cuerda`:""}.`);
+      if(mx-mn>=5){score+=1;tips.push("La mano se abre mucho: busca una digitación que evite saltos o divide el compás en dos posiciones.")}
+      if(prevMin!=null&&Math.abs(mn-prevMin)>=5){parts.push(`Cambio de posición desde el traste ${prevMin}.`);tips.push(`Practica el salto al traste ${mn}: mira el destino antes de mover la mano.`);score+=1}
+      prevMin=mn;
+    }
+    // rhythm
+    const tps=new Set(played.map(e=>e[1]).filter(Boolean));
+    if(tps.has(3)){const qt=played.some(e=>e[1]===3&&Math.abs(e[0]-2/3)<.01);parts.push(qt?"Tresillos de negra.":"Tresillos.");tips.push(qt?"Tresillos de negra: tres notas repartidas en dos tiempos. Practícalos con metrónomo.":"Cuenta «1-y-a 2-y-a» para encajar los tresillos.");score+=qt?1:.5}
+    if(tps.has(5)||tps.has(6)||tps.has(7)){parts.push("Grupos irregulares (quintillos/seisillos).");score+=1}
+    const minD=Math.min(...played.map(e=>e[0]||1));
+    const nps=1/minD*bpm/60;
+    if(nps>=8){score+=1.5;tips.push("Pasaje rápido: empieza al 60% del tempo y sube de 5 en 5.")}else if(nps>=5){score+=.7}
+    if(evs.some(e=>!e[2].length)&&played.length>2)parts.push("Tiene silencios.");
+    if(bar.sw&&played.some(e=>!e[1]&&e[0]===.5))parts.push("Corcheas con swing.");
+    const tech=techList(played);const tk=Object.keys(tech);
+    if(tk.length){parts.push("Técnica: "+tk.join(", ")+".");
+      if(tk.some(k=>k.startsWith("bend"))){score+=1;tips.push("Comprueba que el bend llega a la nota correcta: toca antes la nota de destino y compárala.")}
+      if(tech["palm mute"])tips.push("Palm mute: apoya el canto de la mano derecha junto al puente, sin pisar demasiado.");
+      if(tech["slide"])tips.push("En el slide, mantén la presión durante todo el desplazamiento.");
+      if(tech["vibrato"])tips.push("Vibrato regular: mueve la cuerda desde la muñeca, no desde el dedo.");
+      if(tech["armónicos"])tips.push("Armónicos: roza la cuerda justo encima del traste, sin pisarla.");
+      if(tech["tapping"]){score+=1}
+    }
+    if(notes.some(x=>x[3].includes("t")))parts.push("Hay notas ligadas: la nota entre paréntesis no se vuelve a atacar.");
+    if(strs.length>=2&&!chordBeats.length){let skips=0;for(let i=1;i<played.length;i++){const a=played[i-1][2][0],b=played[i][2][0];if(a&&b&&Math.abs(a[0]-b[0])>=2)skips++}if(skips>=2){score+=.7;tips.push("Hay saltos de cuerda: practica la mano derecha sola sobre las cuerdas al aire.")}}
+    const l=score>=2.5?3:score>=1?2:1;
+    if(!tips.length)tips.push(l===1?"Compás sencillo: úsalo para relajar la mano y escuchar al resto de la banda.":"Tócalo lento hasta que salga limpio tres veces seguidas y luego sube el tempo.");
+    out[n]={h:head,l,d:parts.join(" "),tip:tips.slice(0,2).join(" ")};
+  });
+  return out;
+}
+function makeSections(song){
+  const s=[];song.bars.forEach(b=>{if(b.sec||!s.length)s.push({name:b.sec||"Inicio",a:b.n,b:b.n});else s[s.length-1].b=b.n});
+  if(s.length===1&&song.bars.length>12){s.length=0;for(let a=1;a<=song.bars.length;a+=8)s.push({name:`Parte ${s.length+1}`,a,b:Math.min(song.bars.length,a+7)})}
+  return s;
+}
+/* ===== app ===== */
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const SEC_COLORS=["--s1","--s2","--s3","--s4","--s5","--s6"];
+const LIB="gp-estudio-lib",SKEY=id=>"gp-estudio-song-"+id,PKEY=id=>"gp-estudio-prog-"+id;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let SONG=null,SECS=[],NOTES={},songId=null;
+const st={cur:1,focus:0,show:{},hear:{},done:{}};
+const barLen=b=>b.ts[0]*4/b.ts[1];
+const secOf=n=>SECS.find(s=>n>=s.a&&n<=s.b)||SECS[0];
+const secColor=s=>SEC_COLORS[SECS.indexOf(s)%SEC_COLORS.length];
+const hasNotes=ti=>SONG.bars.some(b=>b.tr[ti].some(v=>v.some(e=>e[2].length)));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function subFromName(n,song){let b=n.replace(/\.[^.]+$/,"").replace(/^[0-9a-f]{8}-/i,"").replace(/_/g," ");const parts=b.split(/\s+-\s+/);const last=parts.length>2?parts.slice(2).join(" - "):"";return last.trim()}
+function hashId(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
+
+/* ---------- loading ---------- */
+function loadSong(song,id,opts={}){
+  if(playing)stop();
+  SONG=song;songId=id;SECS=makeSections(song);HARM=analyzeHarmony(song);FB.idx=0;
+  const p=ls.get(PKEY(id),{});
+  st.cur=Math.min(p.cur||1,song.bars.length);st.done=p.done||{};
+  const def=song.tracks.findIndex((t,i)=>!t.drum&&!t.bass&&hasNotes(i));
+  st.focus=p.focus!=null&&p.focus<song.tracks.length?p.focus:Math.max(0,def);
+  st.show={};st.hear={};song.tracks.forEach((t,i)=>{st.show[i]=!t.drum&&hasNotes(i);st.hear[i]=true});
+  if(p.show)Object.assign(st.show,p.show);if(p.hear)Object.assign(st.hear,p.hear);
+  buildNotes();
+  $("songtitle").textContent=song.title;$("songartist").textContent=song.artist||"";
+  document.title=song.title+" · Repertorio de estudio";
+  $("meta").innerHTML=[`<b>${song.bpm}</b> bpm`,`<b>${song.bars.length}</b> compases`,`<b>${song.tracks.length}</b> pistas`,tuningName(song)].filter(Boolean).map(x=>`<span class="chip">${x}</span>`).join("");
+  buildFocus();buildMap();buildTrackset();upBpm();showStudy();render();if(location.hash.slice(1)!==id)history.replaceState(null,"","#"+id);
+}
+function tuningName(song){const t=song.tracks.find(t=>!t.drum&&!t.bass&&t.strings===6);if(!t)return"";const std=[40,45,50,55,59,64];
+  if(t.tuning.every((p,i)=>p===std[i]))return"Afinación estándar";if(t.tuning.every((p,i)=>p===std[i]-1))return"Afinación ½ tono abajo";
+  if(t.tuning.every((p,i)=>p===std[i]-2+(i===0?0:0))&&t.tuning[0]===38)return"Afinación 1 tono abajo";
+  if(t.tuning[0]===38&&t.tuning.slice(1).every((p,i)=>p===std[i+1]))return"Drop D";
+  return"Afinación "+t.tuning.slice().reverse().map(noteName).join(" ")}
+function buildNotes(){NOTES=(SONG.notes&&SONG.notesTrack===st.focus)?SONG.notes:makeNotes(SONG,st.focus)}
+function saveProg(){if(songId)ls.set(PKEY(songId),{cur:st.cur,done:st.done,focus:st.focus,show:st.show,hear:st.hear})}
+async function openFile(file){
+  $("status").textContent=`Leyendo ${file.name}…`;$("status").className="status";
+  try{
+    const song=await readGPFile(file);
+    if(!song.bars.length)throw new Error("El archivo no tiene compases.");
+    const id="u-"+hashId(file.name+"|"+song.title+"|"+song.bars.length);
+    const lib=ls.get(LIB,[]).filter(x=>x.id!==id);
+    let stored=ls.set(SKEY(id),song);
+    if(stored){lib.push({id,title:song.title,artist:song.artist,sub:subFromName(file.name,song),bars:song.bars.length,bpm:song.bpm,at:Date.now()});ls.set(LIB,lib)}
+    loadSong(song,id);
+    $("status").textContent=stored?`«${song.title}» añadida a tus canciones.`:`«${song.title}» abierta, pero no cabe en el almacenamiento del navegador: tendrás que volver a añadir el archivo la próxima vez.`;
+    $("status").className="status ok";
+  }catch(err){$("status").textContent=err.message||String(err);$("status").className="status err";console.error(err)}
+}
+function allSongs(){const lib=ls.get(LIB,[]);return[...PRE.map(x=>({...x,pre:true})),...lib.filter(x=>!PRE.some(p=>p.id===x.id))]}
+function renderLib(){
+  $("songlist").innerHTML=allSongs().map((x,i)=>{const p=ls.get(PKEY(x.id),{});const d=Object.values(p.done||{}).filter(Boolean).length,N=x.bars||0;
+    return `<div class="songrow"><button class="song" data-id="${x.id}"><span class="num">${String(i+1).padStart(2,"0")}</span>
+    <span class="t"><b>${esc(x.title)}</b><span>${esc(x.artist||"")}</span>${x.sub?`<em>${esc(x.sub)}</em>`:""}</span>
+    <span class="r">${x.bpm?`<span>${x.bpm} bpm · ${N} compases</span>`:""}${N?`<span class="pbar" title="${d} de ${N} dominados"><i style="width:${d/N*100}%"></i></span>`:""}<span class="go">${d?"Seguir estudiando →":"Estudiar →"}</span></span></button>
+    ${x.pre?"":`<button class="libdel" data-id="${x.id}" aria-label="Quitar ${esc(x.title)}">×</button>`}</div>`}).join("");
+}
+async function openSong(id){
+  const p=PRE.find(x=>x.id===id);
+  if(p){if(p.inline){loadSong(p.inline,id);return true}
+    $("status").textContent=`Cargando ${p.title}…`;$("status").className="status";
+    try{const r=await fetch(p.file);if(!r.ok)throw 0;const s=await r.json();loadSong(s,id);$("status").textContent="";return true}
+    catch(e){$("status").textContent=`No se pudo cargar ${p.title}. Vuelve a intentarlo.`;$("status").className="status err";showHome();return false}}
+  const s=ls.get(SKEY(id),null);if(s){loadSong(s,id);return true}
+  $("status").textContent="Esa canción ya no está guardada en este navegador. Vuelve a añadir el archivo.";$("status").className="status err";showHome();return false}
+function showHome(){if(playing)stop();$("study").hidden=true;$("home").hidden=false;document.title="Repertorio de estudio";renderLib();if(location.hash&&location.hash!=="#canciones")history.replaceState(null,"","#canciones");window.scrollTo(0,0)}
+function showStudy(){$("home").hidden=true;$("study").hidden=false;window.scrollTo(0,0)}
+$("back").onclick=()=>{location.hash="canciones"};
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(!h||h==="canciones")showHome();else if(h!==songId||$("study").hidden)openSong(h)});
+$("songlist").addEventListener("click",e=>{
+  const o=e.target.closest(".song"),d=e.target.closest(".libdel");
+  if(d){if(d.dataset.confirm){const id=d.dataset.id;ls.del(SKEY(id));ls.del(PKEY(id));ls.set(LIB,ls.get(LIB,[]).filter(x=>x.id!==id));renderLib()}else{d.dataset.confirm=1;d.textContent="¿Quitar?";d.classList.add("confirm");setTimeout(()=>{if(d.isConnected){delete d.dataset.confirm;d.textContent="×";d.classList.remove("confirm")}},3000)}return}
+  if(o)location.hash=o.dataset.id;
+});
+$("file").addEventListener("change",e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value=""});
+let dragDepth=0;
+window.addEventListener("dragenter",e=>{if([...e.dataTransfer.types].includes("Files")){dragDepth++;document.body.classList.add("dragging")}});
+window.addEventListener("dragleave",()=>{if(--dragDepth<=0){dragDepth=0;document.body.classList.remove("dragging")}});
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>{e.preventDefault();dragDepth=0;document.body.classList.remove("dragging");const f=e.dataTransfer.files[0];if(f)openFile(f)});
+
+/* ---------- map ---------- */
+function buildMap(){
+  $("secs").innerHTML=SECS.map((s,i)=>`<button class="secbtn" data-i="${i}"><i style="background:var(${secColor(s)})"></i>${esc(s.name)} <span class="rng">${s.a}–${s.b}</span></button>`).join("");
+  $("cells").innerHTML=SONG.bars.map(b=>`<button class="cell" data-n="${b.n}" style="--c:var(${secColor(secOf(b.n))})" aria-label="Compás ${b.n}">${b.n}</button>`).join("");
+}
+$("secs").onclick=e=>{const b=e.target.closest(".secbtn");if(b)go(SECS[b.dataset.i].a)};
+$("cells").onclick=e=>{const c=e.target.closest(".cell");if(c)go(+c.dataset.n)};
+function refreshMap(){
+  const lr=loopRange();
+  document.querySelectorAll(".cell").forEach(c=>{const n=+c.dataset.n;c.classList.toggle("cur",n===st.cur);c.classList.toggle("done",!!st.done[n]);c.classList.toggle("inloop",n>=lr[0]&&n<=lr[1]&&lr[1]>lr[0])});
+  const s=secOf(st.cur);document.querySelectorAll(".secbtn").forEach((b,i)=>b.classList.toggle("on",SECS[i]===s));
+  const d=Object.values(st.done).filter(Boolean).length,N=SONG.bars.length;
+  $("progress").innerHTML=`<span class="pbar"><i style="width:${d/N*100}%"></i></span> ${d} de ${N} compases dominados`;
+}
+
+/* ---------- tab rendering ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function renderTrack(tr,ti,bar){
+  const voices=bar.tr[ti],len=barLen(bar);
+  const ns=tr.strings,gap=17,top=36,padL=30,padR=14;
+  const maxEv=Math.max(...voices.map(v=>v.length));
+  const W=Math.max(len*120,maxEv*30)+padL+padR;
+  const H=top+(ns-1)*gap+46;
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":`Tablatura de ${tr.name}, compás ${bar.n}`});
+  const ink=css("--ink"),mut=css("--muted"),tl=css("--tabline"),acc=css("--accent"),pan=css("--panel");
+  const labels=tr.tuning.slice().reverse().map(noteName);
+  for(let i=0;i<ns;i++){el("line",{x1:padL-6,x2:W-padR+4,y1:top+i*gap,y2:top+i*gap,stroke:tl,"stroke-width":1},svg);el("text",{x:6,y:top+i*gap+4,fill:mut,"font-size":10.5,"font-family":"var(--f-mono)"},svg,labels[i]||"")}
+  const yb=top+(ns-1)*gap;
+  el("line",{x1:padL-6,x2:padL-6,y1:top,y2:yb,stroke:mut,"stroke-width":bar.rs?3:1.5},svg);
+  if(bar.rs){el("circle",{cx:padL,cy:top+(ns-1)*gap/2-gap/2,r:2.2,fill:mut},svg);el("circle",{cx:padL,cy:top+(ns-1)*gap/2+gap/2,r:2.2,fill:mut},svg)}
+  el("line",{x1:W-padR+4,x2:W-padR+4,y1:top,y2:yb,stroke:mut,"stroke-width":bar.re?3:1.5},svg);
+  if(bar.re){el("circle",{cx:W-padR-2,cy:top+(ns-1)*gap/2-gap/2,r:2.2,fill:mut},svg);el("circle",{cx:W-padR-2,cy:top+(ns-1)*gap/2+gap/2,r:2.2,fill:mut},svg)}
+  const inner=W-padL-padR-14,xOf=t=>padL+8+t/len*inner;
+  for(let q=1;q<len;q++)el("line",{x1:xOf(q)-6,x2:xOf(q)-6,y1:top-5,y2:top-1,stroke:tl},svg);
+  voices.forEach((evs,vi)=>{
+    let t=0;const pos=[];
+    evs.forEach(e=>{
+      const [d,tp,notes,ch]=e;const grace=d===0;const x=xOf(t)-(grace?12:0);pos.push({x,t,d,tp,rest:!notes.length});
+      if(ch&&vi===0)el("text",{x,y:12,fill:acc,"font-size":13,"font-weight":700,"font-family":"var(--f-display)"},svg,ch);
+      if(!notes.length&&vi===0)el("text",{x,y:top+(ns-1)*gap/2+4,fill:mut,"font-size":12,"text-anchor":"middle"},svg,"–");
+      let accent=false,pm=false;
+      notes.forEach(([row,f,m,fl,bendA])=>{const bend=bpk(bendA);
+        const y=top+(row-1)*gap;
+        let label=fl.includes("x")?"x":String(f);if(fl.includes("o"))label=`<${label}>`;if(fl.includes("t"))label=`(${label})`;
+        const fs=grace?10:13,w=label.length*(grace?6:7.6)+4;
+        el("rect",{x:x-w/2,y:y-8,width:w,height:16,fill:pan},svg);
+        el("text",{x,y:y+4.5,fill:fl.includes("t")?mut:(vi?acc:ink),"font-size":fs,"font-weight":700,"text-anchor":"middle","font-family":"var(--f-mono)"},svg,label);
+        if(fl.includes("b")){el("path",{d:`M${x+w/2} ${y} q8 0 9 -12`,stroke:acc,fill:"none","stroke-width":1.6},svg);el("text",{x:x+w/2+4,y:y-15,fill:acc,"font-size":10,"font-weight":700,"font-family":"var(--f-mono)"},svg,(fl.includes("R")?"pb ":"")+(bend>=2?"full":bend>=1?"½":bend>0?"¼":"b"))}
+        if(fl.includes("s"))el("text",{x:x+w/2+5,y:y+4,fill:acc,"font-size":13,"font-weight":700,"font-family":"var(--f-mono)"},svg,"/");
+        if(fl.includes("h"))el("text",{x:x+w/2+4,y:y-7,fill:acc,"font-size":10,"font-weight":700,"font-family":"var(--f-mono)"},svg,"h");
+        if(fl.includes("T"))el("text",{x,y:top-14,fill:acc,"font-size":10,"font-weight":700,"text-anchor":"middle","font-family":"var(--f-mono)"},svg,"T");
+        if(fl.includes("v"))el("text",{x:x-4,y:top-16,fill:acc,"font-size":15,"font-family":"var(--f-mono)"},svg,"~~");
+        if(fl.includes("a"))accent=true;if(fl.includes("p"))pm=true;
+      });
+      if(accent)el("text",{x,y:top-9,fill:ink,"font-size":12,"text-anchor":"middle","font-weight":700},svg,">");
+      if(pm)el("text",{x,y:yb+12,fill:mut,"font-size":9,"text-anchor":"middle","font-family":"var(--f-mono)"},svg,"PM");
+      t+=d;
+    });
+    if(vi>0)return;
+    const ry=yb+16,sh=15,eps=1e-3;
+    pos.forEach(p=>{if(p.rest||p.d>=4||p.d===0)return;const hollow=p.d>=2;el("line",{x1:p.x,x2:p.x,y1:ry,y2:ry+sh,stroke:ink,"stroke-width":hollow?1:1.5},svg);if(hollow)el("circle",{cx:p.x,cy:ry+sh,r:2.5,fill:"none",stroke:ink},svg)});
+    const beamable=p=>!p.rest&&p.d>0&&p.d<.6;
+    const nb=d=>d<=.13?3:d<=.26?2:1;
+    let i=0;
+    while(i<pos.length){const p=pos[i];
+      if(beamable(p)){const beat=Math.floor(p.t+eps);let j=i;while(j+1<pos.length&&beamable(pos[j+1])&&Math.floor(pos[j+1].t+eps)===beat)j++;
+        if(j>i){el("line",{x1:pos[i].x,x2:pos[j].x,y1:ry+sh,y2:ry+sh,stroke:ink,"stroke-width":3},svg);
+          for(let k=i;k<=j;k++){const b=nb(pos[k].d);for(let lv=1;lv<b;lv++){const x2=k<j&&nb(pos[k+1].d)>lv?pos[k+1].x:pos[k].x+(k===j?-6:6);el("line",{x1:pos[k].x,x2,y1:ry+sh-lv*4,y2:ry+sh-lv*4,stroke:ink,"stroke-width":2.5},svg)}}}
+        else for(let lv=0;lv<nb(p.d);lv++)el("line",{x1:p.x,x2:p.x+7,y1:ry+sh-lv*4,y2:ry+sh-5-lv*4,stroke:ink,"stroke-width":1.5},svg);
+        i=j+1}else i++}
+    i=0;
+    while(i<pos.length){if(pos[i].tp){let j=i,sum=pos[i].d;
+        while(j+1<pos.length&&pos[j+1].tp===pos[i].tp&&Math.abs(sum*2-Math.round(sum*2))>eps){j++;sum+=pos[j].d}
+        el("text",{x:(pos[i].x+pos[j].x)/2,y:ry+sh+13,fill:mut,"font-size":11,"text-anchor":"middle","font-family":"var(--f-mono)","font-weight":700},svg,String(pos[i].tp));i=j+1}else i++}
+  });
+  const ph=el("line",{x1:0,x2:0,y1:top-10,y2:yb+8,stroke:acc,"stroke-width":2,opacity:0,class:"playhead"},svg);
+  svg._xOf=xOf;return svg;
+}
+function render(){
+  const bar=SONG.bars[st.cur-1],s=secOf(st.cur),N=NOTES[st.cur]||{};
+  $("barno").textContent=st.cur;$("bartot").textContent="/ "+SONG.bars.length;
+  $("barsec").textContent=s.name;$("barsec").style.background=`var(${secColor(s)})`;
+  $("barts").textContent=bar.ts.join("/");
+  $("barrep").textContent=[bar.rs?"‖: empieza repetición":"",bar.re?`:‖ repetir (×${bar.re})`:"",bar.alt?`casilla ${bar.alt}`:""].filter(Boolean).join(" · ");
+  const box=$("tracks");box.innerHTML="";
+  SONG.tracks.forEach((tr,ti)=>{
+    if(tr.drum||!st.show[ti])return;
+    const d=document.createElement("div");d.className="track"+(ti===st.focus?" focus":"");
+    d.innerHTML=`<h3>${esc(tr.name)}${ti===st.focus?'<span class="badge">estudiando</span>':""}</h3>`;
+    const empty=!bar.tr[ti].some(v=>v.some(e=>e[2].length));
+    if(empty){const r=document.createElement("div");r.className="rest";r.textContent="Silencio en este compás";d.appendChild(r)}
+    else{const sb=document.createElement("div");sb.className="svgbox";sb.appendChild(renderTrack(tr,ti,bar));d.appendChild(sb)}
+    box.appendChild(d)});
+  if(!box.children.length)box.innerHTML='<div class="rest">Activa alguna pista en «Pistas».</div>';
+  $("lvl").innerHTML=`Dificultad ${[1,2,3].map(k=>`<i class="${k<=(N.l||1)?"f":""}"></i>`).join("")} <span>${["","fácil","media","difícil"][N.l||1]}</span>`;
+  $("nh").textContent=N.h||"";$("nd").textContent=N.d||"";$("nt").textContent=N.tip&&N.tip!=="—"?N.tip:"Tócalo junto al anterior y el siguiente para unirlo.";
+  $("auto").hidden=!!(SONG.notes&&SONG.notesTrack===st.focus);
+  $("done").checked=!!st.done[st.cur];
+  refreshMap();
+  if(!playing||FB.range[0]>st.cur||FB.range[1]<st.cur)fbRefresh();
+}
+function go(n){n=Math.max(1,Math.min(SONG.bars.length,n));if(n===st.cur)return;const was=playing;if(was)stop();st.cur=n;FB.idx=0;saveProg();render();if(was)play()}
+function buildFocus(){$("focus").innerHTML=SONG.tracks.map((t,i)=>t.drum?"":`<option value="${i}" ${i===st.focus?"selected":""}>${esc(t.name)}</option>`).join("")}
+$("focus").onchange=e=>{st.focus=+e.target.value;st.show[st.focus]=true;buildNotes();saveProg();buildTrackset();FB.idx=0;render();fbRefresh()};
+function buildTrackset(){
+  $("trackset").innerHTML=SONG.tracks.map((tr,i)=>`<div class="tsrow"><b>${esc(tr.name)}</b>
+   ${tr.drum?'<span class="muted">sin tablatura</span>':`<label><input type="checkbox" data-i="${i}" data-m="show" ${st.show[i]?"checked":""}> ver</label>`}
+   <label><input type="checkbox" data-i="${i}" data-m="hear" ${st.hear[i]?"checked":""}> oír</label></div>`).join("");
+}
+$("trackset").onchange=e=>{const c=e.target;st[c.dataset.m][c.dataset.i]=c.checked;saveProg();if(c.dataset.m==="show")render()};
+
+/* ---------- audio ---------- */
+let ac=null,master=null,noiseBuf=null,playing=false,timer=null,raf=null,active=null,bus={};
+function newMaster(){master=ac.createGain();master.gain.value=.9;const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;master.connect(comp);comp.connect(ac.destination);
+  // guitar buses: clean and drive (shared, so the sound is consistent)
+  const body=ac.createBiquadFilter();body.type="peaking";body.frequency.value=220;body.gain.value=3;body.Q.value=1;
+  const air=ac.createBiquadFilter();air.type="highshelf";air.frequency.value=4000;air.gain.value=-4;
+  body.connect(air);air.connect(master);bus.clean=body;
+  const pre=ac.createGain();pre.gain.value=3.2;const ws=ac.createWaveShaper();ws.curve=curve();ws.oversample="4x";
+  const cab=ac.createBiquadFilter();cab.type="lowpass";cab.frequency.value=3400;cab.Q.value=.8;
+  const cab2=ac.createBiquadFilter();cab2.type="highpass";cab2.frequency.value=90;
+  const post=ac.createGain();post.gain.value=.28;pre.connect(ws);ws.connect(cab);cab.connect(cab2);cab2.connect(post);post.connect(master);bus.drive=pre;
+  const bl=ac.createBiquadFilter();bl.type="lowpass";bl.frequency.value=1400;bl.connect(master);bus.bass=bl}
+let unlocked=false;
+function unlockIOS(){if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  try{const a=document.createElement("audio");a.setAttribute("playsinline","");a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";a.volume=.01;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function initAudio(){unlockIOS();if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});newMaster();
+  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+async function audioReady(){initAudio();
+  if(ac.state!=="running"){try{await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}}
+  if(ac.state!=="running"){try{ac.close()}catch(e){}ac=null;for(const k in KS)delete KS[k];unlocked=false;initAudio();try{await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}}
+  return ac.state==="running"}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)stop()});
+const hz=m=>440*Math.pow(2,(m-69)/12);
+let distCurve=null;function curve(){if(distCurve)return distCurve;const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}return distCurve=c}
+/* Karplus-Strong plucked string, cached per pitch */
+const KS={};
+function ksBuffer(m,kind){const key=kind+m;if(KS[key])return KS[key];
+  const sr=ac.sampleRate,f=hz(m),N=Math.max(3,Math.round(sr/f+.5)),len=Math.floor(sr*(kind==="bass"?2.6:2.4));
+  const buf=ac.createBuffer(1,len,sr),y=buf.getChannelData(0),ring=new Float32Array(N);
+  // excitation: filtered noise, softer for bass and low notes
+  let lp=0;const bright=kind==="bass"?.35:Math.min(.85,.45+(m-40)*.012);
+  for(let i=0;i<N;i++){const r=Math.random()*2-1;lp+=bright*(r-lp);ring[i]=lp}
+  // pick position comb (pluck ~1/5 of the string)
+  const P=Math.max(1,Math.round(N/5));const tmp=ring.slice();for(let i=0;i<N;i++)ring[i]=tmp[i]-.6*tmp[(i+P)%N];
+  const decay=kind==="bass"?.9985:Math.min(.9993,.9965+(64-m)*.00006);
+  let idx=0,peak=0;
+  for(let n=0;n<len;n++){const a=ring[idx],b=ring[(idx+1)%N];y[n]=a;ring[idx]=decay*(.5*a+.5*b);idx=(idx+1)%N;if(Math.abs(a)>peak)peak=Math.abs(a)}
+  const g=.9/(peak||1);for(let n=0;n<len;n++)y[n]*=g;
+  for(let n=0;n<64;n++)y[n]*=n/64;
+  return KS[key]={buf,rate:f*(N-.5)/sr};
+}
+let TONE="clean";
+function guitar(t,dur,m,fl,bend,vol,opt){opt=opt||{};
+  if(fl.includes("x")){noise(t,.04,1500,.18*vol,"bandpass");return}
+  const harm=fl.includes("o");const mm=harm?m+12:m;
+  const {buf,rate}=ksBuffer(mm,"g");
+  const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
+  const g=ac.createGain();let out=g;
+  if(fl.includes("p")){const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;g.connect(lp);out=lp}
+  src.connect(g);out.connect(TONE==="drive"?bus.drive:bus.clean);
+  // pitch moves via playbackRate (works on every browser, incl. older Safari)
+  const R=src.playbackRate,P=c=>rate*Math.pow(2,c/1200);
+  if(fl.includes("b")){const bk=Array.isArray(bend)?bend:[0,bend||2,bend||2];const [b0,b1,b2]=bk.map(x=>x*100);const up=Math.min(.22,dur*.4);
+    R.setValueAtTime(P(b0),t);R.linearRampToValueAtTime(P(b1),t+up);R.setValueAtTime(P(b1),t+up+dur*.15);R.linearRampToValueAtTime(P(b2),t+Math.max(up+dur*.2,dur*.9))}
+  else if(opt.glideTo!=null){R.setValueAtTime(rate,t);R.setValueAtTime(rate,t+dur*.5);R.linearRampToValueAtTime(P((opt.glideTo-m)*100),t+dur*.95)}
+  else if(opt.glideFrom!=null){R.setValueAtTime(P((opt.glideFrom-m)*100),t);R.linearRampToValueAtTime(rate,t+Math.min(.12,dur*.4))}
+  else R.setValueAtTime(rate,t);
+  if(fl.includes("v")){const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5.5;lg.gain.value=rate*.017;lfo.connect(lg);lg.connect(R);lfo.start(t+Math.min(.15,dur*.3));lfo.stop(t+dur+.1)}
+  const v=(opt.legato?.55:1)*(harm?.6:1)*.5*vol;
+  const end=t+Math.max(.06,dur*(fl.includes("p")?.55:.98));
+  g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,end,.04);
+  src.start(t);src.stop(Math.min(t+buf.duration/rate*.95,end+.3));
+}
+function bass(t,dur,m,vol){const {buf,rate}=ksBuffer(m,"bass");const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
+  const g=ac.createGain();src.connect(g);g.connect(bus.bass);const end=t+Math.max(.08,dur*.95);g.gain.setValueAtTime(.75*vol,t);g.gain.setTargetAtTime(0,end,.05);src.start(t);src.stop(end+.35)}
+function noise(t,dur,freq,vol,type){const s=ac.createBufferSource();s.buffer=noiseBuf;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=ac.createGain();s.connect(f);f.connect(g);g.connect(master);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.start(t);s.stop(t+dur+.05)}
+function drum(t,m,vol){vol*=.7;
+  if(m===35||m===36){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);o.connect(g);g.connect(master);g.gain.setValueAtTime(.8*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.start(t);o.stop(t+.25)}
+  else if(m===37||m===38||m===40){noise(t,.14,1600,.3*vol,"bandpass");const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=185;o.connect(g);g.connect(master);g.gain.setValueAtTime(.22*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.start(t);o.stop(t+.1)}
+  else if(m===42||m===44)noise(t,.035,9000,.09*vol,"highpass");
+  else if(m===46)noise(t,.16,8000,.09*vol,"highpass");
+  else if([49,52,55,57].includes(m))noise(t,1,6000,.14*vol,"highpass");
+  else if(m===51||m===53||m===59)noise(t,.3,9500,.08*vol,"highpass");
+  else if(m>=41&&m<=50){const o=ac.createOscillator(),g=ac.createGain();const f0=80+(m-41)*18;o.frequency.setValueAtTime(f0*1.6,t);o.frequency.exponentialRampToValueAtTime(f0,t+.15);o.connect(g);g.connect(master);g.gain.setValueAtTime(.35*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.3)}
+  else noise(t,.05,4000,.08*vol,"bandpass")}
+function clickAt(t,strong){const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=strong?1500:1000;o.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(strong?.16:.09,t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+.03);o.start(t);o.stop(t+.04)}
+function swingQ(q,sw){if(!sw)return q;const u=sw===8?1:.5;const b=Math.floor(q/u+1e-6)*u,f=(q-b)/u;return Math.abs(f-.5)<1e-3?b+u*2/3:q}
+function loopRange(){if(playing&&active)return active;const m=$("loop").value,s=secOf(st.cur),N=SONG.bars.length;
+  if(m==="bar")return[st.cur,st.cur];if(m==="two")return[st.cur,Math.min(N,st.cur+1)];if(m==="four")return[st.cur,Math.min(N,st.cur+3)];if(m==="sec")return[s.a,s.b];return[st.cur,N]}
+function bpm(){return Math.max(20,Math.round(SONG.bpm*$("tempo").value/100))}
+function buildEvents(a,b){
+  const out=[],starts=[];let off=0;const last={};
+  for(let n=a;n<=b;n++){const bar=SONG.bars[n-1];starts.push({n,q:off,len:barLen(bar)});
+    SONG.tracks.forEach((tr,ti)=>{bar.tr[ti].forEach((evs,vi)=>{let t=0;
+      for(const [d,tp,notes] of evs){
+        let on,end;if(d===0){on=off+t-.12;end=off+t}else{on=off+(tp?t:swingQ(t,bar.sw));end=off+(tp?t+d:swingQ(t+d,bar.sw))}
+        for(const [row,f,m,fl,bend,sf] of notes){const key=ti+"-"+vi+"-"+row;const L=last[key];
+          if(fl.includes("t")&&L&&L.m===m){L.end=end;continue}
+          const ev={ti,on:Math.max(0,on),end,m,fl,bend,sf:sf||0,drum:tr.drum,bass:tr.bass,opt:{}};
+          if(L&&L.fl.includes("s")&&(L.sf&3||!L.sf))L.opt.glideTo=m;
+          if(L&&(L.fl.includes("h")||(L.fl.includes("s")&&L.sf&2)))ev.opt.legato=true;
+          if(sf&4)ev.opt.glideTo=m-4;if(sf&8)ev.opt.glideTo=m+4;if(sf&16)ev.opt.glideFrom=m-3;if(sf&32)ev.opt.glideFrom=m+3;
+          out.push(ev);last[key]=ev}
+        t+=d}})})
+    off+=barLen(bar)}
+  return{out,starts,total:off};
+}
+const TR={on:false,start:60,step:5,every:3,target:100};
+try{Object.assign(TR,JSON.parse(localStorage.getItem("gp-trainer")||"{}"))}catch(e){}
+function saveTR(){try{localStorage.setItem("gp-trainer",JSON.stringify(TR))}catch(e){}}
+function trStatus(rep,pct){const el=$("trstatus");if(!TR.on){el.textContent="";return}
+  el.textContent=pct>=TR.target?`Tempo objetivo alcanzado: ${pct} % (${Math.round(SONG.bpm*pct/100)} bpm)`:`Repetición ${rep} de ${TR.every} a ${pct} % · siguiente: ${Math.min(TR.target,pct+TR.step)} %`}
+async function play(){
+  if(playing)return;playing=true;$("play").textContent="■ Parar";
+  const ok=await audioReady();
+  if(!playing)return;
+  if(!ok){playing=false;$("play").textContent="▶ Tocar";showAudioMsg();return}
+  $("audiomsg").hidden=true;
+  const [a,b]=loopRange();active=[a,b];
+  if(TR.on){$("tempo").value=TR.start;upBpm()}
+  let pct=+$("tempo").value;let spb=60/Math.max(20,SONG.bpm*pct/100);
+  const {out,starts,total}=buildEvents(a,b);
+  // one cycle as a sorted list of events in quarter notes (tempo can change per cycle)
+  const evs=[];
+  for(const e of out){if(!st.hear[e.ti])continue;evs.push({q:e.on,e,dq:Math.max(.02,e.end-e.on)})}
+  if($("click").checked)for(const s of starts)for(let q=0;q<s.len;q++)evs.push({q:s.q+q,click:q===0?2:1});
+  evs.sort((x,y)=>x.q-y.q);
+  const count=$("countin").checked?Math.min(4,barLen(SONG.bars[a-1])):0;const t00=ac.currentTime+.1;
+  for(let q=0;q<count;q++)clickAt(t00+q*spb,q===0);
+  const cur=t00+count*spb;
+  let cyc={t:cur,spb,rep:1,pct};const cycles=[cyc];let i=0;
+  trStatus(1,pct);
+  const fire=(x,t,sp)=>{try{if(x.click)clickAt(t,x.click===2);else{const e=x.e,dur=Math.max(.03,x.dq*sp);if(e.drum)drum(t,e.m,.8);else if(e.bass)bass(t,dur,e.m,1);else guitar(t,dur,e.m,e.fl,e.bend,e.ti===st.focus?1:.6,e.opt)}}catch(err){console.warn(err)}};
+  const nextCycle=()=>{let rep=cyc.rep+1,p=cyc.pct;
+    if(TR.on&&rep>TR.every){rep=1;if(p<TR.target)p=Math.min(TR.target,p+TR.step)}
+    cyc={t:cyc.t+total*cyc.spb,spb:60/Math.max(20,SONG.bpm*p/100),rep,pct:p};cycles.push(cyc);if(cycles.length>8)cycles.shift()};
+  const pump=()=>{if(!playing)return;if(ac.state!=="running"){ac.resume().catch(()=>{})}
+    const horizon=ac.currentTime+1.2;
+    if(!evs.length){while(cyc.t+total*cyc.spb<horizon)nextCycle();return}
+    let guard=0;
+    while(guard++<4000){if(i>=evs.length){i=0;nextCycle()}
+      const t=cyc.t+evs[i].q*cyc.spb;if(t>horizon)break;if(t>=ac.currentTime-.02)fire(evs[i],t,cyc.spb);i++}};
+  pump();timer=setInterval(pump,80);
+  let lastCount=-1,shownCyc=null;
+  const tick=()=>{if(!playing)return;const now=ac.currentTime;
+    if(now<cur){const k=Math.floor((now-t00)/spb)+1;if(k!==lastCount&&k>=1){lastCount=k;$("play").textContent=`■ Cuenta ${k}…`}}
+    else if(lastCount!==0){lastCount=0;$("play").textContent="■ Parar"}
+    let c=cycles[0];for(const x of cycles)if(x.t<=now)c=x;
+    if(c!==shownCyc&&now>=c.t){shownCyc=c;if(+$("tempo").value!==c.pct){$("tempo").value=c.pct;upBpm()}trStatus(c.rep,c.pct)}
+    const q=(now-c.t)/c.spb;
+    if(q>=0){const s=starts.find(s=>q>=s.q&&q<s.q+s.len);if(s){if(s.n!==st.cur){st.cur=s.n;render()}
+      document.querySelectorAll(".playhead").forEach(ph=>{const x=ph.ownerSVGElement._xOf(q-s.q);ph.setAttribute("x1",x);ph.setAttribute("x2",x);ph.setAttribute("opacity",.85)});fbSync(s.n,q-s.q,c.t)}}
+    raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+  if(!evs.some(x=>!x.click)){$("audiomsg").hidden=false;$("audiomsg").textContent=`No hay notas que sonar ${a===b?"en este compás":"en estos compases"} con las pistas activadas en «oír». Elige otro compás o activa más pistas.`;$("audiomsg").className="audiomsg info"}
+}
+function showAudioMsg(){$("audiomsg").hidden=false;$("audiomsg").className="audiomsg";$("audiomsg").textContent="El navegador ha bloqueado el sonido. Vuelve a pulsar «Tocar»; en iPhone o iPad quita el modo silencio y sube el volumen."}
+function stop(){playing=false;FB.lastKey=null;FB.dim=false;$("fb").classList.remove("resting");active=null;clearInterval(timer);cancelAnimationFrame(raf);$("play").textContent="▶ Tocar";
+  if(master){const old=master;old.gain.setTargetAtTime(0,ac.currentTime,.02);newMaster();setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}
+  document.querySelectorAll(".playhead").forEach(p=>p.setAttribute("opacity",0));saveProg();refreshMap()}
+
+/* ---------- wire up ---------- */
+function upBpm(){$("bpm").textContent=bpm()+" bpm"}
+$("tempo").oninput=()=>{upBpm();if(playing){if(TR.on){TR.on=false;$("tron").checked=false;$("trbox").hidden=true;saveTR();trStatus()}stop();play()}};
+function trSync(){$("tron").checked=TR.on;$("trbox").hidden=!TR.on;["start","step","every","target"].forEach(k=>$("tr"+k).value=TR[k])}
+$("tron").onchange=e=>{TR.on=e.target.checked;$("trbox").hidden=!TR.on;saveTR();trStatus();if(playing){stop();play()}};
+["start","step","every","target"].forEach(k=>$("tr"+k).onchange=e=>{const v=Math.round(+e.target.value);const lim={start:[30,110],step:[1,20],every:[1,20],target:[35,110]}[k];TR[k]=Math.min(lim[1],Math.max(lim[0],v||TR[k]));if(TR.target<TR.start)TR.target=TR.start;trSync();saveTR();if(playing){stop();play()}});
+trSync();
+$("loop").onchange=()=>{refreshMap();FB.idx=0;fbRefresh();if(playing){stop();play()}};
+$("play").onclick=()=>playing?stop():play();
+$("tone").onchange=e=>{TONE=e.target.value;try{localStorage.setItem("gp-tone",TONE)}catch(_){}};
+try{const t=localStorage.getItem("gp-tone");if(t){TONE=t;$("tone").value=t}}catch(_){}
+["prev","prev2"].forEach(i=>$(i).onclick=()=>go(st.cur-1));
+["next","next2"].forEach(i=>$(i).onclick=()=>go(st.cur+1));
+$("done").onchange=e=>{st.done[st.cur]=e.target.checked;saveProg();refreshMap()};
+document.addEventListener("keydown",e=>{if(e.target.matches("input,select,textarea"))return;
+  if(e.key==="ArrowRight"){go(st.cur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(st.cur-1);e.preventDefault()}else if(e.key===" "){playing?stop():play();e.preventDefault()}else if(e.key===","){fbGo(FB.idx-1,true)}else if(e.key==="."){fbGo(FB.idx+1,true)}});
+/* ===== interactive fretboard ===== */
+const FB={steps:[],idx:0,range:[1,1],showTri:true,full:false,anims:[]};
+const reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let HARM=[];
+function fbBuild(){
+  const tr=SONG.tracks[st.focus];const [a,b]=FB.range=loopRange();const steps=[];
+  if(!tr||tr.drum){FB.steps=[];return}
+  let off=0;
+  for(let n=a;n<=b;n++){const bar=SONG.bars[n-1];
+    bar.tr[st.focus].forEach((v,vi)=>{let t=0;v.forEach(e=>{const ns=e[2];
+      if(ns.length&&!ns.every(x=>x[3].includes("t")))steps.push({bar:n,t,q:off+t,d:e[0],vi,notes:ns.map(x=>({row:x[0],fret:x[1],midi:x[2],fl:x[3],bend:x[4],sf:x[5]||0}))});
+      else if(ns.length)steps.push({bar:n,t,q:off+t,d:e[0],vi,tieOnly:true,notes:ns.map(x=>({row:x[0],fret:x[1],midi:x[2],fl:x[3],bend:x[4],sf:x[5]||0}))});
+      t+=e[0]})});
+    off+=barLen(bar)}
+  steps.sort((x,y)=>x.q-y.q||x.vi-y.vi);
+  // techniques: look ahead on same string
+  steps.forEach((s,i)=>{s.tri=triadAt(HARM,s.bar,s.t);
+    s.notes.forEach(n=>{n.fn=noteFn(s.tri,n.midi);
+      const nxt=()=>{for(let j=i+1;j<steps.length;j++){const m=steps[j].notes.find(x=>x.row===n.row);if(m)return{step:j,note:m}}return null};
+      if(n.fl.includes("s")){const sf=n.sf||1;
+        if(sf&3){const x=nxt();if(x){n.slideTo=x.note.fret;n.slideMidi=x.note.midi;n.slideStep=x.step;n.slideKind=sf&2?"legato":"shift"}}
+        if(sf&4){n.slideOut=-3}if(sf&8){n.slideOut=3}if(sf&16){n.slideIn=-3}if(sf&32){n.slideIn=3}}
+      if(n.fl.includes("h")){const x=nxt();if(x){n.hopoTo=x.note.fret;n.hopoStep=x.step;n.hopo=x.note.fret>=n.fret?"H":"P";x.note.legatoFrom=n.hopo}}
+    })});
+  FB.steps=steps.filter(s=>!s.tieOnly);FB.ver=(FB.ver||0)+1;
+  FB.idx=Math.min(FB.idx,Math.max(0,FB.steps.length-1));
+}
+function techOf(n){const T=[];const pk=bpk(n.bend);const b=n.bend;
+  if(n.fl.includes("x"))T.push({k:"x",ico:"✕",lab:"Nota apagada",short:"APAGADA"});
+  if(n.slideTo!=null)T.push({k:"s",ico:n.slideTo>n.fret?"↗":"↘",lab:`Slide (glissando) al traste ${n.slideTo}`,short:"SLIDE"});
+  if(n.slideIn!=null)T.push({k:"s",ico:"↦",lab:"Slide de entrada",short:"SLIDE IN"});
+  if(n.slideOut!=null)T.push({k:"s",ico:"↘",lab:"Slide de salida",short:"SLIDE OUT"});
+  if(n.hopoTo!=null)T.push(n.hopo==="H"?{k:"h",ico:"⌒",lab:`Hammer-on al traste ${n.hopoTo}`,short:"HAMMER-ON"}:{k:"h",ico:"⌒",lab:`Pull-off al traste ${n.hopoTo}`,short:"PULL-OFF"});
+  if(n.legatoFrom)T.push({k:"l",ico:"⌒",lab:n.legatoFrom==="H"?"Suena por el hammer-on (sin púa)":"Suena por el pull-off (sin púa)",short:"LIGADO"});
+  if(pk>0){const pre=Array.isArray(b)&&b[0]>0,rel=Array.isArray(b)&&b[2]<b[1];const amt=pk>=2?"1 tono":pk>=1?"½ tono":"¼ tono";
+    T.push({k:"b",ico:"⤴",lab:`${pre?"Pre-bend":"Bend"} de ${amt}${rel?" y soltar":""} → ${pcName(n.midi+pk,true)}`,short:`${pre?"PRE-BEND":"BEND"} ${amt.toUpperCase()}${rel?" + SUELTA":""}`})}
+  if(n.fl.includes("v"))T.push({k:"v",ico:"∿",lab:"Vibrato",short:"VIBRATO"});
+  if(n.fl.includes("p"))T.push({k:"p",ico:"▥",lab:"Palm mute (apagado con la palma)",short:"PALM MUTE"});
+  if(n.fl.includes("o"))T.push({k:"o",ico:"◇",lab:"Armónico",short:"ARMÓNICO"});
+  if(n.fl.includes("T"))T.push({k:"T",ico:"T",lab:"Tapping",short:"TAPPING"});
+  if(n.fl.includes("a"))T.push({k:"a",ico:">",lab:"Acentuada",short:"ACENTO"});
+  if(n.fl.includes("g"))T.push({k:"g",ico:"♪",lab:"Nota de adorno",short:"ADORNO"});
+  if(!T.length||T.every(x=>x.k==="a"))T.unshift({k:"n",ico:"•",lab:"Púa normal",short:"PÚA"});
+  return T}
+const SCALES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],pmin:[0,3,5,7,10],pmaj:[0,2,4,7,9],blues:[0,3,5,6,7,10]};
+const DEG={0:"1",1:"b2",2:"2",3:"b3",4:"3",5:"4",6:"b5",7:"5",8:"b6",9:"6",10:"b7",11:"7"};
+const MODES=["jónico","dórico","frigio","lidio","mixolidio","eólico","locrio"];
+try{FB.view=localStorage.getItem("gp-fbview")||"tri"}catch(e){FB.view="tri"}
+function scaleFor(view,tri){
+  const kr=KEY.root,km=KEY.minor;
+  if(view==="pent")return{root:kr,ivs:km?SCALES.pmin:SCALES.pmaj,name:`Pentatónica ${km?"menor":"mayor"} de ${pcName(kr,true)}`};
+  if(view==="blues"){const r=km?kr:(kr+9)%12;return{root:r,ivs:SCALES.blues,name:`Escala de blues de ${pcName(r,true)}`}}
+  if(view==="key")return{root:kr,ivs:km?SCALES.min:SCALES.maj,name:`Escala de ${pcName(kr,true)} ${km?"menor natural":"mayor"}`};
+  if(view==="mode"&&tri){const majRoot=km?(kr+3)%12:kr;const d=(tri.root-majRoot+12)%12;const k=SCALES.maj.indexOf(d);
+    if(k>=0){const ivs=SCALES.maj.map(x=>(x-d+12)%12).sort((a,b)=>a-b);return{root:tri.root,ivs,name:`${pcName(tri.root,true)} ${MODES[k]} (modo de la tonalidad sobre el acorde)`}}
+    const pm=tri.q==="min"||tri.q==="dim";return{root:tri.root,ivs:pm?SCALES.pmin:SCALES.pmaj,name:`Pentatónica ${pm?"menor":"mayor"} de ${pcName(tri.root,true)} (el acorde no es de la tonalidad)`}}
+  return null}
+function scaleNotes(sc){return sc.ivs.map(i=>pcName(sc.root+i,true)).join(" ")}
+function inScale(sc,m){const iv=((m-sc.root)%12+12)%12;return sc.ivs.includes(iv)?DEG[iv]:null}
+function fbFrets(){
+  const tr=SONG.tracks[st.focus];let mn=99,mx=0,open=false;
+  for(const s of FB.steps)for(const n of s.notes){if(n.fl.includes("x")&&n.fret===0)continue;if(n.fret===0)open=true;else{mn=Math.min(mn,n.fret);mx=Math.max(mx,n.fret)}
+    for(const f of [n.slideTo,n.hopoTo,n.slideOut!=null?n.fret+n.slideOut:null,n.slideIn!=null?n.fret+n.slideIn:null])if(f!=null&&f>0){mn=Math.min(mn,f);mx=Math.max(mx,f)}}
+  if(FB.full||mn===99)return[0,Math.max(15,Math.min(24,mx+2))];
+  let lo=Math.max(1,mn-2),hi=mx+2;if(open)lo=0;if(hi-lo<6){hi=lo+6}
+  return[lo,Math.min(24,hi)];
+}
+function fbRender(animate){
+  const svg=$("fb");FB.anims.forEach(a=>a.cancel&&a.cancel());FB.anims=[];
+  const tr=SONG.tracks[st.focus];
+  if(!tr||tr.drum||!FB.steps.length){$("fbempty").hidden=false;$("fbempty").textContent=tr&&!tr.drum?`${tr.name} no toca en ${FB.range[0]===FB.range[1]?"este compás":"estos compases"}.`:"Elige una pista con tablatura.";svg.innerHTML="";FB.skey=null;svg.setAttribute("width",0);svg.setAttribute("height",0);fbInfo();fbChords();return}
+  $("fbempty").hidden=true;
+  const ns=tr.strings,[lo,hi]=fbFrets(),sg=24,left=44,top=58;
+  const nfr=hi-lo+1,avail=($("fbbox")||svg.parentNode).clientWidth||800;const fw=Math.round(Math.max(34,Math.min(FB.full?44:56,(avail-left-16)/nfr)));
+  const nf=nfr,W=left+nf*fw+16,H=top+(ns-1)*sg+40;
+  const C=k=>css(k);
+  const xF=f=>f===0?left-14:left+(f-lo+(lo===0?0:1))*fw-fw/2-(lo===0?fw:0)+ (lo===0?fw:0);
+  // fret line positions: fret k line at xL(k)
+  const xL=k=>left+(k-lo+(lo===0?0:1))*fw-(lo===0?fw:0)+(lo===0?fw:0)-(lo===0?fw:0);
+  const xNote=f=>{if(f===0)return left-14;const k0=lo===0?1:lo;return left+(f-k0)*fw+fw/2};
+  const xFret=k=>{const k0=lo===0?1:lo;return left+(k-k0+1)*fw};
+  const yS=r=>top+(r-1)*sg;
+  let P=svg;const g=(attrs,p)=>el("g",attrs||{},p||P);
+  const cur=FB.steps[FB.idx],next=FB.steps[FB.idx+1];
+  const skey=[FB.ver,lo,hi,fw,FB.full,FB.view,cur&&cur.tri?cur.tri.root+cur.tri.q:"",css("--bg"),st.focus].join("|");
+  let S,D;
+  if(skey!==FB.skey||!svg.querySelector("#fbd")){svg.innerHTML="";svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    S=el("g",{id:"fbs"},P);D=el("g",{id:"fbd"},P);FB.skey=skey;P=S}
+  else{D=svg.querySelector("#fbd");while(D.firstChild)D.removeChild(D.firstChild);S=null}
+  const fnColor=fn=>fn.fn==="R"?C("--fn-r"):fn.chord&&/3|2|4/.test(fn.fn)&&fn.fn!=="b5"?C("--fn-3"):fn.chord?C("--fn-5"):C("--fn-x");
+  const tun=tr.tuning.slice().reverse();
+  if(S){
+  // board
+  el("rect",{x:left,y:top-10,width:W-left-16,height:(ns-1)*sg+20,rx:3,fill:C("--wood")},P);
+  const inl=[3,5,7,9,15,17,19,21];
+  for(let f=Math.max(1,lo);f<=hi;f++){const cx=xNote(f);
+    if(inl.includes(f))el("rect",{x:cx-4,y:top+(ns-1)*sg/2-4,width:8,height:8,transform:`rotate(45 ${cx} ${top+(ns-1)*sg/2})`,fill:C("--inlay")},P);
+    if(f===12||f===24){for(const dy of [-sg,sg])el("rect",{x:cx-4,y:top+(ns-1)*sg/2+dy-4,width:8,height:8,transform:`rotate(45 ${cx} ${top+(ns-1)*sg/2+dy})`,fill:C("--inlay")},P)}
+    el("text",{x:cx,y:H-6,"text-anchor":"middle","font-size":11,fill:C("--muted"),"font-family":"var(--f-mono)"},P,String(f))}
+  if(lo===0)el("rect",{x:left-3,y:top-10,width:5,height:(ns-1)*sg+20,fill:C("--nut")},P);
+  for(let f=Math.max(1,lo);f<=hi;f++)el("line",{x1:xFret(f),x2:xFret(f),y1:top-10,y2:top+(ns-1)*sg+10,stroke:C("--fret"),"stroke-width":2},P);
+  for(let r=1;r<=ns;r++){el("line",{x1:lo===0?left-24:left,x2:W-16,y1:yS(r),y2:yS(r),stroke:C("--string"),"stroke-width":.8+r*.35},P);
+    el("text",{x:8,y:yS(r)+4,"font-size":11,fill:C("--muted"),"font-family":"var(--f-mono)"},P,noteName(tun[r-1]))}
+  // triad / scale ghosts
+  const SC=cur?scaleFor(FB.view,cur.tri):null;
+  if(FB.view!=="none"&&cur&&(cur.tri||SC)){const gt=g({class:"ghosts"});
+    for(let r=1;r<=ns;r++)for(let f=lo;f<=hi;f++){const m=tun[r-1]+f;const fn=cur.tri?noteFn(cur.tri,m):{chord:false};const cx=xNote(f),cy=yS(r);
+      if(FB.view==="tri"){if(!fn.chord)continue;el("circle",{cx,cy,r:8,fill:"none",stroke:fnColor(fn),"stroke-width":1.5,opacity:.55},gt);
+        el("text",{x:cx,y:cy+3,"text-anchor":"middle","font-size":8,"font-weight":700,fill:fnColor(fn),opacity:.8,"font-family":"var(--f-mono)"},gt,fn.fn);continue}
+      const dg=SC&&inScale(SC,m);if(!dg)continue;
+      const isRoot=dg==="1";const col=fn.chord?fnColor(fn):C("--scale");
+      el("circle",{cx,cy,r:9,fill:fn.chord?col:C("--scale-bg"),"fill-opacity":fn.chord?.18:1,stroke:col,"stroke-width":isRoot?2.5:1.3,opacity:.85},gt);
+      el("text",{x:cx,y:cy+3,"text-anchor":"middle","font-size":8,"font-weight":700,fill:col,"font-family":"var(--f-mono)"},gt,dg)}}
+  // passage map: all positions, faint
+  const seen={};const mapG=g({class:"map"});
+  FB.steps.forEach((s,i)=>s.notes.forEach(n=>{const k=n.row+"-"+n.fret;if(seen[k])return;seen[k]=1;if(n.fret<lo||n.fret>hi)return;
+    const d=el("circle",{cx:xNote(n.fret),cy:yS(n.row),r:6,fill:fnColor(n.fn),opacity:.28,class:"mapdot","data-i":i},mapG);}));
+  }
+  P=D;
+  // next step outline
+  if(next)next.notes.forEach(n=>{if(n.fret<lo||n.fret>hi)return;const cx=xNote(n.fret),cy=yS(n.row);
+    const gg=g({class:"nextdot","data-i":FB.idx+1});el("circle",{cx,cy,r:11,fill:C("--panel"),stroke:fnColor(n.fn),"stroke-width":2,"stroke-dasharray":"3 3"},gg);
+    el("text",{x:cx,y:cy+4,"text-anchor":"middle","font-size":10,"font-weight":700,fill:C("--muted"),"font-family":"var(--f-mono)"},gg,n.fl.includes("x")?"x":n.fret)});
+  // current step
+  if(cur){
+    const anim=[];
+    cur.notes.forEach(n=>{
+      const cx=xNote(n.fret),cy=yS(n.row),col=fnColor(n.fn);
+      const tech=g({class:"tech"});
+      // slide
+      if(n.slideTo!=null){const x2=xNote(n.slideTo);el("line",{x1:cx,x2,y1:cy,y2:cy,stroke:C("--ink"),"stroke-width":3,"stroke-dasharray":"2 4",opacity:.6},tech);
+        el("path",{d:`M${x2-(x2>cx?8:-8)} ${cy-5} L${x2-(x2>cx?2:-2)} ${cy} L${x2-(x2>cx?8:-8)} ${cy+5}`,fill:"none",stroke:C("--ink"),"stroke-width":2},tech);
+        el("text",{x:(cx+x2)/2,y:cy-9,"text-anchor":"middle","font-size":10,"font-weight":700,fill:C("--ink"),"font-family":"var(--f-mono)"},tech,(n.slideTo>n.fret?"/":"\\")+" slide")}
+      if(n.slideOut!=null){const x2=xNote(Math.max(1,n.fret+n.slideOut));el("line",{x1:cx,x2,y1:cy,y2:cy,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"2 4",opacity:.5},tech);el("text",{x:(cx+x2)/2,y:cy-9,"text-anchor":"middle","font-size":10,fill:C("--ink"),"font-family":"var(--f-mono)"},tech,"slide out")}
+      if(n.slideIn!=null){const x0=xNote(Math.max(1,n.fret+n.slideIn));el("line",{x1:x0,x2:cx,y1:cy,y2:cy,stroke:C("--ink"),"stroke-width":2,"stroke-dasharray":"2 4",opacity:.5},tech);el("text",{x:(cx+x0)/2,y:cy-9,"text-anchor":"middle","font-size":10,fill:C("--ink"),"font-family":"var(--f-mono)"},tech,"slide in")}
+      // hammer / pull
+      if(n.hopoTo!=null){const x2=xNote(n.hopoTo);const mid=(cx+x2)/2;const arc=el("path",{d:`M${cx} ${cy-12} Q${mid} ${cy-34} ${x2} ${cy-12}`,fill:"none",stroke:C("--accent"),"stroke-width":2.5,class:"hopoarc"},tech);
+        el("text",{x:mid,y:cy-28,"text-anchor":"middle","font-size":12,"font-weight":700,fill:C("--accent"),"font-family":"var(--f-display)"},tech,n.hopo==="H"?"H · hammer-on":"P · pull-off");anim.push({type:"hopo",el:arc})}
+      // bend
+      const pk=bpk(n.bend);let bendDy=0;
+      if(n.fl.includes("b")&&pk>0){const dir=n.row<=3?1:-1;bendDy=dir*Math.min(sg*1.6,sg*.8*pk);
+        el("line",{x1:cx+14,x2:cx+14,y1:cy,y2:cy+bendDy,stroke:C("--accent"),"stroke-width":2},tech);
+        el("path",{d:`M${cx+9} ${cy+bendDy-dir*6} L${cx+14} ${cy+bendDy} L${cx+19} ${cy+bendDy-dir*6}`,fill:"none",stroke:C("--accent"),"stroke-width":2},tech);
+        const b=n.bend;const rel=Array.isArray(b)&&b[2]<b[1];const pre=Array.isArray(b)&&b[0]>0;
+        el("text",{x:cx+22,y:cy+bendDy/2+4,"font-size":11,"font-weight":700,fill:C("--accent"),"font-family":"var(--f-mono)"},tech,`${pre?"pre-bend ":"bend "}${pk>=2?"1 tono":pk>=1?"½ tono":"¼"}${rel?" y suelta":""} → ${pcName(n.midi+pk,true)}`)}
+      // the note
+      const dot=g({class:"curdot","data-i":FB.idx});
+      const harmonic=n.fl.includes("o");
+      if(harmonic)el("path",{d:`M${cx} ${cy-14} L${cx+14} ${cy} L${cx} ${cy+14} L${cx-14} ${cy} Z`,fill:col,stroke:C("--panel"),"stroke-width":2},dot);
+      else el("circle",{cx,cy,r:13,fill:n.fl.includes("x")?C("--fn-x"):col,stroke:C("--panel"),"stroke-width":2},dot);
+      el("text",{x:cx,y:cy+4,"text-anchor":"middle","font-size":n.fl.includes("x")?13:10,"font-weight":700,fill:"#fff","font-family":"var(--f-mono)"},dot,n.fl.includes("x")?"✕":pcName(n.midi,false));
+      if(!n.fl.includes("x")){el("rect",{x:cx+7,y:cy-22,width:n.fn.fn.length*7+6,height:13,rx:3,fill:C("--ink")},dot);el("text",{x:cx+10,y:cy-12,"font-size":10,"font-weight":700,fill:C("--bg"),"font-family":"var(--f-mono)"},dot,n.fn.fn)}
+      if(n.fl.includes("p"))el("text",{x:cx,y:cy+26,"text-anchor":"middle","font-size":9,"font-weight":700,fill:C("--ink"),"font-family":"var(--f-mono)"},dot,"PM");
+      if(n.fl.includes("T"))el("circle",{cx,cy,r:17,fill:"none",stroke:C("--accent"),"stroke-width":2},dot);
+      if(n.legatoFrom)el("text",{x:cx-16,y:cy+24,"font-size":9,"font-weight":700,fill:C("--accent"),"font-family":"var(--f-mono)"},dot,"sin púa");
+      if(n.fl.includes("v")){el("path",{d:`M${cx-12} ${cy+20} q3 -4 6 0 t6 0 t6 0 t6 0`,fill:"none",stroke:C("--accent"),"stroke-width":2},dot)}
+      {const tt=techOf(n).filter(x=>x.k!=="n"&&x.k!=="a");if(tt.length&&cur.notes.length<=2){const txt=tt.map(x=>x.short).join(" · ");const w=txt.length*6.6+14;const py=Math.max(2,cy-48);
+        const pg=g({class:"techpill"});el("rect",{x:cx-w/2,y:py,width:w,height:18,rx:9,fill:C("--accent")},pg);el("text",{x:cx,y:py+13,"text-anchor":"middle","font-size":11,"font-weight":700,fill:C("--accent-ink"),"font-family":"var(--f-display)","letter-spacing":".06em"},pg,txt)}}
+      if(n.slideTo!=null)anim.push({type:"slide",el:dot,dx:xNote(n.slideTo)-cx});
+      if(n.slideOut!=null)anim.push({type:"slide",el:dot,dx:xNote(Math.max(1,n.fret+n.slideOut))-cx,fade:true});
+      if(n.slideIn!=null)anim.push({type:"slidein",el:dot,dx:xNote(Math.max(1,n.fret+n.slideIn))-cx});
+      if(bendDy){const b=n.bend;anim.push({type:"bend",el:dot,dy:bendDy,rel:Array.isArray(b)&&b[2]<b[1],pre:Array.isArray(b)&&b[0]>0})}
+      if(n.fl.includes("v"))anim.push({type:"vib",el:dot});
+      if(n.legatoFrom||n.fl.includes("T"))anim.push({type:"pop",el:dot});
+    });
+    if(animate&&!reduceMotion)fbAnimate(anim,animate);
+  }
+  svg.classList.toggle("resting",!!(playing&&FB.dim));
+  if(cur){const box=svg.parentNode;const xs=[];cur.notes.forEach(n=>{xs.push(xNote(n.fret));for(const f of [n.slideTo,n.hopoTo])if(f!=null)xs.push(xNote(f))});
+    const x0=Math.min(...xs)-50,x1=Math.max(...xs)+110;
+    if(box.scrollWidth>box.clientWidth&&(x0<box.scrollLeft||x1>box.scrollLeft+box.clientWidth)){const target=Math.max(0,(x0+x1)/2-box.clientWidth/2);
+      if(box.scrollTo&&!reduceMotion)box.scrollTo({left:target,behavior:playing?"auto":"smooth"});else box.scrollLeft=target}}
+  svg.querySelectorAll(".mapdot,.nextdot,.curdot").forEach(n=>n.style.cursor="pointer");
+  fbInfo();fbChords();
+}
+function fbAnimate(list,ms){
+  const D=Math.max(260,Math.min(1400,ms));
+  for(const a of list){let k=null,o={duration:D,fill:"forwards",easing:"ease-in-out"};
+    if(a.type==="slide")k=[{transform:"translate(0,0)",opacity:1},{transform:"translate(0,0)",offset:.25},{transform:`translate(${a.dx}px,0)`,opacity:a.fade?0:1}];
+    else if(a.type==="slidein")k=[{transform:`translate(${a.dx}px,0)`,opacity:.3},{transform:"translate(0,0)",opacity:1}],o.duration=Math.min(D,350);
+    else if(a.type==="bend")k=a.pre?[{transform:`translate(0,${a.dy}px)`},{transform:`translate(0,${a.dy}px)`,offset:.3},{transform:"translate(0,0)"}]:a.rel?[{transform:"translate(0,0)"},{transform:`translate(0,${a.dy}px)`,offset:.4},{transform:`translate(0,${a.dy}px)`,offset:.6},{transform:"translate(0,0)"}]:[{transform:"translate(0,0)"},{transform:`translate(0,${a.dy}px)`,offset:.35},{transform:`translate(0,${a.dy}px)`}];
+    else if(a.type==="vib"){k=[{transform:"translate(0,0)"},{transform:"translate(0,-3px)"},{transform:"translate(0,3px)"},{transform:"translate(0,0)"}];o={duration:180,iterations:Math.max(2,Math.round(D/180)),delay:Math.min(150,D*.2)}}
+    else if(a.type==="pop"){k=[{transform:"scale(.4)",opacity:.2},{transform:"scale(1.15)",opacity:1,offset:.6},{transform:"scale(1)"}];o={duration:220,fill:"forwards"};a.el.style.transformOrigin="center";a.el.style.transformBox="fill-box"}
+    else if(a.type==="hopo"){const L=a.el.getTotalLength?a.el.getTotalLength():80;a.el.style.strokeDasharray=L;k=[{strokeDashoffset:L},{strokeDashoffset:0}];o={duration:Math.min(D,400),fill:"forwards"}}
+    if(k&&a.el.animate)FB.anims.push(a.el.animate(k,o))}
+}
+function fbCards(){
+  const box=$("fbcards");if(!FB.steps.length){box.innerHTML="";FB.cver=null;return}
+  if(FB.cver===FB.ver){const prev=box.querySelector(".ncard.on");if(prev)prev.classList.remove("on");const c=box.children[FB.idx];if(c)c.classList.add("on");fbCardScroll(box);return}
+  FB.cver=FB.ver;
+  box.innerHTML=FB.steps.map((s,i)=>{const n0=s.notes[0];const chord=s.notes.length>1;
+    const names=s.notes.filter(n=>!n.fl.includes("x")).map(n=>pcName(n.midi,true));
+    const tech=[];s.notes.forEach(n=>techOf(n).forEach(t=>{if(!tech.some(x=>x.lab===t.lab))tech.push(t)}));
+    const fn=n0.fn;const col=fn.fn==="R"?"var(--fn-r)":fn.chord&&/3|2|4/.test(fn.fn)&&fn.fn!=="b5"?"var(--fn-3)":fn.chord?"var(--fn-5)":"var(--fn-x)";
+    return`<button class="ncard${i===FB.idx?" on":""}" data-i="${i}"><span class="nnum">${i+1}</span><span class="nname" style="color:${col}">${chord?(names.length?names.join("·"):"✕"):(n0.fl.includes("x")?"✕":pcName(n0.midi,true))}</span><span class="npos">${chord?`${s.notes.length} notas`:`${n0.row}ª c · t${n0.fret}`}</span>${!chord&&!n0.fl.includes("x")?`<span class="nfn" style="background:${col}">${fn.fn}</span>`:""}<span class="ntech">${tech.filter(t=>t.k!=="a"||tech.length===1).map(t=>`<span class="tchip t-${t.k}">${t.ico} ${t.short}</span>`).join("")}</span></button>`}).join("");
+  fbCardScroll(box);
+}
+function fbCardScroll(box){const on=box.querySelector(".ncard.on");if(on){const L=on.offsetLeft-box.offsetLeft,R=L+on.offsetWidth;if(L<box.scrollLeft||R>box.scrollLeft+box.clientWidth)box.scrollLeft=L-box.clientWidth/2+on.offsetWidth/2}}
+function fbInfo(){
+  fbCards();
+  {const hn=$("fbhint");const single=FB.range[0]===FB.range[1];if(single&&FB.steps.length&&FB.steps.length<=2&&$("loop").value==="bar"){hn.hidden=false;hn.textContent=`Este compás solo tiene ${FB.steps.length===1?"una nota":"dos notas"} de ${SONG.tracks[st.focus].name}. Para seguir el pasaje en el mástil, elige en «Repetir» «4 compases desde aquí» o «la sección».`}else hn.hidden=true}
+  const s=FB.steps[FB.idx];
+  {const tb=$("fbtech");if(!s){tb.innerHTML=""}else{const all=[];s.notes.forEach(n=>techOf(n).forEach(t=>{if(!all.some(x=>x.lab===t.lab))all.push(t)}));tb.innerHTML=`<span class="tlabel">Técnica</span>`+all.map(t=>`<span class="tbig t-${t.k}"><b>${t.ico}</b> ${t.lab}</span>`).join("")}}$("fbpos").textContent=FB.steps.length?`Nota ${FB.idx+1} de ${FB.steps.length}`:"—";
+  $("fbprev").disabled=FB.idx<=0;$("fbnext").disabled=FB.idx>=FB.steps.length-1;
+  if(!s){$("fbinfo").innerHTML="";return}
+  const SCi=["pent","blues","key","mode"].includes(FB.view)?scaleFor(FB.view,s.tri):null;
+  const strName=r=>["1ª","2ª","3ª","4ª","5ª","6ª","7ª","8ª"][r-1]+" cuerda";
+  const fnLong={R:"raíz",3:"tercera mayor",b3:"tercera menor",5:"quinta",b5:"quinta disminuida","#5":"quinta aumentada",4:"cuarta (sus)",2:"segunda (sus)"};
+  const parts=s.notes.map(n=>{if(n.fl.includes("x"))return`<span>Nota apagada en la ${strName(n.row)}</span>`;
+    const t=[];if(n.slideTo!=null)t.push(`slide al traste ${n.slideTo}`);if(n.slideOut!=null)t.push("slide de salida");if(n.slideIn!=null)t.push("slide de entrada");
+    if(n.hopoTo!=null)t.push(n.hopo==="H"?`hammer-on al ${n.hopoTo}`:`pull-off al ${n.hopoTo}`);if(n.legatoFrom)t.push(n.legatoFrom==="H"?"llega con hammer-on (sin púa)":"llega con pull-off (sin púa)");
+    const pk=bpk(n.bend);if(pk>0){const tf=noteFn(s.tri,n.midi+Math.round(pk));t.push(`${Array.isArray(n.bend)&&n.bend[0]>0?"pre-bend":"bend"} de ${pk>=2?"un tono":pk>=1?"medio tono":"un cuarto"} hasta ${pcName(n.midi+pk,true)}${s.tri?` (${tf.chord?(fnLong[tf.fn]||tf.fn)+" de la tríada":tf.fn})`:""}${Array.isArray(n.bend)&&n.bend[2]<n.bend[1]?" y suelta":""}`);}
+    if(n.fl.includes("v"))t.push("vibrato");if(n.fl.includes("p"))t.push("palm mute");if(n.fl.includes("o"))t.push("armónico");if(n.fl.includes("T"))t.push("tapping");
+    let fn=n.fn.chord?`<b>${fnLong[n.fn.fn]||n.fn.fn}</b> de la tríada`:`nota de fuera de la tríada (<b>${n.fn.fn}</b>)`;
+    if(SCi){const d=inScale(SCi,n.midi);fn+=d?` · grado <b>${d}</b> de la escala`:` · <b>fuera de la escala</b>`}
+    return`<span><b>${pcName(n.midi,true)}</b> · ${strName(n.row)}, traste ${n.fret} · ${fn}${t.length?` · ${t.join(", ")}`:""}</span>`});
+  $("fbinfo").innerHTML=`<span class="fbwhere">Compás ${s.bar}, tiempo ${(Math.floor(s.t+1e-6)+1)}${s.tri?` · tríada <b>${triadLabel(s.tri,true)}</b> (${triadNotes(s.tri)})`:""}</span>`+(SCi?`<span class="fbscale">${SCi.name}: <b>${scaleNotes(SCi)}</b></span>`:"")+parts.join("");
+}
+function fbChords(){
+  const [a,b]=FB.range;const out=[];const curTri=FB.steps[FB.idx]&&FB.steps[FB.idx].tri;
+  for(let n=a;n<=b;n++)for(const sg of HARM[n-1]||[]){const lab=triadLabel(sg,false);const l=out[out.length-1];if(l&&l.lab===lab&&l.end===n)continue;out.push({lab,full:triadLabel(sg,true),notes:triadNotes(sg),bar:n,end:n,src:sg.src,on:curTri&&curTri.root===sg.root&&curTri.q===sg.q})}
+  $("fbchords").innerHTML=out.length?out.map(o=>`<span class="tri${o.on?" on":""}" title="${o.full} · ${o.notes} · ${o.src==="cifrado"?"según el cifrado del archivo":"deducida de las notas"}"><b>${o.lab}</b> <small>${o.notes}</small></span>`).join(""):'<span class="muted">Sin tríada clara</span>';
+  $("fbkey").textContent=`Tonalidad estimada: ${pcName(KEY.root,true)} ${KEY.minor?"menor":"mayor"} (relativa: ${pcName(KEY.root+(KEY.minor?3:9),true)} ${KEY.minor?"mayor":"menor"})`;
+}
+function fbStepDur(i){const s=FB.steps[i];return s?s.d*60/bpm()*1000:400}
+function fbGo(i,play){if(!FB.steps.length)return;FB.idx=Math.max(0,Math.min(FB.steps.length-1,i));fbRender(fbStepDur(FB.idx));if(play)fbHear()}
+async function fbHear(){const s=FB.steps[FB.idx];if(!s)return;if(!(await audioReady())){showAudioMsg();return}$("audiomsg").hidden=true;
+  const t=ac.currentTime+.03,dur=Math.max(.35,s.d*60/bpm());
+  s.notes.forEach(n=>{try{guitar(t,dur,n.midi,n.fl,n.bend,1,{glideTo:n.slideMidi!=null?n.slideMidi:n.slideOut!=null?n.midi+n.slideOut:null,glideFrom:n.slideIn!=null?n.midi+n.slideIn:null,legato:!!n.legatoFrom})}catch(e){console.warn(e)}})}
+function fbRefresh(){HARM=HARM.length===SONG.bars.length?HARM:analyzeHarmony(SONG);fbBuild();fbRender(0)}
+function fbSync(barN,localT,cycle){if(!FB.steps.length)return;let k=-1;for(let i=0;i<FB.steps.length;i++){const s=FB.steps[i];if(s.bar<barN||(s.bar===barN&&s.t<=localT+1e-3))k=i;else break}
+  let sounding=false;if(k>=0){const s=FB.steps[k];const endT=(s.bar===barN?s.t:s.t-barLen(SONG.bars[s.bar-1]))+s.d;sounding=localT<=endT+.05}
+  const key=cycle+":"+k;
+  if(key!==FB.lastKey){FB.lastKey=key;if(k>=0){FB.idx=k;FB.dim=false;fbRender(fbStepDur(k))}else{FB.idx=0;FB.dim=true;fbRender(0)}return}
+  const dim=k<0||!sounding;if(dim!==FB.dim){FB.dim=dim;$("fb").classList.toggle("resting",dim)}}
+$("fbprev").onclick=()=>fbGo(FB.idx-1,true);$("fbnext").onclick=()=>fbGo(FB.idx+1,true);$("fbhear").onclick=()=>{fbRender(fbStepDur(FB.idx));fbHear()};
+$("fbview").value=FB.view;$("fbview").onchange=e=>{FB.view=e.target.value;try{localStorage.setItem("gp-fbview",FB.view)}catch(_){}fbRender(0)};$("fbfull").onchange=e=>{FB.full=e.target.checked;fbRender(0)};
+$("fb").addEventListener("click",e=>{const g=e.target.closest("[data-i]");if(g)fbGo(+g.dataset.i,true)});
+$("fbcards").addEventListener("click",e=>{const c=e.target.closest(".ncard");if(c)fbGo(+c.dataset.i,true)});
+(function boot(){const h=location.hash.slice(1);if(h&&h!=="canciones")openSong(h);else showHome()})();
+
+</script>
+
+</body></html>

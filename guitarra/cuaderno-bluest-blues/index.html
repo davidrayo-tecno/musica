@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cuaderno Bluest Blues</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de cuaderno de estudio; arriba la pista de práctica, luego mástil, plan y rutina */
+:root{
+  --bg:#f3f4f8; --paper:#ffffff; --ink:#1b2033; --muted:#5d6480; --line:#d9dce8;
+  --blue:#2c4fa3; --blue-soft:#e3e9f8; --brass:#b07a1c; --brass-soft:#f6ecd8; --ok:#2e7d4f;
+  --display:"DM Serif Display",Georgia,serif; --body:"Work Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141f; --paper:#181c2b; --ink:#e7e9f2; --muted:#9aa1bd; --line:#2a3048;
+  --blue:#8fa9f0; --blue-soft:#222c4a; --brass:#e0ad55; --brass-soft:#3a2f1b; --ok:#6cc893; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141f; --paper:#181c2b; --ink:#e7e9f2; --muted:#9aa1bd; --line:#2a3048;
+  --blue:#8fa9f0; --blue-soft:#222c4a; --brass:#e0ad55; --brass-soft:#3a2f1b; --ok:#6cc893; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.05}
+h1 em{color:var(--blue)}
+h2{font-size:1.55rem}
+p{margin:0;max-width:65ch}
+.lede{color:var(--muted)}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+header{display:flex;flex-direction:column;gap:10px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+label{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+select,input[type=range]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=range]{padding:0;accent-color:var(--blue)}
+button{font:600 .95rem var(--body);border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--blue);color:var(--paper)}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* 12 compases */
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bar{border:1px solid var(--line);border-radius:6px;padding:10px 8px;text-align:center;font-family:var(--mono);font-weight:600;font-size:1rem;position:relative;transition:background .15s}
+.bar small{display:block;font-weight:400;font-size:.68rem;color:var(--muted)}
+.bar.on{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.bar.on small{color:var(--paper)}
+.beats{display:flex;gap:6px}
+.beat{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.beat.on{background:var(--brass);border-color:var(--brass)}
+/* mástil */
+.fb-scroll{overflow-x:auto;padding-bottom:4px}
+.fb{display:grid;grid-template-columns:28px repeat(16,minmax(34px,1fr));min-width:600px;font-family:var(--mono);font-size:.72rem}
+.fb .cell{height:30px;display:flex;align-items:center;justify-content:center;position:relative;border-right:2px solid var(--line)}
+.fb .cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--muted);opacity:.55}
+.fb .nut{border-right:5px solid var(--muted)}
+.fb .sname{color:var(--muted);border:0}
+.fb .sname::before{display:none}
+.fb .num{height:22px;color:var(--muted);border:0;display:flex;align-items:center;justify-content:center}
+.dot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:600;background:var(--blue-soft);color:var(--blue)}
+.dot.root{background:var(--blue);color:var(--paper)}
+.dot.blue{background:var(--brass-soft);color:var(--brass);border:1.5px dashed var(--brass)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+/* plan */
+.progress{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.phase{display:flex;flex-direction:column;gap:8px}
+.phase h3{font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:8px 0 0}
+.task{display:grid;grid-template-columns:22px 70px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.task input{width:18px;height:18px;margin-top:2px;accent-color:var(--ok)}
+.task .wk{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding-top:2px}
+.task div{min-width:0}
+.task b{font-weight:600}
+.task.done b,.task.done p{color:var(--muted);text-decoration:line-through}
+.task p{font-size:.9rem;color:var(--muted)}
+/* rutina */
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.step{border-left:3px solid var(--blue);padding:4px 0 4px 12px}
+.step .mono{color:var(--blue);font-weight:600}
+.step p{font-size:.88rem;color:var(--muted)}
+ul.res{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+a{color:var(--blue)}
+.note{font-size:.85rem;color:var(--muted);background:var(--brass-soft);border-radius:8px;padding:10px 12px}
+@media (max-width:520px){.task{grid-template-columns:22px 1fr}.task .wk{grid-column:2}.task div{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Plan de 12 semanas · guitarra eléctrica</span>
+  <h1>Cuaderno <em>Bluest Blues</em></h1>
+  <p class="lede">Tu sitio de estudio para preparar el blues lento de Alvin Lee: una pista de práctica en 12/8, la escala en el mástil, el plan semana a semana y la rutina diaria.</p>
+</header>
+
+<section aria-labelledby="t-backing">
+  <span class="eyebrow">Pista de práctica</span>
+  <h2 id="t-backing">Blues lento de 12 compases</h2>
+  <p>Saca la tonalidad de la canción de oído y elígela aquí. La pista toca bajo, acorde y percusión en 12/8. Empieza lenta y súbela poco a poco.</p>
+  <div class="row">
+    <label for="key">Tonalidad
+      <select id="key"></select></label>
+    <label for="tempo">Tempo: <span class="mono" id="tempoVal">52</span> pulsos/min
+      <input id="tempo" type="range" min="40" max="72" value="52"></label>
+    <label for="quick">Compás 2
+      <select id="quick"><option value="0">Se queda en I</option><option value="1">Cambio rápido a IV</option></select></label>
+  </div>
+  <div class="row">
+    <button id="play">▶ Tocar pista</button>
+    <div class="beats" aria-hidden="true"><span class="beat"></span><span class="beat"></span><span class="beat"></span><span class="beat"></span></div>
+  </div>
+  <div class="bars" id="bars" aria-label="Forma de 12 compases"></div>
+</section>
+
+<section aria-labelledby="t-fb">
+  <span class="eyebrow">Mapa del mástil</span>
+  <h2 id="t-fb">Escala de blues en <span id="keyName">A</span></h2>
+  <p>La pentatónica menor más la nota de blues (la quinta disminuida). Casi todas las frases de la canción salen de aquí. Las cuerdas van con la primera (mi agudo) arriba, como en una tablatura.</p>
+  <div class="fb-scroll"><div class="fb" id="fb"></div></div>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i>Tónica</span>
+    <span><i style="background:var(--blue-soft)"></i>Pentatónica menor</span>
+    <span><i style="background:var(--brass-soft);border:1.5px dashed var(--brass)"></i>Nota de blues</span>
+  </div>
+</section>
+
+<section aria-labelledby="t-plan">
+  <span class="eyebrow">Plan ajustado a tu nivel</span>
+  <h2 id="t-plan">Doce semanas</h2>
+  <div class="row" style="justify-content:space-between"><span class="mono" id="pct">0 de 0 hechas</span></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="plan"></div>
+  <p class="note">Las casillas se guardan solo en este navegador. Si cambias de móvil u ordenador, aparecerán vacías.</p>
+</section>
+
+<section aria-labelledby="t-rut">
+  <span class="eyebrow">Cada día · 40 minutos</span>
+  <h2 id="t-rut">Rutina diaria</h2>
+  <div class="routine">
+    <div class="step"><span class="mono">5 min</span><b> Calentar</b><p>Escala de blues arriba y abajo en dos posiciones, lenta y limpia.</p></div>
+    <div class="step"><span class="mono">10 min</span><b> Bends y vibrato</b><p>Con afinador: la nota de destino primero, luego el bend hasta ella. Vibrato lento y regular.</p></div>
+    <div class="step"><span class="mono">15 min</span><b> Frase nueva</b><p>Una frase en bucle a media velocidad. Cántala, búscala, apúntala en tu tablatura.</p></div>
+    <div class="step"><span class="mono">10 min</span><b> Tocar encima</b><p>Lo aprendido sobre la pista de arriba o la versión sin guitarra. Deja silencios.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="t-res">
+  <span class="eyebrow">Material</span>
+  <h2 id="t-res">Herramientas y fuentes</h2>
+  <ul class="res">
+    <li><a href="https://moises.ai" target="_blank" rel="noopener">Moises</a>: quita la guitarra del disco, ralentiza sin cambiar el tono y detecta acordes.</li>
+    <li><a href="https://www.cifraclub.com/alvin-lee/bluest-blues/" target="_blank" rel="noopener">Tablatura en Cifra Club</a>: hecha por usuarios. Úsala como guía y compruébala con el disco.</li>
+    <li><a href="https://apx-security-ca.audible.ca/pd/The-Bluest-Blues-Audiobook/B09CDV546Y" target="_blank" rel="noopener">Lección de Bill Brown</a>: ritmo y los siete solos de oído, con pistas de acompañamiento.</li>
+    <li>Sonido: PRS 594, pastilla del mástil, overdrive suave y un poco de reverb.</li>
+  </ul>
+</section>
+</div>
+
+<script>
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const ES={C:'Do','C#':'Do#',D:'Re','D#':'Re#',E:'Mi',F:'Fa','F#':'Fa#',G:'Sol','G#':'Sol#',A:'La','A#':'La#',B:'Si'};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const keySel=document.getElementById('key');
+NOTES.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${ES[n]} (${n})`;keySel.appendChild(o)});
+keySel.value=store.get('bb-key',9);
+const quickSel=document.getElementById('quick'); quickSel.value=store.get('bb-quick',0);
+const tempo=document.getElementById('tempo'); tempo.value=store.get('bb-tempo',52);
+document.getElementById('tempoVal').textContent=tempo.value;
+
+function form(){const q=+quickSel.value;return [0,q?5:0,0,0,5,5,0,0,7,5,0,7]}
+function renderBars(){
+  const root=+keySel.value, f=form(), deg={0:'I7',5:'IV7',7:'V7'};
+  document.getElementById('bars').innerHTML=f.map((s,i)=>`<div class="bar" data-i="${i}">${NOTES[(root+s)%12]}7<small>${i+1} · ${deg[s]}</small></div>`).join('');
+}
+function renderFB(){
+  const root=+keySel.value; document.getElementById('keyName').textContent=ES[NOTES[root]];
+  const scale=[0,3,5,7,10], blue=6, open=[4,11,7,2,9,4], names=['e','B','G','D','A','E'];
+  let h='<div class="num"></div>'; for(let f=0;f<=15;f++)h+=`<div class="num">${[3,5,7,9,12,15].includes(f)?f:''}</div>`;
+  open.forEach((o,s)=>{h+=`<div class="cell sname">${names[s]}</div>`;
+    for(let f=0;f<=15;f++){const iv=((o+f)-root+120)%12;let d='';
+      if(iv===0)d=`<span class="dot root">${ES[NOTES[(o+f)%12]]}</span>`;
+      else if(scale.includes(iv))d=`<span class="dot">${ES[NOTES[(o+f)%12]]}</span>`;
+      else if(iv===blue)d=`<span class="dot blue">${ES[NOTES[(o+f)%12]]}</span>`;
+      h+=`<div class="cell${f===0?' nut':''}">${d}</div>`}});
+  document.getElementById('fb').innerHTML=h;
+}
+keySel.onchange=()=>{store.set('bb-key',+keySel.value);renderBars();renderFB()};
+quickSel.onchange=()=>{store.set('bb-quick',+quickSel.value);renderBars()};
+tempo.oninput=()=>{document.getElementById('tempoVal').textContent=tempo.value;store.set('bb-tempo',+tempo.value)};
+renderBars();renderFB();
+
+/* Audio: pista de blues lento 12/8 */
+let ctx=null,playing=false,timer=null,nextT=0,step=0,noise=null;
+const freq=m=>440*Math.pow(2,(m-69)/12);
+function tone(m,t,dur,type,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq(m);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+0.05)}
+function hit(t,vol,dur,hp){const s=ctx.createBufferSource();s.buffer=noise;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
+  const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0008,t+dur);s.connect(f).connect(g).connect(ctx.destination);s.start(t);s.stop(t+dur)}
+function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+0.15);
+  g.gain.setValueAtTime(0.7,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.32)}
+function schedule(){
+  const trip=60/ +tempo.value/3;
+  while(nextT<ctx.currentTime+0.2){
+    const bar=Math.floor(step/12)%12, inBar=step%12, beat=Math.floor(inBar/3), sub=inBar%3;
+    const rootPc=(+keySel.value+form()[bar])%12, bass=36+rootPc+(rootPc>7?-12:0)+12;
+    if(sub===0||sub===2){const line=[0,4,7,9][beat];const bn=bass+(sub===0?line:line);if(sub===0)tone(bn-12,nextT,trip*2.6,'triangle',0.45)}
+    if(inBar===0){[0,4,7,10].forEach(iv=>tone(52+((rootPc+iv)%12),nextT,trip*11,'sine',0.045))}
+    if(inBar===6){[0,4,7,10].forEach(iv=>tone(52+((rootPc+iv)%12),nextT,trip*5,'sine',0.035))}
+    hit(nextT,sub===0?0.12:0.06,0.05,7000);
+    if(sub===0&&(beat===1||beat===3))hit(nextT,0.35,0.18,1500);
+    if(sub===0&&(beat===0||beat===2))kick(nextT);
+    const s=step,tt=nextT; setTimeout(()=>ui(s),Math.max(0,(tt-ctx.currentTime)*1000));
+    nextT+=trip; step++;
+  }
+}
+function ui(s){if(!playing)return;const bar=Math.floor(s/12)%12,beat=Math.floor((s%12)/3);
+  document.querySelectorAll('.bar').forEach(b=>b.classList.toggle('on',+b.dataset.i===bar));
+  document.querySelectorAll('.beat').forEach((b,i)=>b.classList.toggle('on',i===beat))}
+document.getElementById('play').onclick=async e=>{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(playing){playing=false;clearInterval(timer);e.target.textContent='▶ Tocar pista';document.querySelectorAll('.bar,.beat').forEach(b=>b.classList.remove('on'));return}
+  await ctx.resume();playing=true;step=0;nextT=ctx.currentTime+0.1;schedule();timer=setInterval(schedule,50);e.target.textContent='■ Parar';
+};
+
+/* Plan */
+const PLAN=[
+ ['Mes 1 · Oído, bends y tiempo',[
+  ['Sem 1','Saca la tonalidad y monta tu pista','Encuentra la tónica de oído, elígela arriba y crea en Moises la versión del disco sin guitarra.'],
+  ['Sem 1','Bends afinados con afinador','Medio tono y tono entero en las cuerdas 2 y 3. Toca la nota de destino, luego llega a ella con el bend.'],
+  ['Sem 2','Vibrato lento y regular','Sobre notas largas de la escala. Practícalo también al final de un bend.'],
+  ['Sem 2','Primera frase del solo','En bucle a media velocidad. Cántala antes de tocarla y apúntala en tu tablatura.'],
+  ['Sem 3','Sentir el 12/8','Acompaña con acordes de 7ª y 9ª sobre la pista. Marca con el pie los 4 pulsos y siente los tresillos.'],
+  ['Sem 4','Frases 2 y 3 · tocar dejando huecos','Pregunta y respuesta: una frase, un silencio igual de largo, otra frase. Grábate.']]],
+ ['Mes 2 · Los solos',[
+  ['Sem 5','Solo de entrada completo','Une las frases de las semanas anteriores y tócalas sin parar sobre la pista.'],
+  ['Sem 6','Segundo solo','Una o dos frases nuevas al día. Revisa la tablatura de referencia contra el disco.'],
+  ['Sem 7','Tercer solo y frases rápidas','Las partes rápidas, primero al 50 % de velocidad. Súbelas solo cuando salgan limpias.'],
+  ['Sem 8','Grabación de control','Graba los solos aprendidos encima del disco y compara la afinación de los bends.']]],
+ ['Mes 3 · La canción entera',[
+  ['Sem 9','Solos restantes','Completa los que te falten. Si te apetece, prueba la parte de slide.'],
+  ['Sem 10','Canción de principio a fin','Ritmo y solos seguidos sobre la versión sin guitarra, sin detenerte por los fallos.'],
+  ['Sem 11','Sonido y dinámica','Ajusta el sonido con la 594 y trabaja los cambios de intensidad entre partes.'],
+  ['Sem 12','Versión final','Grábala entera tres días seguidos y quédate con la mejor toma.']]]
+];
+const done=store.get('bb-done',{});
+function renderPlan(){
+  let h='',n=0,c=0;
+  PLAN.forEach((p,pi)=>{h+=`<div class="phase"><h3>${p[0]}</h3>`;p[1].forEach((t,ti)=>{const id=`t${pi}-${ti}`;n++;if(done[id])c++;
+    h+=`<div class="task${done[id]?' done':''}"><input type="checkbox" id="${id}" ${done[id]?'checked':''}><span class="wk">${t[0]}</span><div><label for="${id}" style="all:unset;cursor:pointer"><b>${t[1]}</b></label><p>${t[2]}</p></div></div>`});h+='</div>'});
+  document.getElementById('plan').innerHTML=h;
+  document.getElementById('pct').textContent=`${c} de ${n} hechas`;
+  document.getElementById('bar').style.width=(c/n*100)+'%';
+  document.querySelectorAll('#plan input').forEach(i=>i.onchange=()=>{done[i.id]=i.checked;store.set('bb-done',done);renderPlan()});
+}
+renderPlan();
+</script>
+
+</body></html>

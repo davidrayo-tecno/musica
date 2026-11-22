@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rutinas de guitarra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: cuaderno de estudio. Índice de rutinas numeradas; cada rutina es una página propia con sus momentos en orden, la grabación y el comentario. Mismo sistema visual que «Rítmica con tríadas» */
+:root{
+  --bg:#E8EBEE; --surface:#FFFFFF; --ink:#14181E; --muted:#58606B; --line:#D2D7DD; --soft:#F2F4F6;
+  --down:#C2410C; --down-bg:#FDEADB; --up:#0F766E; --up-bg:#DCF2EF; --mute:#6D5BA0; --mute-bg:#ECE7F6;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101317; --surface:#191D23; --ink:#ECEFF3; --muted:#9AA3AE; --line:#2C323B; --soft:#21262D;
+  --down:#FB8B3C; --down-bg:#3B2314; --up:#3CC7B8; --up-bg:#0F2F2C; --mute:#AE9EDD; --mute-bg:#2A2441;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101317; --surface:#191D23; --ink:#ECEFF3; --muted:#9AA3AE; --line:#2C323B; --soft:#21262D;
+  --down:#FB8B3C; --down-bg:#3B2314; --up:#3CC7B8; --up-bg:#0F2F2C; --mute:#AE9EDD; --mute-bg:#2A2441;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 48px) max(14px,env(safe-area-inset-left,0px))}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--up)}
+:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance;margin:0;line-height:.95}
+h1{font-size:clamp(40px,10vw,64px);font-weight:800}
+h2{font-size:26px;font-weight:800}
+h3{font-size:21px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.muted{color:var(--muted)}
+header.top{padding-top:22px;display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.notice{border-left:4px solid var(--up);background:var(--up-bg);border-radius:10px;padding:12px 14px;font-size:15px}
+.notice.warn{border-color:var(--down);background:var(--down-bg)}
+.steps-how{margin:0;padding-left:20px;display:grid;gap:4px}
+
+/* índice */
+.rlist{display:grid;gap:10px}
+.rcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.rcard:hover{border-color:var(--muted)}
+.rnum{grid-row:span 3;font-family:var(--display);font-weight:800;font-size:64px;line-height:.85;color:var(--down);min-width:1.1ch;text-align:center}
+.rcard.locked{opacity:.65;border-style:dashed}
+.rcard.locked .rnum{color:var(--muted)}
+.rcard h2{font-size:24px}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:11.5px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.prog{border-color:var(--down);color:var(--down);background:var(--down-bg)}
+.pill.done{border-color:var(--up);color:var(--up);background:var(--up-bg)}
+.pill.com{border-color:var(--mute);color:var(--mute);background:var(--mute-bg)}
+
+/* hoja de ruta */
+.road{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.stage{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;position:relative;padding-bottom:16px}
+.stage:last-child{padding-bottom:0}
+.stage::before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+.stage:last-child::before{display:none}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--surface);margin-top:2px;position:relative;z-index:1}
+.stage.past .dot{background:var(--up);border-color:var(--up)}
+.stage.here .dot{background:var(--down);border-color:var(--down);box-shadow:0 0 0 4px var(--down-bg)}
+.stage h4{margin:0;font-family:var(--display);text-transform:uppercase;font-size:20px;font-weight:800;line-height:1.05;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.stage .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.stage p{font-size:14.5px}
+.stage .hito{font-size:14px;color:var(--muted)}
+.stage .hito b{color:var(--ink)}
+.here-pill{font-family:var(--mono);font-size:11px;border-radius:6px;padding:2px 8px;background:var(--down);color:#fff;letter-spacing:.04em;text-transform:none}
+.songs{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:2px}
+
+/* rutina */
+.back{font-size:15px;text-decoration:none;font-weight:700;display:inline-flex;gap:6px;align-items:center;padding-top:18px}
+.rhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end}
+.rhead .big{grid-row:span 2;font-family:var(--display);font-weight:800;font-size:clamp(88px,22vw,140px);line-height:.8;color:var(--down)}
+.bar{height:10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--up);width:0;transition:width .3s}
+.mom{position:relative}
+.mom-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.mom-n{font-family:var(--display);font-weight:800;font-size:46px;line-height:.8;color:var(--muted);min-width:1ch}
+.mom.ok .mom-n{color:var(--up)}
+.mom.ok{border-color:var(--up)}
+.area{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--down)}
+.mins{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.goal{font-size:15px}
+.goal b{font-weight:700}
+ol.pasos{margin:0;padding-left:22px;display:grid;gap:6px}
+ol.pasos li::marker{font-family:var(--mono);color:var(--muted);font-size:13px}
+.consejo{font-size:14.5px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.consejo b{color:var(--down)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:14px;font-weight:700;border:1px solid var(--up);border-radius:9px;padding:6px 12px;text-decoration:none}
+.diag{display:flex;flex-wrap:wrap;gap:10px;overflow-x:auto}
+.diag svg{display:block;height:auto}
+.dgroup{display:grid;gap:4px}
+.dgroup>span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dgroup .row{display:flex;flex-wrap:wrap;gap:8px}
+.tri{display:grid;justify-items:center;gap:2px}
+.tri b{font-family:var(--display);font-size:20px;font-weight:800;line-height:1}
+.tri small{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.ej{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--up-bg);border-radius:12px;padding:10px 12px}
+.ej .btn{background:var(--up);border-color:var(--up);color:#fff}
+.ej .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.ej select{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:6px;color:var(--ink)}
+.ej p{flex:1 1 220px;font-size:14px}
+.viz{flex:1 1 100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;min-width:0}
+.viz-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;font-size:13px;color:var(--muted)}
+.viz-top b{font-family:var(--display);font-size:24px;font-weight:800;color:var(--ink);line-height:1}
+.viz-top .now{color:var(--down);font-weight:700}
+.vprog{height:4px;border-radius:9px;background:var(--soft);overflow:hidden}.vprog i{display:block;height:100%;width:0;background:var(--up)}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.vbeat{display:grid;gap:3px;background:var(--soft);border-radius:9px;padding:4px}
+.vbeat>div{display:grid;gap:3px}
+.vcell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 0 2px;min-width:0}
+.vcell .a{font-size:24px;font-weight:700;line-height:1}
+.vcell .l{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.vcell.d .a{color:var(--down)}.vcell.u .a{color:var(--up)}.vcell.m .a{color:var(--mute)}
+.vcell.air .a{color:var(--muted);opacity:.25;font-weight:400}
+.vcell.cur{background:var(--ink);border-color:var(--ink)}.vcell.cur .l{color:var(--surface)}.vcell.cur.air .a{color:var(--surface);opacity:.5}
+.vcell.cur:not(.air) .a{transform:scale(1.15)}
+.vneck{overflow-x:auto}.vneck svg{display:block;width:100%;height:auto;min-width:300px}
+.vlegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.vlegend i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+@media (prefers-reduced-motion:reduce){.vcell.cur:not(.air) .a{transform:none}}
+.recm{border:1px dashed var(--line);border-radius:12px;padding:0 12px}
+.recm[open]{border-style:solid;padding-bottom:12px}
+.recm summary{cursor:pointer;font-weight:700;padding:11px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style-position:inside}
+.recin{display:grid;gap:10px}
+.comment.small{padding:12px;border-width:1.5px}
+.comment.small h2{font-size:18px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.tool{display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:5px 6px}
+.tool .lab{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;padding:0 4px}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:34px;height:34px;font-weight:700;padding:0 8px}
+.tbtn[aria-pressed="true"]{background:var(--down);border-color:var(--down);color:#fff}
+.clock{font-family:var(--mono);font-weight:700;font-size:18px;min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+.clock.end{color:var(--down)}
+.bpmin{width:58px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:5px;text-align:center;font-family:var(--mono);font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--up)}
+.tempoReach{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+
+/* grabación */
+video{display:block;width:100%;max-width:100%;max-height:420px;border-radius:12px;background:#000}
+.file{display:inline-flex;align-items:center;gap:8px;border:2px dashed var(--line);border-radius:12px;padding:14px;font-weight:700;cursor:pointer;justify-content:center}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 14px;font-weight:700}
+.btn.primary{background:var(--down);border-color:var(--down);color:#fff}
+.btn.ok{background:var(--up);border-color:var(--up);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-family:var(--mono);font-size:13px;color:var(--muted);display:grid;gap:2px}
+.status .e{color:var(--down)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.stat b{font-family:var(--display);font-size:32px;font-weight:800;line-height:1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.frames img{width:100%;border-radius:8px;display:block}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px;resize:vertical}
+.comment{border:2px solid var(--mute);background:var(--mute-bg);border-radius:16px;padding:16px;display:grid;gap:8px}
+.comment h2{color:var(--mute)}
+.comment p{white-space:pre-wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){.mom-n{font-size:38px}.rnum{font-size:52px}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <p class="eyebrow">Guitarra · plan de estudio</p>
+    <h1>Rutinas de guitarra</h1>
+    <p class="muted">Cargando tus rutinas…</p>
+  </header>
+</div>
+
+<script>
+(function(){
+"use strict";
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let db=null, assets=null, dbState='loading';
+let R={}, P={}, C={};
+const slowTimer=setTimeout(()=>{if(dbState==='loading'){dbState='slow';route()}},10000);
+
+/* ---------- datos ---------- */
+function connect(){
+  const use=window.claude&&window.claude.use;
+  if(!use){dbState='none';route();return}
+  window.claude.use('db').then(d=>{
+    db=d; if(!db){dbState='none';route();return}
+    db.collection('rutinas').onSnapshot(s=>{
+      R={}; s.docs.forEach(x=>{R[x.id]=x.data()});
+      if(!s.metadata.fromCache)clearTimeout(slowTimer);
+      dbState='ok'; route();
+    },()=>{clearTimeout(slowTimer);dbState='error';route()});
+    db.collection('progreso').onSnapshot(s=>{
+      const local=pendingLocal; P={}; s.docs.forEach(x=>{P[x.id]=x.data()});
+      for(const k in local){P[k]=local[k]}
+      applyProgress();
+    },()=>{});
+    db.collection('comentarios').onSnapshot(s=>{C={}; s.docs.forEach(x=>{C[x.id]=x.data()}); applyProgress();},()=>{});
+  }).catch(()=>{dbState='none';route()});
+  window.claude.use('assets').then(a=>{assets=a}).catch(()=>{assets=null});
+}
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+let pendingLocal={}; const chains={};
+function saveProg(id,mutator){
+  const cur=clone(P[id]); mutator(cur); cur.actualizado=new Date().toISOString();
+  P[id]=cur; pendingLocal[id]=cur; applyProgress();
+  if(!db)return;
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>db.doc('progreso/'+id).set(cur)).then(()=>{if(pendingLocal[id]===cur)delete pendingLocal[id]}).catch(e=>{
+    delete pendingLocal[id];
+    flash('No se ha podido guardar ('+(e&&e.code||'error')+'). Revisa la conexión y vuelve a intentarlo.');
+  });
+}
+function flash(msg){let n=document.getElementById('flash');if(!n){n=document.createElement('div');n.id='flash';n.className='notice warn';n.setAttribute('role','alert');app.prepend(n)}n.textContent=msg;setTimeout(()=>n&&n.remove(),7000)}
+/* ---------- hoja de ruta y canciones previstas ---------- */
+const CANCIONES={
+  1:['Knockin’ on Heaven’s Door','Let It Be'],
+  2:['Stand by Me','Zombie'],
+  3:['Soldadito marinero','Sweet Home Alabama'],
+  4:['So payaso (versión simplificada)','With or Without You'],
+  5:['Me cuesta tanto olvidarte','No Woman, No Cry']};
+const ETAPAS=[
+  {a:1,b:5,t:'Base',cuando:'Rutinas 1-5 · meses 1-2',txt:'Pulso, golpe apagado, tríadas mayores y menores en 1-2-3, pentatónica de La formas 1-2, bends y vibrato.',hito:'10 canciones enteras a su tempo original sin parar.',canciones:true},
+  {a:6,b:10,t:'Rock',cuando:'Rutinas 6-10 · meses 3-4',txt:'Power chords, palm mute, tríadas en 2-3-4, pentatónica formas 3-5, riffs. Entra «Hay poco rock & roll» (Platero y Tú).',hito:'3 minutos sobre una batería sin acelerar; repertorio creciente.'},
+  {a:11,b:15,t:'Banda',cuando:'Rutinas 11-15 · meses 5-7',txt:'Cejillas, acordes completos, estructura, dinámica, solos cortos de canciones. Entra «Entre dos tierras» (Héroes del Silencio).',hito:'primer ensayo con otros músicos.'},
+  {a:16,b:20,t:'Intermedio',cuando:'Rutinas 16-20 · meses 8-12',txt:'Las 5 formas de la pentatónica unidas, escala mayor, arpegios sobre los cambios, solos propios.',hito:'12-15 canciones de memoria; listo para una banda amateur.'},
+  {a:21,b:45,t:'Intermedio-alto',cuando:'Hasta la rutina ~40-45 · 24 meses',txt:'25-30 canciones, semicorcheas a 100-120 bpm, acordes de 7ª y añadidas, modos dórico y mixolidio, sacar canciones de oído.',hito:'concierto de 60 min con 2-3 solos propios y una canción sacada de oído.'},
+  {a:46,b:70,t:'Avanzado',cuando:'Hasta la rutina ~60-70 · 36 meses',txt:'Técnica a 140-160 bpm, CAGED, armonía funcional, improvisar sin preparación, control del sonido y del equipo, composición.',hito:'maqueta de 3-4 canciones (una tuya) y concierto de 90 min.'}];
+function currentNum(){let done=0;Object.entries(R).forEach(([id,r])=>{if(r&&r.numero&&P[id]&&P[id].completada&&r.numero>done)done=r.numero});return done+1}
+function roadmapHTML(){
+  let h='<section class="card" aria-labelledby="h-road"><h3 id="h-road">Hoja de ruta</h3><ol class="road">';
+  ETAPAS.forEach((e,i)=>{
+    h+=`<li class="stage" data-a="${e.a}" data-b="${e.b}"><span class="dot" aria-hidden="true"></span><div><h4>${esc(e.t)}<span class="here-pill" hidden>Estás aquí</span></h4><div class="when">${esc(e.cuando)}</div><p>${esc(e.txt)}</p><p class="hito"><b>Hito:</b> ${esc(e.hito)}</p>`;
+    if(e.canciones)h+='<ul class="songs">'+Object.entries(CANCIONES).map(([n,c])=>`<li>Rutina ${n}: ${c.map(esc).join(' + ')}</li>`).join('')+'</ul>';
+    h+='</div></li>';});
+  return h+'</ol></section>';
+}
+function markRoadmap(){const cur=currentNum();document.querySelectorAll('.stage').forEach(s=>{const a=+s.dataset.a,b=+s.dataset.b,here=cur>=a&&cur<=b;s.classList.toggle('here',here);s.classList.toggle('past',cur>b);const p=s.querySelector('.here-pill');if(p)p.hidden=!here})}
+const sorted=()=>Object.entries(R).filter(([,r])=>r&&r.numero).sort((a,b)=>a[1].numero-b[1].numero);
+function status(id){const p=P[id]||{},c=C[id];
+  if(c&&c.texto)return['com','Comentada'];
+  if(c&&c.momentos&&!p.completada&&Object.keys(c.momentos).length)return['prog','En curso · con comentarios'];
+  if(p.completada)return['done','Completada'];
+  const m=p.momentos||{}; if(Object.values(m).some(x=>x&&(x.hecho||x.rec))||p.analisis)return['prog','En curso'];
+  return['','Pendiente'];}
+
+/* ---------- rutas ---------- */
+let curRoute=null, curRev=null;
+function route(){
+  const h=location.hash.replace('#','');
+  const m=h.match(/^rutina-(\d+)$/);
+  const key=m?'r'+m[1]:'inicio';
+  const rev=key+'|'+dbState+'|'+JSON.stringify(m?R['r'+m[1]]||null:Object.keys(R));
+  if(rev===curRev)return applyProgress();
+  stopAll(); curRev=rev; curRoute=key;
+  if(key==='inicio')renderIndex(); else renderRoutine(key,+m[1]);
+  applyProgress();
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+function head(sub){return `<header class="top"><p class="eyebrow">Guitarra · plan de estudio</p><h1>Rutinas de guitarra</h1>${sub||''}</header>`}
+function dbNotice(){
+  if(dbState==='loading')return '<p class="muted">Cargando tus rutinas…</p>';
+  if(dbState==='slow')return '<div class="notice warn">Tus rutinas tardan en llegar. Comprueba la conexión; la página se actualizará sola.</div>';
+  if(dbState==='none'||dbState==='error')return '<div class="notice warn">Esta página guarda tu progreso en tu cuenta de Claude. Ábrela desde Claude con tu sesión iniciada para ver las rutinas.</div>';
+  return '';
+}
+function renderIndex(){
+  const list=sorted();
+  let h=head(`<p class="muted" style="max-width:60ch">Cada rutina es una sesión de estudio numerada. Haz la misma rutina varios días hasta dominarla, grábate al final y márcala como completada. Yo veo tu grabación, te dejo un comentario y preparo la siguiente.</p>`);
+  h+=dbNotice();
+  if(dbState==='ok'){
+    h+=`<section class="card"><h3>Cómo funciona</h3><ol class="steps-how">
+      <li>Abre la rutina y sigue los momentos en orden, con su temporizador y su metrónomo.</li>
+      <li>Al final, graba el ejercicio que pide la rutina y súbelo en la misma página.</li>
+      <li>Márcala como completada y dímelo en el chat: «He completado la rutina N».</li>
+      <li>Te dejo el comentario en la rutina y preparo la siguiente a partir de lo que vea.</li></ol></section>`;
+    h+='<div class="rlist">';
+    list.forEach(([id,r])=>{const [cls,txt]=status(id);
+      h+=`<a class="rcard" href="#rutina-${r.numero}" data-id="${id}"><span class="rnum">${r.numero}</span><h2>${esc(r.titulo)}</h2><p class="muted" style="font-size:15px">${esc(r.enfoque||'')}</p><div class="rmeta"><span class="pill st ${cls}">${txt}</span><span>${r.duracion||''} min</span><span>· ${(r.momentos||[]).length} momentos</span></div></a>`;});
+    const next=(list.length?list[list.length-1][1].numero:0)+1;
+    h+=`<div class="rcard locked"><span class="rnum">${next}</span><h2>Rutina ${next}</h2><p class="muted" style="font-size:15px">La preparo cuando completes la ${next-1||1} y me avises en el chat, a partir de tu grabación.${CANCIONES[next]?' Canciones previstas: '+CANCIONES[next].map(esc).join(' y ')+'.':''}</p><div class="rmeta"><span class="pill">Por diseñar</span></div></div>`;
+    h+='</div>';
+    h+=roadmapHTML();
+  }
+  app.innerHTML=h;
+}
+
+/* ---------- diagramas ---------- */
+function triSVG(it,cuerdas){
+  const names={'123':['3','2','1'],'234':['4','3','2'],'345':['5','4','3']}[cuerdas||'123'];
+  const fr=it.trastes, mx=Math.max(...fr), pos=fr.filter(f=>f>0), mn=pos.length?Math.min(...pos):1, start=mx<=4?1:mn, n=4;
+  const W=118,H=86,L=18,R=4,T=8,B=18,fw=(W-L-R)/n,sh=(H-T-B)/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(it.nombre)} trastes ${fr.join('-')}">`;
+  for(let k=0;k<=n;k++){const x=L+k*fw;s+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${H-B}" style="stroke:var(--line);stroke-width:${k===0&&start===1?4:1.3}"/>`}
+  for(let r=0;r<3;r++){const y=T+r*sh;s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" style="stroke:var(--muted);stroke-width:1"/><text x="2" y="${y+3.5}" style="fill:var(--muted);font:9px var(--mono)">${names[2-r]}</text>`}
+  s+=`<text x="${L+fw/2}" y="${H-5}" text-anchor="middle" style="fill:var(--muted);font:9px var(--mono)">${start}</text>`;
+  fr.forEach((f,i)=>{const r=2-i,y=T+r*sh,g=(it.grados||[])[i]||'',root=g==='1';const x=f===0?L-8:L+(f-start+.5)*fw;
+    s+=`<circle cx="${x}" cy="${y}" r="${f===0?6:9}" style="fill:${root?'var(--down)':'var(--ink)'};stroke:var(--surface);stroke-width:1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" style="fill:var(--surface);font:700 9.5px var(--mono)">${esc(g)}</text>`});
+  return s+'</svg>';
+}
+function neckSVG(d){
+  const a=d.desde||0,b=d.hasta||12,n=b-a+1,W=Math.max(300,n*46+40),H=150,L=26,R=8,T=12,B=22,fw=(W-L-R)/n,sh=(H-T-B)/5;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(d.titulo||'Mástil')}">`;
+  for(let k=0;k<=n;k++){const x=L+k*fw;s+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${H-B}" style="stroke:var(--line);stroke-width:${k===0&&a<=1?4:1.3}"/>`}
+  for(let k=0;k<n;k++){const f=a+k;s+=`<text x="${L+(k+.5)*fw}" y="${H-6}" text-anchor="middle" style="fill:var(--muted);font:10px var(--mono)">${f}</text>`;
+    if([3,5,7,9,15].includes(f))s+=`<circle cx="${L+(k+.5)*fw}" cy="${T+2.5*sh}" r="4" style="fill:var(--line)"/>`;
+    if(f===12){s+=`<circle cx="${L+(k+.5)*fw}" cy="${T+1.5*sh}" r="4" style="fill:var(--line)"/><circle cx="${L+(k+.5)*fw}" cy="${T+3.5*sh}" r="4" style="fill:var(--line)"/>`}}
+  for(let c=1;c<=6;c++){const y=T+(c-1)*sh;s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" style="stroke:var(--muted);stroke-width:${.8+c*.25}"/><text x="4" y="${y+3.5}" style="fill:var(--muted);font:10px var(--mono)">${c}</text>`}
+  (d.puntos||[]).forEach(p=>{const y=T+(p.c-1)*sh,x=L+(p.t-a+.5)*fw,root=!!p.raiz;
+    s+=`<circle cx="${x}" cy="${y}" r="11" style="fill:${root?'var(--down)':'var(--ink)'};stroke:var(--surface);stroke-width:1.5"/><text x="${x}" y="${y+3.8}" text-anchor="middle" style="fill:var(--surface);font:700 10px var(--mono)">${esc(p.g||'')}</text>`});
+  return s+'</svg>';
+}
+function diagramHTML(d){
+  if(!d)return '';
+  const list=Array.isArray(d)?d:[d]; let h='<div class="diag">';
+  list.forEach(x=>{
+    if(x.tipo==='triadas'){h+=`<div class="dgroup"><span>${esc(x.titulo||'Tríadas')}</span><div class="row">`+(x.items||[]).map(it=>`<div class="tri"><b>${esc(it.nombre)}</b>${triSVG(it,x.cuerdas)}<small>${esc(it.trastes.join('-'))} · ${esc(it.etiqueta||'')}</small></div>`).join('')+'</div></div>'}
+    else if(x.tipo==='mastil'){h+=`<div class="dgroup"><span>${esc(x.titulo||'')}</span>${neckSVG(x)}</div>`}
+  });
+  return h+'</div>';
+}
+
+/* ---------- página de rutina ---------- */
+function recBlock(k,bpm){return `<div id="saved-${k}"></div>
+  <label class="file" for="vid-${k}">＋ Elegir o grabar vídeo<input type="file" id="vid-${k}" data-vid="${k}" accept="video/*"></label>
+  <div id="loc-${k}" hidden><video id="vp-${k}" controls playsinline muted></video>
+    <div class="row"><label class="tempoReach" for="rb-${k}">Tempo al que tocaste <input class="bpmin" type="number" id="rb-${k}" min="30" max="240" value="${bpm}"> bpm</label></div>
+    <label class="chk" for="up-${k}"><input type="checkbox" id="up-${k}" checked> Guardar también el vídeo (solo si ocupa menos de 20 MB)</label>
+    <div class="row"><button class="btn primary" data-an="${k}">Analizar y guardar</button></div>
+    <div class="status" id="st-${k}" aria-live="polite"></div></div>`}
+function renderRoutine(id,num){
+  const r=R[id];
+  let h=`<a class="back" href="#inicio">← Todas las rutinas</a>`;
+  if(!r){h+=head(dbNotice()||`<div class="notice">La rutina ${num} todavía no existe. La preparo cuando completes la anterior y me avises en el chat.</div>`);app.innerHTML=h;return}
+  const ms=r.momentos||[];
+  h+=`<header class="top"><div class="rhead"><span class="big">${r.numero}</span><p class="eyebrow" style="margin:0">Rutina ${r.numero} · ${r.duracion||''} min · ${ms.length} momentos</p><h1>${esc(r.titulo)}</h1></div>
+    <p style="max-width:62ch">${esc(r.intro||'')}</p>
+    <div class="row" style="gap:12px"><span class="pill st" id="stPill">Pendiente</span><span class="muted" style="font-size:14px" id="progTxt"></span></div>
+    <div class="bar" aria-hidden="true"><i id="progBar"></i></div></header>`;
+  ms.forEach((m,i)=>{const n=i+1; if(!m.ejemplo&&r.ejemplos&&r.ejemplos[n])m=Object.assign({},m,{ejemplo:r.ejemplos[n]});
+    h+=`<section class="card mom" id="mom-${n}" aria-labelledby="mt-${n}">
+      <div class="mom-head"><span class="mom-n">${n}</span><div><div class="area">Momento ${n} · ${esc(m.area||'')}</div><h3 id="mt-${n}">${esc(m.titulo)}</h3></div><span class="mins">${m.minutos} min</span></div>
+      ${m.objetivo?`<p class="goal"><b>Objetivo:</b> ${esc(m.objetivo)}</p>`:''}
+      ${m.bpm?`<p class="goal muted">Tempo: empieza a <b>${m.bpm.inicio} bpm</b>${m.bpm.objetivo?` · objetivo <b>${m.bpm.objetivo} bpm</b>`:''}</p>`:''}
+      <ol class="pasos">${(m.pasos||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+      ${diagramHTML(m.diagrama)}
+      ${m.ejemplo?`<div class="ej"><button class="btn" data-ej="${n}" aria-pressed="false">▶ Escuchar ejemplo</button><label class="sr" for="ejv-${n}">Velocidad del ejemplo</label><select id="ejv-${n}"><option value="1">A tempo (${m.ejemplo.bpm} bpm)</option><option value="0.75">Al 75 %</option><option value="0.5">Al 50 %</option></select><p>${esc(m.ejemplo.texto||'')}</p><div class="viz" id="viz-${n}" data-vn="${n}"></div></div>`:''}
+      ${m.consejo?`<p class="consejo"><b>Consejo:</b> ${esc(m.consejo)}</p>`:''}
+      ${(m.enlaces&&m.enlaces.length)?`<div class="links">${m.enlaces.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texto)} ↗</a>`).join('')}</div>`:''}
+      <div class="tools">
+        <div class="tool" aria-label="Temporizador"><span class="lab">Tiempo</span><span class="clock" id="clk-${n}">${fmt(m.minutos*60)}</span><button class="tbtn" data-t="${n}" aria-pressed="false" aria-label="Empezar temporizador">▶</button><button class="tbtn" data-tr="${n}" aria-label="Reiniciar temporizador">↺</button></div>
+        <div class="tool" aria-label="Metrónomo"><span class="lab">Metrónomo</span><button class="tbtn" data-bm="${n}" aria-label="Bajar tempo">−</button><label class="sr" for="bpm-${n}">Tempo</label><input class="bpmin" type="number" id="bpm-${n}" min="30" max="240" value="${m.bpm?m.bpm.inicio:70}"><button class="tbtn" data-bp="${n}" aria-label="Subir tempo">+</button><button class="tbtn" data-m="${n}" aria-pressed="false" aria-label="Metrónomo">▶</button></div>
+        ${m.bpm?`<label class="tempoReach" for="reach-${n}">Tempo alcanzado <input class="bpmin" type="number" id="reach-${n}" data-reach="${n}" min="30" max="240" placeholder="—"></label>`:''}
+        <label class="chk" for="done-${n}"><input type="checkbox" id="done-${n}" data-done="${n}"> Hecho</label>
+      </div>
+      <details class="recm" id="recm-${n}"><summary>🎥 Grabar este momento para que lo revise <span class="pill" id="rpill-${n}" hidden>Grabado ✓</span></summary>
+        <div class="recin"><p class="muted" style="font-size:14px">Graba entre 30 y 60 segundos de este ejercicio, con la base o el metrónomo en auriculares. Encuadra las dos manos.</p>
+        ${recBlock('m'+n,m.bpm?m.bpm.inicio:70)}
+        <label for="nt-m${n}" class="muted" style="font-size:14px">Nota para mí sobre este momento</label>
+        <textarea id="nt-m${n}" data-note="${n}" placeholder="Qué te ha costado, qué quieres que mire"></textarea></div>
+      </details>
+      <div id="com-m${n}"></div></section>`;});
+  const g=r.grabacion||{};
+  h+=`<section class="card rec" aria-labelledby="h-rec"><div class="mom-head"><span class="mom-n">●</span><div><div class="area">Al terminar</div><h3 id="h-rec">Grabación</h3></div><span class="mins">${g.duracionSeg?Math.round(g.duracionSeg/60)+' min':''}</span></div>
+    <p>${esc(g.instrucciones||'Graba el ejercicio final de la rutina.')}</p>
+    <p class="consejo"><b>Para que el análisis funcione:</b> escucha la base o el metrónomo con auriculares (que no se oiga en el vídeo) y graba en un sitio sin ruido. Encuadra la mano derecha y el mástil.</p>
+    ${recBlock('final',g.bpm||70)}
+    <label for="notes" class="muted" style="font-size:14px">Tus notas para mí: qué te costó, qué te salió bien, dudas</label>
+    <textarea id="notes" placeholder="Ej.: el cambio de G a C se me atasca a más de 70 bpm"></textarea>
+  </section>
+  <section class="card" aria-labelledby="h-fin"><h3 id="h-fin">Completar la rutina</h3>
+    <p class="muted" style="font-size:15px">Márcala cuando la domines (puede llevarte varios días). Después dime en el chat «He completado la rutina ${r.numero}» y te dejo aquí mi comentario.</p>
+    <div class="row"><button class="btn ok" id="complete">Marcar rutina ${r.numero} como completada</button></div>
+    <p id="doneMsg" class="muted" style="font-size:15px"></p>
+  </section>
+  <div id="commentBox"></div>`;
+  app.innerHTML=h;
+  ms.forEach((m,i)=>{const E=m.ejemplo||(r.ejemplos||{})[i+1];if(E)vizStatic(i+1,E)});
+  wireRoutine(id,r);
+}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+/* ---------- estado aplicado ---------- */
+function applyProgress(){
+  if(curRoute==='inicio'){document.querySelectorAll('.rcard[data-id]').forEach(a=>{const [cls,txt]=status(a.dataset.id);const p=a.querySelector('.st');if(p){p.className='pill st '+cls;p.textContent=txt}});markRoadmap();return}
+  const id=curRoute,r=R[id]; if(!r)return;
+  const p=P[id]||{}, ms=r.momentos||[], mm=p.momentos||{};
+  let done=0;
+  ms.forEach((m,i)=>{const n=i+1,st=mm[n]||{},box=document.getElementById('done-'+n);
+    if(st.hecho)done++;
+    if(box&&document.activeElement!==box)box.checked=!!st.hecho;
+    const sec=document.getElementById('mom-'+n); if(sec)sec.classList.toggle('ok',!!st.hecho);
+    const rc=document.getElementById('reach-'+n); if(rc&&document.activeElement!==rc)rc.value=st.tempo||'';
+    renderSaved('m'+n,st.rec||{});
+    const rp=document.getElementById('rpill-'+n); if(rp)rp.hidden=!st.rec;
+    const tn=document.getElementById('nt-m'+n); if(tn&&document.activeElement!==tn)tn.value=st.nota||'';
+    const cm=document.getElementById('com-m'+n), ct=C[id]&&C[id].momentos&&C[id].momentos[n];
+    if(cm)cm.innerHTML=ct?`<div class="comment small"><h2>Comentario de Claude · momento ${n}</h2><p>${esc(ct)}</p></div>`:'';});
+  const bar=document.getElementById('progBar'); if(bar)bar.style.width=(ms.length?done/ms.length*100:0)+'%';
+  const pt=document.getElementById('progTxt'); if(pt)pt.textContent=done+' de '+ms.length+' momentos hechos'+(p.dias?` · practicada ${p.dias.length} ${p.dias.length===1?'día':'días'}`:'');
+  const [cls,txt]=status(id); const sp=document.getElementById('stPill'); if(sp){sp.className='pill st '+cls;sp.textContent=txt}
+  const nt=document.getElementById('notes'); if(nt&&document.activeElement!==nt)nt.value=p.notas||'';
+  const cb=document.getElementById('complete'), dm=document.getElementById('doneMsg');
+  if(cb){cb.textContent=p.completada?'Completada ✓ (pulsa para desmarcar)':'Marcar rutina '+r.numero+' como completada';cb.className='btn '+(p.completada?'':'ok')}
+  if(dm)dm.textContent=p.completada?('Completada el '+new Date(p.fechaCompletada).toLocaleDateString('es-ES',{day:'numeric',month:'long'})+'. '+(C[id]&&C[id].texto?'':'Avísame en el chat para que te comente la grabación.')):'';
+  renderSaved('final',p);
+  const c=C[id], box=document.getElementById('commentBox');
+  if(box)box.innerHTML=(c&&c.texto)?`<section class="comment" aria-labelledby="h-com"><h2 id="h-com">Comentario de Claude</h2><p class="muted" style="font-size:13px">${c.fecha?new Date(c.fecha).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):''}</p><p>${esc(c.texto)}</p></section>`:'';
+}
+let lastSaved={};
+function renderSaved(k,p){
+  const el=document.getElementById('saved-'+k); if(!el)return;
+  const key=JSON.stringify([p.video,p.fotos,p.analisis]); if(key===lastSaved[k]&&el.innerHTML)return; lastSaved[k]=key;
+  if(!p.analisis&&!p.video){el.innerHTML='';return}
+  const a=p.analisis; let h='<div class="card" style="padding:12px;background:var(--soft)"><b>Grabación guardada</b>';
+  if(p.video&&p.video.url)h+=`<video src="${esc(p.video.url)}" controls playsinline preload="metadata"></video>`;
+  else if(p.video)h+=`<p class="muted" style="font-size:14px">Vídeo «${esc(p.video.nombre)}» (${(p.video.bytes/1048576).toFixed(0)} MB): analizado pero no guardado por tamaño. Me quedan los fotogramas y el análisis del audio.</p>`;
+  if(a&&a.ok){
+    h+=`<div class="stats">
+      <div class="stat"><b>${a.bpmReal}</b><span>bpm que llevaste (objetivo ${a.bpmObjetivo})</span></div>
+      <div class="stat"><b>${a.dentro25}%</b><span>golpes a ±25 ms de su sitio</span></div>
+      <div class="stat"><b>${a.desvMediaMs} ms</b><span>desvío medio de cada golpe</span></div>
+      <div class="stat"><b>${esc(a.tendencia)}</b><span>tempo por tercios: ${a.bpmTercios.join(' · ')}</span></div></div>
+      <p class="muted" style="font-size:13px">${a.golpes} golpes detectados en ${a.duracionSeg} s. Análisis aproximado: mide la regularidad de tus golpes respecto a su propio pulso.</p>`;
+  }else if(a&&!a.ok)h+=`<p class="muted" style="font-size:14px">${esc(a.motivo||'No se pudo analizar el audio.')}</p>`;
+  if(p.fotos&&p.fotos.length)h+='<div class="frames">'+p.fotos.map(f=>`<img src="${esc(f.url)}" alt="Fotograma en el segundo ${f.t}">`).join('')+'</div>';
+  el.innerHTML=h+'</div>';
+}
+
+/* ---------- interacción ---------- */
+const timers={};
+function wireRoutine(id,r){
+  lastSaved={};
+  const ms=r.momentos||[];
+  app.addEventListener('click',onClick);
+  function onClick(e){
+    const b=e.target.closest('button'); if(!b||curRoute!==id)return;
+    if(b.dataset.t){toggleTimer(+b.dataset.t,ms[b.dataset.t-1].minutos*60,b)}
+    else if(b.dataset.tr){resetTimer(+b.dataset.tr,ms[b.dataset.tr-1].minutos*60)}
+    else if(b.dataset.m){toggleMetro(+b.dataset.m,b)}
+    else if(b.dataset.ej){const k=+b.dataset.ej;toggleExample(k,ms[k-1].ejemplo||(r.ejemplos||{})[k],b)}
+    else if(b.dataset.bm||b.dataset.bp){const n=b.dataset.bm||b.dataset.bp,inp=document.getElementById('bpm-'+n);inp.value=Math.max(30,Math.min(240,(+inp.value||70)+(b.dataset.bm?-2:2)));if(metro.n==+n)metro.bpm=+inp.value}
+    else if(b.id==='complete'){const was=!!(P[id]&&P[id].completada);saveProg(id,p=>{p.completada=!was;p.fechaCompletada=was?null:new Date().toISOString()})}
+    else if(b.dataset.an){processVideo(id,r,b.dataset.an)}
+  }
+  wireRoutine.off&&wireRoutine.off(); wireRoutine.off=()=>app.removeEventListener('click',onClick);
+  app.querySelectorAll('[data-done]').forEach(c=>c.addEventListener('change',()=>{const n=c.dataset.done;saveProg(id,p=>{p.momentos=p.momentos||{};p.momentos[n]=Object.assign({},p.momentos[n],{hecho:c.checked});
+    const today=new Date().toISOString().slice(0,10);p.dias=p.dias||[];if(c.checked&&!p.dias.includes(today))p.dias.push(today);})}));
+  app.querySelectorAll('[data-reach]').forEach(c=>c.addEventListener('change',()=>{const n=c.dataset.reach,v=+c.value||null;saveProg(id,p=>{p.momentos=p.momentos||{};p.momentos[n]=Object.assign({},p.momentos[n],{tempo:v})})}));
+  ms.forEach((m,i)=>{const inp=document.getElementById('bpm-'+(i+1));inp.addEventListener('change',()=>{if(metro.n===i+1)metro.bpm=+inp.value||70})});
+  let nt; const notes=document.getElementById('notes');
+  notes.addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(()=>saveProg(id,p=>{p.notas=notes.value}),900)});
+  notes.addEventListener('blur',()=>{clearTimeout(nt);if((P[id]||{}).notas!==notes.value)saveProg(id,p=>{p.notas=notes.value})});
+  app.querySelectorAll('[data-vid]').forEach(vid=>vid.addEventListener('change',()=>{const k=vid.dataset.vid,f=vid.files[0];if(!f)return;const v=document.getElementById('vp-'+k);if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);document.getElementById('loc-'+k).hidden=false;
+    if(k[0]==='m'){const rc=document.getElementById('reach-'+k.slice(1));if(rc&&+rc.value)document.getElementById('rb-'+k).value=rc.value}
+    const up=document.getElementById('up-'+k);up.checked=f.size<=20*1048576;up.disabled=f.size>20*1048576;document.getElementById('st-'+k).innerHTML=f.size>20*1048576?`<span>El vídeo ocupa ${(f.size/1048576).toFixed(0)} MB: se analizará y se guardarán 4 fotogramas, pero no el vídeo entero.</span>`:'';}));
+  app.querySelectorAll('[data-note]').forEach(t=>{let to;const n=t.dataset.note,save=()=>{const cur=((P[id]||{}).momentos||{})[n]||{};if((cur.nota||'')!==t.value)saveProg(id,p=>{p.momentos=p.momentos||{};p.momentos[n]=Object.assign({},p.momentos[n],{nota:t.value})})};
+    t.addEventListener('input',()=>{clearTimeout(to);to=setTimeout(save,900)});t.addEventListener('blur',()=>{clearTimeout(to);save()})});
+}
+
+/* ---------- audio: temporizador y metrónomo ---------- */
+let actx=null;
+function ac(){if(!actx){const A=window.AudioContext||window.webkitAudioContext;actx=new A()}if(actx.state==='suspended')actx.resume();return actx}
+function beep(t,f,d,v){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function toggleTimer(n,total,btn){
+  const t=timers[n]||(timers[n]={left:total,run:false,iv:null});
+  if(t.run){t.run=false;clearInterval(t.iv);btn.setAttribute('aria-pressed','false');btn.textContent='▶';return}
+  ac(); if(t.left<=0)t.left=total;
+  t.run=true;btn.setAttribute('aria-pressed','true');btn.textContent='❚❚';let last=Date.now();
+  t.iv=setInterval(()=>{const now=Date.now();t.left-=(now-last)/1000;last=now;const el=document.getElementById('clk-'+n);
+    if(t.left<=0){t.left=0;t.run=false;clearInterval(t.iv);btn.setAttribute('aria-pressed','false');btn.textContent='▶';if(el){el.classList.add('end')}const c=ac();[0,.25,.5].forEach(d=>beep(c.currentTime+d,880,.18,.25))}
+    if(el)el.textContent=fmt(t.left);},250);
+}
+function resetTimer(n,total){const t=timers[n];if(t){clearInterval(t.iv);t.run=false}timers[n]={left:total,run:false,iv:null};const el=document.getElementById('clk-'+n);if(el){el.textContent=fmt(total);el.classList.remove('end')}const b=document.querySelector(`[data-t="${n}"]`);if(b){b.setAttribute('aria-pressed','false');b.textContent='▶'}}
+const metro={n:null,bpm:70,next:0,beat:0,iv:null};
+function toggleMetro(n,btn){
+  const was=metro.n; stopMetro(); if(was===n)return;
+  const c=ac(); metro.n=n; metro.bpm=+document.getElementById('bpm-'+n).value||70; metro.next=c.currentTime+.08; metro.beat=0;
+  btn.setAttribute('aria-pressed','true'); btn.textContent='■';
+  metro.iv=setInterval(()=>{while(metro.next<c.currentTime+.12){beep(metro.next,metro.beat%4===0?1760:1180,.03,.3);metro.beat++;metro.next+=60/metro.bpm}},25);
+}
+function stopMetro(){clearInterval(metro.iv);if(metro.n){const b=document.querySelector(`[data-m="${metro.n}"]`);if(b){b.setAttribute('aria-pressed','false');b.textContent='▶'}}metro.n=null}
+function stopAll(){stopExample();stopMetro();for(const k in timers){clearInterval(timers[k].iv)}for(const k in timers)delete timers[k]}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMetro();stopExample()}});
+
+/* ---------- ejemplos de audio: guitarra sintetizada ---------- */
+const OPEN={6:40,5:45,4:50,3:55,2:59,1:64}, ksCache=new Map();
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function ks(midi){
+  if(ksCache.has(midi))return ksCache.get(midi);
+  const c=ac(),sr=c.sampleRate,N=Math.max(2,Math.round(sr/mtof(midi)-.5)),len=Math.floor(sr*2.2),buf=c.createBuffer(1,len,sr),d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<N;i++){last=last*.45+(Math.random()*2-1)*.55;d[i]=last}
+  for(let i=N;i<len;i++){d[i]=(d[i-N]+(i-N-1>=0?d[i-N-1]:0))*.4988}
+  ksCache.set(midi,buf);return buf;
+}
+const ex={bus:null,btn:null,to:null};
+function stopExample(){
+  if(ex.bus){const c=ac(),g=ex.bus;try{g.gain.setTargetAtTime(0,c.currentTime,.03)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},300)}
+  ex.bus=null;clearTimeout(ex.to); vizStop();
+  if(ex.btn){ex.btn.setAttribute('aria-pressed','false');ex.btn.textContent='▶ Escuchar ejemplo'}ex.btn=null;
+}
+function toggleExample(n,E,btn){
+  const was=ex.btn===btn; stopExample(); if(was||!E)return; stopMetro();
+  const c=ac(), speed=+document.getElementById('ejv-'+n).value||1, bpm=E.bpm*speed, sb=60/bpm;
+  const bus=c.createGain(); bus.gain.value=.9; const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; bus.connect(comp); comp.connect(c.destination);
+  ex.bus=bus; ex.btn=btn; btn.setAttribute('aria-pressed','true'); btn.textContent='■ Parar';
+  const t0=c.currentTime+.15+(E.clic?4*sb:0); const strings={};
+  let end=0;
+  if(E.clic){for(let k=0;k<4;k++)click(c.currentTime+.15+k*sb,k===0,bus,.5)}
+  const evs=(E.eventos||[]).slice().sort((a,b)=>a.b-b.b);
+  evs.forEach(e=>{end=Math.max(end,e.b+(e.l||1))});
+  const beats=Math.ceil(end);
+  if(E.clic)for(let k=0;k<beats;k++)click(t0+k*sb,k%4===0,bus,.28);
+  evs.forEach(e=>{
+    const t=t0+e.b*sb, dur=(e.l||1)*sb, notes=e.n||[];
+    const order=e.d==='u'?notes.slice().reverse():notes, gap=notes.length>1?(e.d==='u'?.009:.012):0;
+    const vol=(e.s?.16:.42)*(e.a?1.35:1)*(e.d==='u'?.85:1)*(e.lig?.75:1);
+    order.forEach(([cs,fr],k)=>{
+      const tt=t+k*gap, prev=strings[cs];
+      if(prev){try{prev.g.gain.setTargetAtTime(.0001,tt,.012)}catch(err){}}
+      const src=c.createBufferSource(), g=c.createGain(), f=c.createBiquadFilter();
+      src.buffer=ks(OPEN[cs]+fr); f.type='lowpass'; f.frequency.value=e.x?1200:(e.lig?2600:4200);
+      g.gain.setValueAtTime(vol,tt);
+      if(e.x){g.gain.setTargetAtTime(.0001,tt+.004,.012)}
+      else if(e.l){g.gain.setTargetAtTime(.0001,tt+dur*.95,.05)}
+      if(e.bend){src.playbackRate.setValueAtTime(1,tt+.06);src.playbackRate.linearRampToValueAtTime(Math.pow(2,e.bend/12),tt+.06+Math.min(.35,dur*.4))}
+      if(e.vib){const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=5.5;lg.gain.setValueAtTime(0,tt);lg.gain.linearRampToValueAtTime(.012,tt+.35);lfo.connect(lg);lg.connect(src.playbackRate);lfo.start(tt);lfo.stop(tt+dur+.3)}
+      src.connect(f);f.connect(g);g.connect(bus);src.start(tt);src.stop(tt+Math.min(2.2,(e.x?.15:dur+1.2)));
+      strings[cs]={g};
+    });
+    if(e.x){const s=c.createBufferSource(),nb=c.createBuffer(1,Math.floor(c.sampleRate*.05),c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.008));
+      const bf=c.createBiquadFilter();bf.type='bandpass';bf.frequency.value=2200;const g=c.createGain();g.gain.value=.5;s.buffer=nb;s.connect(bf);bf.connect(g);g.connect(bus);s.start(t)}
+  });
+  vizStart(n,E,t0,sb,beats);
+  const total=(t0-c.currentTime)+beats*sb+1;
+  ex.to=setTimeout(()=>{if(ex.bus===bus)stopExample()},total*1000);
+}
+/* ---------- imagen interactiva sincronizada ---------- */
+const NN=['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const CN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const pcOf=([c,f])=>(OPEN[c]+f)%12;
+function triadName(notes){const pcs=[...new Set(notes.map(pcOf))];if(pcs.length!==3)return'';
+  for(const r of pcs){const set=new Set(pcs.map(p=>(p-r+12)%12));if(set.has(0)&&set.has(7)){if(set.has(4))return CN[r];if(set.has(3))return CN[r]+'m'}}return''}
+const VM=new WeakMap();
+function vizModel(E){
+  if(VM.has(E))return VM.get(E);
+  const evs=(E.eventos||[]).slice().sort((a,b)=>a.b-b.b), main=evs.filter(e=>!e.s), back=evs.filter(e=>e.s);
+  let end=0;evs.forEach(e=>{end=Math.max(end,e.b+(e.l||1))});
+  const strums=main.filter(e=>e.n.length>1&&e.d);
+  const gaps=strums.slice(1).map((e,i)=>e.b-strums[i].b).sort((a,b)=>a-b);
+  const ritmo=strums.length>=12&&strums.length>=main.length*.8&&(gaps[Math.floor(gaps.length/2)]||9)<=1;
+  const res=main.some(e=>Math.abs((e.b*2)%1)>.01)?16:8;
+  const notes=[];main.forEach(e=>e.n.forEach(p=>notes.push(p)));
+  const frets=notes.map(p=>p[1]), lo=Math.max(0,Math.min(...frets)-1), hi=Math.max(lo+4,Math.max(...frets)+1);
+  const strs=[...new Set(notes.map(p=>p[0]))];
+  const out={evs,main,back,ritmo,res,beats:Math.ceil(end),lo,hi,strs};VM.set(E,out);return out;
+}
+function vizStatic(n,E){vizRender(n,E,-1,0)}
+function vizRender(n,E,beat,progress){
+  const el=document.getElementById('viz-'+n); if(!el)return; const M=vizModel(E);
+  const cur=beat<0?-1:(()=>{let k=-1;M.main.forEach((e,i)=>{if(e.b<=beat+1e-6)k=i});return k})();
+  const backNow=M.back.filter(e=>e.b<=beat+1e-6).pop()||M.back[0];
+  const bar=beat<0?0:Math.floor(beat/4), beatIn=beat<0?-1:Math.floor(beat%4)+1;
+  let top='';
+  if(M.ritmo){
+    const inBar=M.main.filter(e=>e.b>=bar*4-1e-6&&e.b<bar*4+4-1e-6);
+    const name=inBar.length?triadName(inBar[0].n):'', nb=M.main.find(e=>e.b>=bar*4+4-1e-6), nname=nb?triadName(nb.n):'';
+    const muted=inBar.length&&inBar.every(e=>e.x);
+    top=`<div class="viz-top"><span><b>${muted?'Apagado':esc(name)}</b> ${inBar.length&&inBar[0].n?'· '+inBar[0].n.map(p=>p[1]).join('-'):''}</span><span>${beat<0?'Pulsa ▶ y sigue las flechas':`Compás <span class="now">${bar+1}</span> de ${Math.ceil(M.beats/4)} · tiempo <span class="now">${beatIn}</span>`}${nname&&nname!==name?' · siguiente: '+esc(nname):''}</span></div>`;
+    const per=M.res/4, step=4/M.res, L=M.res===8?['1','y']:['1','e','y','a'];
+    const curSlot=beat<0?-1:Math.floor((beat-bar*4)/step+1e-6);
+    let g='<div class="vgrid">';
+    for(let b=0;b<4;b++){g+=`<div class="vbeat"><div style="grid-template-columns:repeat(${per},minmax(0,1fr))">`;
+      for(let k=0;k<per;k++){const slot=b*per+k,pos=bar*4+slot*step,e=inBar.find(x=>Math.abs(x.b-pos)<.01);
+        let cls,a; if(!e){cls='air '+(slot%2===0?'d':'u');a=slot%2===0?'↓':'↑'}else if(e.x){cls='m';a='×'}else{cls=e.d==='u'?'u':'d';a=e.d==='u'?'↑':'↓'}
+        g+=`<div class="vcell ${cls}${slot===curSlot?' cur':''}"><span class="a">${a}</span><span class="l">${k===0?b+1:L[k]}</span></div>`}
+      g+='</div></div>'}
+    el.innerHTML=top+g+'</div>'+`<div class="vprog"><i style="width:${progress*100}%"></i></div>`;
+    return;
+  }
+  // mástil: nota actual, próximas y recorrido completo
+  const e=cur>=0?M.main[cur]:null, nexts=[]; for(let i=cur+1;i<M.main.length&&nexts.length<3;i++)nexts.push(M.main[i]);
+  if(nexts.length&&nexts[0].n.length>1)nexts.length=1;
+  let label='';
+  if(e){const isCh=e.n.length>1;label=isCh?`<b>${esc(triadName(e.n)||'Acorde')}</b> · trastes ${e.n.map(p=>p[1]).join('-')}`:`<b>${NN[pcOf(e.n[0])]}</b> · ${e.n[0][0]}ª cuerda, traste ${e.n[0][1]}${e.bend?` · <span class="now">bend ↑ ${e.bend===2?'1 tono':'½ tono'} (hasta ${NN[(pcOf(e.n[0])+e.bend)%12]})</span>`:''}${e.vib?' · <span class="now">vibrato 〰</span>':''}${e.lig?' · <span class="now">ligado</span>':''}`}
+  else label=`<b>${nexts.length&&nexts[0].n.length>1?esc(triadName(nexts[0].n)):(nexts.length?NN[pcOf(nexts[0].n[0])]:'')}</b> <span>para empezar</span>`;
+  top=`<div class="viz-top"><span>${label}</span><span>${backNow&&beat>=0?'Base: <span class="now">'+esc(triadName(backNow.n))+'</span> · ':''}${beat<0?'Pulsa ▶ y sigue los puntos':'tiempo '+beatIn+' · compás '+(bar+1)}</span></div>`;
+  if(!e&&M.main.length)nexts.unshift();
+  const lo=M.lo,hi=Math.max(M.hi,...M.main.filter(x=>x.bend).map(x=>x.n[0][1]+x.bend+1)),nf=hi-lo+1,W=Math.max(320,nf*44+34),H=168,Lx=28,R=8,T=14,B=24,fw=(W-Lx-R)/nf,sh=(H-T-B)/5;
+  const X=f=>f===0?Lx-10:Lx+(f-lo+.5)*fw, Y=c=>T+(c-1)*sh;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mástil del ejemplo">`;
+  for(let k=0;k<=nf;k++){const x=Lx+k*fw;s+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${H-B}" style="stroke:var(--line);stroke-width:${k===0&&lo<=1?4:1.3}"/>`}
+  for(let k=0;k<nf;k++){const f=lo+k;s+=`<text x="${Lx+(k+.5)*fw}" y="${H-7}" text-anchor="middle" style="fill:var(--muted);font:10px var(--mono)">${f}</text>`;if([3,5,7,9,15].includes(f))s+=`<circle cx="${Lx+(k+.5)*fw}" cy="${T+2.5*sh}" r="3.5" style="fill:var(--line)"/>`;if(f===12)s+=`<circle cx="${Lx+(k+.5)*fw}" cy="${T+1.5*sh}" r="3.5" style="fill:var(--line)"/><circle cx="${Lx+(k+.5)*fw}" cy="${T+3.5*sh}" r="3.5" style="fill:var(--line)"/>`}
+  for(let c=1;c<=6;c++)s+=`<line x1="${Lx}" y1="${Y(c)}" x2="${W-R}" y2="${Y(c)}" style="stroke:var(--muted);stroke-width:${.8+c*.25}"/><text x="4" y="${Y(c)+3.5}" style="fill:var(--muted);font:10px var(--mono)">${c}</text>`;
+  const seen=new Set();M.main.forEach(x=>x.n.forEach(p=>{const k=p.join(':');if(seen.has(k))return;seen.add(k);s+=`<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="5" style="fill:var(--line)"/>`}));
+  const drawn=new Set(e?e.n.map(p=>p.join(':')):[]);
+  nexts.slice().reverse().forEach((x,ri)=>{const order=nexts.length-ri;x.n.forEach(p=>{const k=p.join(':');if(drawn.has(k)&&order>1)return;
+    s+=`<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="${order===1?11:9}" style="fill:var(--surface);stroke:var(--up);stroke-width:${order===1?2.5:1.5};opacity:${order===1?1:.7}"/>`;
+    if(x.n.length===1)s+=`<text x="${X(p[1])}" y="${Y(p[0])+3.5}" text-anchor="middle" style="fill:var(--up);font:700 10px var(--mono)">${order}</text>`})});
+  if(e)e.n.forEach(p=>{s+=`<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="13" style="fill:var(--down);stroke:var(--surface);stroke-width:2"/><text x="${X(p[1])}" y="${Y(p[0])+3.5}" text-anchor="middle" style="fill:#fff;font:700 9.5px var(--mono)">${esc(NN[pcOf(p)])}</text>`;
+    if(e.bend&&e.n.length===1){const tf=p[1]+e.bend;s+=`<path d="M${X(p[1])} ${Y(p[0])-15} Q ${X(p[1])} ${Y(p[0])-26} ${X(Math.min(tf,hi))} ${Y(p[0])-24}" style="fill:none;stroke:var(--down);stroke-width:2"/><circle cx="${X(Math.min(tf,hi))}" cy="${Y(p[0])}" r="10" style="fill:none;stroke:var(--down);stroke-width:2;stroke-dasharray:3 2"/>`}});
+  s+='</svg>';
+  el.innerHTML=top+`<div class="vneck">${s}</div><div class="vlegend"><span><i style="background:var(--down)"></i>suena ahora</span><span><i style="border:2px solid var(--up)"></i>las siguientes (1, 2, 3)</span><span><i style="background:var(--line)"></i>todo el recorrido</span></div><div class="vprog"><i style="width:${progress*100}%"></i></div>`;
+}
+const vz={n:null,raf:0,last:''};
+function vizStart(n,E,t0,sb,beats){vz.n=n;const c=ac();cancelAnimationFrame(vz.raf);
+  const loop=()=>{if(vz.n!==n)return;const beat=(c.currentTime-t0)/sb;
+    if(beat>=0){const M=vizModel(E);const key=M.ritmo?Math.floor(beat*M.res/4+1e-6):(()=>{let k=-1;M.main.forEach((e,i)=>{if(e.b<=beat+1e-6)k=i});return k+':'+Math.floor(beat)})();
+      if(key!==vz.last){vz.last=key;vizRender(n,E,beat,Math.min(1,beat/beats))}}
+    vz.raf=requestAnimationFrame(loop)};
+  vz.last='';vz.raf=requestAnimationFrame(loop);}
+function vizStop(){if(vz.n!=null){const n=vz.n;vz.n=null;cancelAnimationFrame(vz.raf);const r=R[curRoute];if(r){const m=(r.momentos||[])[n-1];const E=(m&&m.ejemplo)||(r.ejemplos||{})[n];if(E)vizStatic(n,E)}}}
+function click(t,acc,out,v){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);o.connect(g);g.connect(out);o.start(t);o.stop(t+.05)}
+
+/* ---------- vídeo: fotogramas + análisis del audio ---------- */
+let sayKey='final';
+function say(msg,err){const s=document.getElementById('st-'+sayKey);if(s)s.insertAdjacentHTML('beforeend',`<span class="${err?'e':''}">${esc(msg)}</span>`)}
+function seek(v,t){return new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('seek')),6000);v.onseeked=()=>{clearTimeout(to);res()};v.currentTime=t})}
+async function grabFrames(v){
+  if(!(v.duration>0)){await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('meta')),8000);v.onloadedmetadata=()=>{clearTimeout(to);res()};v.load()})}
+  const d=v.duration, out=[], cv=document.createElement('canvas');
+  for(const f of [.15,.4,.65,.9]){
+    const t=Math.round(d*f*10)/10; await seek(v,t);
+    const w=Math.min(720,v.videoWidth||720), h=Math.round(w*(v.videoHeight||405)/(v.videoWidth||720));
+    cv.width=w;cv.height=h;cv.getContext('2d').drawImage(v,0,0,w,h);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.75)); if(blob)out.push({t,blob});
+  }
+  return out;
+}
+async function decode(file){
+  const ab=await file.arrayBuffer(); const A=window.AudioContext||window.webkitAudioContext; const c=new A();
+  try{return await new Promise((res,rej)=>{const p=c.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}finally{try{c.close()}catch(e){}}
+}
+function analyze(buf,T){
+  const sr=buf.sampleRate,n=buf.length,hop=Math.round(sr*.005),F=Math.floor(n/hop);
+  const d0=buf.getChannelData(0),d1=buf.numberOfChannels>1?buf.getChannelData(1):null;
+  const e=new Float32Array(F);let prev=0;
+  for(let f=0;f<F;f++){let s=0;const st=f*hop;for(let i=st;i<st+hop;i++){const x=d1?(d0[i]+d1[i])*.5:d0[i];const dx=x-prev;prev=x;s+=dx*dx}e[f]=Math.log(1e-12+s/hop)}
+  const sm=new Float32Array(F);for(let f=1;f<F-1;f++)sm[f]=(e[f-1]+e[f]+e[f+1])/3;
+  const o=new Float32Array(F);for(let f=2;f<F;f++)o[f]=Math.max(0,sm[f]-sm[f-2]);
+  const sorted=Array.from(sm).sort((a,b)=>a-b),floor=sorted[Math.floor(F*.2)]+2.5;
+  const W=60,cs=new Float64Array(F+1);for(let f=0;f<F;f++)cs[f+1]=cs[f]+o[f];
+  let gm=0;for(let f=0;f<F;f++)gm+=o[f];gm/=F||1;
+  const on=[];let lastT=-1;
+  for(let f=2;f<F-1;f++){const a=Math.max(0,f-W),b=Math.min(F,f+W),mean=(cs[b]-cs[a])/(b-a),thr=mean*1.8+gm*.6;
+    if(o[f]>thr&&o[f]>=o[f-1]&&o[f]>o[f+1]&&sm[f]>floor){const t=f*hop/sr;if(lastT<0||t-lastT>.07){on.push(t);lastT=t}}}
+  const dur=Math.round(n/sr);
+  if(on.length<12)return{ok:false,motivo:`Solo se han detectado ${on.length} golpes claros. Prueba a grabar más cerca de la guitarra y con menos ruido.`,golpes:on.length,duracionSeg:dur};
+  function fit(list,lo,hi,step){let best={sc:-1};for(let bpm=lo;bpm<=hi;bpm+=step){const p=60/bpm/4;for(let ph=0;ph<p;ph+=.004){let sc=0;for(const t of list){let d=((t-ph)%p+p)%p;if(d>p/2)d-=p;const a=Math.abs(d);if(a<.03)sc+=1-a/.03}if(sc>best.sc)best={sc,bpm,ph,p}}}return best}
+  const g=fit(on,T*.85,T*1.15,.25);
+  const dev=on.map(t=>{let d=((t-g.ph)%g.p+g.p)%g.p;if(d>g.p/2)d-=g.p;return d*1000});
+  const absd=dev.map(Math.abs),mean=absd.reduce((a,b)=>a+b,0)/absd.length;
+  const within=Math.round(absd.filter(x=>x<=25).length/absd.length*100);
+  const thirds=[0,1,2].map(k=>{const a=k*n/sr/3,b=(k+1)*n/sr/3,l=on.filter(t=>t>=a&&t<b);return l.length>=6?Math.round(fit(l,g.bpm*.94,g.bpm*1.06,.25).bpm):null});
+  const tv=thirds.filter(x=>x),diff=tv.length>=2?(tv[tv.length-1]-tv[0])/g.bpm:0;
+  const tendencia=Math.abs(diff)<.025?'Estable':diff>0?'Aceleras':'Frenas';
+  return{ok:true,version:1,duracionSeg:dur,golpes:on.length,bpmObjetivo:T,bpmReal:Math.round(g.bpm*10)/10,dentro25:within,desvMediaMs:Math.round(mean),
+    bpmTercios:thirds.map(x=>x||'—'),tendencia,golpesSeg:on.slice(0,1500).map(t=>Math.round(t*1000)/1000),desviosMs:dev.slice(0,1500).map(x=>Math.round(x))};
+}
+let busy=false;
+async function processVideo(id,r,k){
+  if(busy)return; const f=document.getElementById('vid-'+k).files[0]; if(!f)return;
+  busy=true; sayKey=k; const btn=document.querySelector(`[data-an="${k}"]`); btn.disabled=true; document.getElementById('st-'+k).innerHTML='';
+  const T=+document.getElementById('rb-'+k).value||70, wantVid=document.getElementById('up-'+k).checked&&f.size<=20*1048576;
+  const v=document.getElementById('vp-'+k); const result={fotos:[],analisis:null,video:{nombre:f.name,bytes:f.size}};
+  try{
+    say('1/3 · Sacando 4 fotogramas…');
+    try{const fr=await grabFrames(v);
+      if(assets){for(const x of fr){try{const u=await assets.upload(x.blob);result.fotos.push({id:u.id,url:u.url,t:x.t})}catch(e){say('No se pudo subir un fotograma.',true)}}}
+      else say('No tengo permiso para guardar imágenes aquí: me quedo solo con el análisis.',true);
+    }catch(e){say('No se pudieron sacar fotogramas de este vídeo.',true)}
+    say('2/3 · Analizando el audio…');
+    if(f.size>450*1048576){result.analisis={ok:false,motivo:'El vídeo es demasiado grande para analizarlo en el navegador. Recórtalo a 1–2 minutos.'};say('Vídeo demasiado grande para analizar el audio.',true)}
+    else{try{const buf=await decode(f);result.analisis=analyze(buf,T);say(result.analisis.ok?`Detectados ${result.analisis.golpes} golpes.`:result.analisis.motivo,!result.analisis.ok)}
+      catch(e){result.analisis={ok:false,motivo:'Este navegador no ha podido leer el audio del vídeo. Prueba desde otro navegador o exporta el vídeo en MP4.'};say(result.analisis.motivo,true)}}
+    if(result.analisis&&result.analisis.golpesSeg){result.analisis.golpesSeg=result.analisis.golpesSeg.slice(0,600);result.analisis.desviosMs=result.analisis.desviosMs.slice(0,600)}
+    if(wantVid&&assets){say('3/3 · Subiendo el vídeo…');try{const u=await assets.upload(f);result.video.id=u.id;result.video.url=u.url}catch(e){say('No se pudo subir el vídeo ('+(e&&e.code||'error')+'). Se guarda el resto.',true)}}
+    else say('3/3 · Guardando…');
+    result.video.duracionSeg=Math.round(v.duration||0);
+    const now=new Date().toISOString();
+    if(k==='final')saveProg(id,p=>{p.video=result.video;p.fotos=result.fotos;p.analisis=result.analisis;p.grabadoEl=now;p.grabacionBpm=T});
+    else{const n=k.slice(1);saveProg(id,p=>{p.momentos=p.momentos||{};p.momentos[n]=Object.assign({},p.momentos[n],{rec:{video:result.video,fotos:result.fotos,analisis:result.analisis,grabadoEl:now,bpm:T}})})}
+    say(k==='final'?'Listo. Ya puedes marcar la rutina como completada.':'Listo. Dime en el chat «Revisa el momento '+k.slice(1)+' de la rutina '+r.numero+'» y te dejo aquí el comentario.');
+    document.getElementById('loc-'+k).hidden=true; document.getElementById('vid-'+k).value='';
+  }finally{busy=false;btn.disabled=false}
+}
+
+route(); connect();
+})();
+</script>
+</body>
+</html>
