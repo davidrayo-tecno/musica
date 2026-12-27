@@ -51,7 +51,7 @@ section>p{margin:0 0 18px;color:var(--muted);max-width:600px}
 form{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px}
 form label{font-size:.9rem;color:var(--muted);display:grid;gap:5px}
 .full{grid-column:1/-1}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:130px;margin:0 0 8px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:8px;height:130px;margin:0 0 8px}
 .day{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.82rem;color:var(--muted);gap:4px}
 .day b{width:100%;max-width:44px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
 .day.zero b{background:var(--line)}
@@ -143,7 +143,7 @@ dt{color:var(--muted)}dd{margin:0}
 <section class="view" id="hoy" role="tabpanel" aria-labelledby="t-hoy"></section>
 
 <section class="view" id="plan" role="tabpanel" aria-labelledby="t-plan">
-  <h2>Enero-marzo de 2027</h2><p>13 semanas, 6 horas por semana y tres canciones completas como meta.</p>
+  <h2>Primer trimestre</h2><p>Del 27 de diciembre al 31 de marzo: 13 semanas, 6 horas por semana y tres canciones completas como meta.</p>
   <div id="months"></div>
   <h2 class="sub">Hoja de ruta</h2><ul class="weeks" id="years"></ul>
   <h2 class="sub">En diciembre de 2031 quiero</h2>
@@ -200,26 +200,26 @@ dt{color:var(--muted)}dd{margin:0}
 
 <script>
 /* ---------- Contenido del plan: edita aquí ---------- */
-const START="2027-01-04", END="2027-03-31";
-const WEEKS=[["4-10 enero","Notas, octavas y grabaciones de referencia"],["11-17 enero","Tríadas mayores en cuerdas 1-2-3 e inversiones"],["18-24 enero","Tríadas menores y comparación"],["25-31 enero","Enlazar tríadas, aplicar a canciones y evaluar"],["1-7 febrero","Transformar tríadas en arpegios"],["8-14 febrero","Relacionar arpegios con pentatónica"],["15-21 febrero","Tríadas en el segundo grupo de cuerdas"],["22-28 febrero","Notas objetivo y evaluación mensual"],["1-7 marzo","Encadenamiento de tríadas y conducción de voces"],["8-14 marzo","Arpegios sobre progresiones"],["15-21 marzo","Improvisación melódica y recursos expresivos"],["22-28 marzo","Consolidación del repertorio y grabaciones"],["29-31 marzo","Evaluación trimestral y plan siguiente"]];
+const START="2026-12-27", W2="2027-01-04", END="2027-03-31", REST=["2027-01-01"]; // la semana 1 va del 27 dic al 3 ene; la 2 empieza en W2
+const WEEKS=[["27 dic-3 ene","Notas, octavas y grabaciones de referencia"],["4-10 enero","Tríadas mayores en cuerdas 1-2-3 e inversiones"],["11-17 enero","Tríadas menores y comparación"],["18-24 enero","Enlazar tríadas, aplicar a canciones y evaluar"],["25-31 enero","Transformar tríadas en arpegios"],["1-7 febrero","Relacionar arpegios con pentatónica"],["8-14 febrero","Tríadas en el segundo grupo de cuerdas"],["15-21 febrero","Notas objetivo y evaluación mensual"],["22-28 febrero","Encadenamiento de tríadas y conducción de voces"],["1-7 marzo","Arpegios sobre progresiones"],["8-14 marzo","Improvisación melódica y recursos expresivos"],["15-21 marzo","Consolidación del repertorio y grabaciones"],["22-31 marzo","Margen para repasar, evaluación trimestral y plan siguiente"]];
 // links: [carpeta, título]
 const MONTHS=[
- {name:"Enero: consolidación",goal:"Dominar tríadas mayores y menores en cuerdas 1-2-3.",w:[0,4],a:{"Mástil":"Notas naturales entre trastes 5 y 10","Intervalos":"Terceras, quintas y octavas","Tríadas":"Mayores, menores e inversiones","Ritmo":"Corcheas, semicorcheas y acentos","Técnica":"Púa alternada, relajación y limpieza","Oído":"Acordes mayores y menores","Improvisación":"Frases sencillas con pentatónica","Repertorio":"Stand by Me"},
+ {name:"Mes 1: consolidación",goal:"Dominar tríadas mayores y menores en cuerdas 1-2-3.",w:[0,4],a:{"Mástil":"Notas naturales entre trastes 5 y 10","Intervalos":"Terceras, quintas y octavas","Tríadas":"Mayores, menores e inversiones","Ritmo":"Corcheas, semicorcheas y acentos","Técnica":"Púa alternada, relajación y limpieza","Oído":"Acordes mayores y menores","Improvisación":"Frases sencillas con pentatónica","Repertorio":"Stand by Me"},
   links:[["knockin-on-heavens-door","Notas de las cuerdas 1, 2 y 3"],["mastil-de-triadas","Mástil de triadas, cuatro grupos"],["triadas-c-f-g","Triadas de C, F y G"],["ritmica-con-triadas","Rítmica con tríadas"]]},
- {name:"Febrero: conexión",goal:"Relacionar las tríadas con arpegios y escalas.",w:[4,8],a:{"Mástil":"Consolidación de la zona 5-10","Tríadas":"Introducción al grupo de cuerdas 2-3-4","Arpegios":"Mayores y menores de tres notas","Escalas":"Relación entre pentatónicas y tríadas","Ritmo":"Silencios, contratiempos y acentos","Técnica":"Hammer-on, pull-off y palm muting","Oído":"Reconocimiento de terceras","Improvisación":"Notas objetivo","Repertorio":"Have You Ever Seen the Rain"},
+ {name:"Mes 2: conexión",goal:"Relacionar las tríadas con arpegios y escalas.",w:[4,8],a:{"Mástil":"Consolidación de la zona 5-10","Tríadas":"Introducción al grupo de cuerdas 2-3-4","Arpegios":"Mayores y menores de tres notas","Escalas":"Relación entre pentatónicas y tríadas","Ritmo":"Silencios, contratiempos y acentos","Técnica":"Hammer-on, pull-off y palm muting","Oído":"Reconocimiento de terceras","Improvisación":"Notas objetivo","Repertorio":"Have You Ever Seen the Rain"},
   links:[["mastil-de-arpegios","Mástil de arpegios"],["mastil-de-triadas-v2","Mástil de triadas y escalas"],["ligados-pentatonicos","Ligados pentatónicos"],["ccfg-practica","C C F G"]]},
- {name:"Marzo: aplicación musical",goal:"Aplicar lo aprendido a progresiones y canciones completas.",w:[8,13],a:{"Mástil":"Conexión de zonas estudiadas","Tríadas":"Conducción de voces","Arpegios":"Seguimiento de cambios de acordes","Armonía":"Progresiones I-IV-V e I-V-vi-IV","Ritmo":"Combinación de figuras y tresillos","Técnica":"Bending afinado y vibrato básico","Oído":"Reconocer la tónica","Improvisación":"Fraseo sobre progresiones","Repertorio":"Zombie"},
+ {name:"Mes 3: aplicación musical",goal:"Aplicar lo aprendido a progresiones y canciones completas.",w:[8,13],a:{"Mástil":"Conexión de zonas estudiadas","Tríadas":"Conducción de voces","Arpegios":"Seguimiento de cambios de acordes","Armonía":"Progresiones I-IV-V e I-V-vi-IV","Ritmo":"Combinación de figuras y tresillos","Técnica":"Bending afinado y vibrato básico","Oído":"Reconocer la tónica","Improvisación":"Fraseo sobre progresiones","Repertorio":"Zombie"},
   links:[["triadas-en-el-mastil","Tríadas en el mástil"],["triadas-backing-tracks","Tríadas sobre backing tracks"],["arpegios-i-iv-v","Arpegios I, IV y V por zonas"],["its-a-heartache","It's a Heartache"]]}];
 const YEARS=[["2027","Fundamentos: mástil, tríadas, ritmo, técnica básica, repertorio e iniciación a la improvisación"],["2028","Consolidación: arpegios, CAGED, séptimas, conexión de escalas y práctica en grupo"],["2029","Desarrollo instrumental: fraseo avanzado, técnica solista, armonía aplicada y versatilidad"],["2030","Identidad musical: creatividad, composición, improvisación avanzada y actuaciones"],["2031","Autonomía: aprender, interpretar, crear e improvisar de forma independiente"]];
 const BL=[["Técnica",10],["Mástil y armonía",20],["Ritmo y repertorio",15],["Oído musical",5],["Improvisación",10]];
 // Sesiones detalladas: fecha → [título, objetivo, [5 bloques], criterio]
 const SES={
-"2027-01-04":["Evaluación práctica inicial","Establecer referencias objetivas de partida.",["Cromático a 60 bpm, corcheas y púa alternada. Graba el último recorrido.","Localiza Do, Re, Mi, Fa, Sol, La y Si entre los trastes 5 y 10. Apunta errores y tiempo.","5 min de corcheas y semicorcheas a 80 bpm. 10 min de Stand by Me: un golpe por compás a 60 bpm.","Compara Do mayor y Do menor. Escucha la tercera.","Base en La menor: graba dos minutos sin detenerte."],"Guardar tres grabaciones: cromático, semicorcheas a 80 bpm e improvisación. No repitas buscando perfección."],
-"2027-01-05":["Localización de notas","Dejar de depender de contar trastes.",["Cromático a 60 bpm, con atención al anular y al meñique.","5 min Do, 5 min Fa, 5 min Sol y 5 min de localización aleatoria.","Corcheas a 80 bpm con acento en el primer golpe de cada tiempo. Stand by Me: cuatro negras por compás a 60 bpm.","Escucha y tararea Do, Mi, Sol.","La, Do, Re: frases cortas y silencios."],"Localizar Do, Fa y Sol en al menos el 80% de sus posiciones dentro de la zona."],
-"2027-01-06":["Octavas","Conectar cuerdas graves y agudas.",["Cromático a 60-65 bpm si se mantiene limpio.","5 min de repaso y 15 min de patrones de octava desde sexta, quinta y cuarta.","Alterna un compás de corcheas y otro de semicorcheas a 60 bpm. Stand by Me: corcheas continuas a 60 bpm.","Toca una nota y su octava, y repítelas con la voz.","Frases sencillas, algunas terminadas en La."],"Resolver 9 de 10 ejercicios de octavas sin consultar el mapa."],
-"2027-01-07":["Intervalos","Visualizar terceras mayores, menores y quintas.",["Cromático a 60-65 bpm, sobre todo los cambios de cuerda.","Intervalos desde La y Do. Los últimos diez minutos, el cambio de 3ª a 2ª cuerda.","Semicorcheas a 60-80 bpm con acento en el primer golpe de cada cuatro. Stand by Me: corcheas con acentos a 65 bpm.","Compara La-Do con La-Do♯.","La, Do, Re, Mi: una frase que termine en La y otra en Mi."],"Identificar 8 de 10 intervalos, con atención al cambio Sol-Si."],
-"2027-01-08":["Integración musical","Relacionar intervalos, tríadas, arpegios y escalas.",["Cromático a 65 bpm si el anterior está consolidado.","Repasa notas e intervalos. Construye Do mayor y La menor en cuerdas 1-2-3.","Acentuación. Stand by Me: cuatro vueltas sin detenerte a 70 bpm.","Compara Do mayor y La menor.","La, Do y Mi como notas de referencia."],"Tocar las tríadas de Do mayor y La menor, primero a la vez y luego nota a nota."],
-"2027-01-09":["Evaluación semanal","Comprobar el progreso y decidir qué consolidar.",["Cromático al mayor tempo limpio alcanzado.","10 min de notas, 5 de octavas y 5 de intervalos.","Semicorcheas a 80 bpm durante un minuto. Stand by Me: interpretación continua a 70-80 bpm.","Compara acordes mayores y menores.","Graba dos minutos sobre la misma base que el lunes."],"Comparar con las grabaciones del lunes y rellenar la evaluación de la semana 1 en Progreso."]};
+"2026-12-27":["Evaluación práctica inicial","Establecer referencias objetivas de partida.",["Cromático a 60 bpm, corcheas y púa alternada. Graba el último recorrido.","Localiza Do, Re, Mi, Fa, Sol, La y Si entre los trastes 5 y 10. Apunta errores y tiempo.","5 min de corcheas y semicorcheas a 80 bpm. 10 min de Stand by Me: un golpe por compás a 60 bpm.","Compara Do mayor y Do menor. Escucha la tercera.","Base en La menor: graba dos minutos sin detenerte."],"Guardar tres grabaciones: cromático, semicorcheas a 80 bpm e improvisación. No repitas buscando perfección."],
+"2026-12-28":["Localización de notas","Dejar de depender de contar trastes.",["Cromático a 60 bpm, con atención al anular y al meñique.","5 min Do, 5 min Fa, 5 min Sol y 5 min de localización aleatoria.","Corcheas a 80 bpm con acento en el primer golpe de cada tiempo. Stand by Me: cuatro negras por compás a 60 bpm.","Escucha y tararea Do, Mi, Sol.","La, Do, Re: frases cortas y silencios."],"Localizar Do, Fa y Sol en al menos el 80% de sus posiciones dentro de la zona."],
+"2026-12-29":["Octavas","Conectar cuerdas graves y agudas.",["Cromático a 60-65 bpm si se mantiene limpio.","5 min de repaso y 15 min de patrones de octava desde sexta, quinta y cuarta.","Alterna un compás de corcheas y otro de semicorcheas a 60 bpm. Stand by Me: corcheas continuas a 60 bpm.","Toca una nota y su octava, y repítelas con la voz.","Frases sencillas, algunas terminadas en La."],"Resolver 9 de 10 ejercicios de octavas sin consultar el mapa."],
+"2026-12-30":["Intervalos","Visualizar terceras mayores, menores y quintas.",["Cromático a 60-65 bpm, sobre todo los cambios de cuerda.","Intervalos desde La y Do. Los últimos diez minutos, el cambio de 3ª a 2ª cuerda.","Semicorcheas a 60-80 bpm con acento en el primer golpe de cada cuatro. Stand by Me: corcheas con acentos a 65 bpm.","Compara La-Do con La-Do♯.","La, Do, Re, Mi: una frase que termine en La y otra en Mi."],"Identificar 8 de 10 intervalos, con atención al cambio Sol-Si."],
+"2026-12-31":["Integración musical","Relacionar intervalos, tríadas, arpegios y escalas.",["Cromático a 65 bpm si el anterior está consolidado.","Repasa notas e intervalos. Construye Do mayor y La menor en cuerdas 1-2-3.","Acentuación. Stand by Me: cuatro vueltas sin detenerte a 70 bpm.","Compara Do mayor y La menor.","La, Do y Mi como notas de referencia."],"Tocar las tríadas de Do mayor y La menor, primero a la vez y luego nota a nota."],
+"2027-01-02":["Evaluación semanal","Comprobar el progreso y decidir qué consolidar.",["Cromático al mayor tempo limpio alcanzado.","10 min de notas, 5 de octavas y 5 de intervalos.","Semicorcheas a 80 bpm durante un minuto. Stand by Me: interpretación continua a 70-80 bpm.","Compara acordes mayores y menores.","Graba dos minutos sobre la misma base que el primer día."],"Comparar con las grabaciones del primer día y rellenar la evaluación de la semana 1 en Progreso."]};
 const COMP=[["Hábitos y organización",1,4],["Conocimiento del mástil",2,4],["Intervalos",2,4],["Escalas y tonalidades",3,4],["Tríadas e inversiones",2,4],["Arpegios",1,3],["Acordes y armonía",3,4],["Ritmo y tiempo",2,3],["Mano izquierda",1,3],["Mano derecha",1,3],["Expresión y musicalidad",2,3],["Oído",1,3],["Improvisación",1,3],["Repertorio y grupo",1,3],["Autonomía musical",1,3]];
 const EV={
 w1:[["Notas","16 de 20 localizadas"],["Octavas","9 de 10"],["Intervalos","8 de 10"],["Cromático","60-65 bpm en corcheas"],["Corcheas","80 bpm durante un minuto"],["Semicorcheas","80 bpm durante un minuto"],["Repertorio","Cuatro vueltas sin detenerme"],["Improvisación","Dos minutos con frases y silencios"],["Grabaciones","Iniciales y finales guardadas"],["Práctica","360 minutos"]],
@@ -232,7 +232,9 @@ const D=s=>new Date(s+"T12:00"), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+
 const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const nice=s=>D(s).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
 const isDate=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(D(s));
-const weekOf=s=>s<START||s>END?-1:Math.floor(Math.round((D(s)-D(START))/864e5)/7);
+const weekOf=s=>s<START||s>END?-1:s<W2?0:Math.min(12,1+Math.floor(Math.round((D(s)-D(W2))/864e5)/7));
+const weekStart=w=>w?add(W2,(w-1)*7):START;
+const isRest=s=>REST.includes(s)||(D(s).getDay()===0&&s!==START);
 const int=(v,a,b)=>Number.isFinite(+v)&&v!==""&&v!==null?Math.min(b,Math.max(a,Math.round(+v))):null;
 
 function clean(d){
@@ -326,12 +328,11 @@ $("#bpm").oninput=()=>$("#bpmo").textContent=$("#bpm").value;
 $("#pat").onchange=()=>step=0;
 
 function session(){
-  const w=weekOf(day),m=MONTHS.find(m=>w>=m.w[0]&&w<m.w[1]),dn=D(day).getDay();
+  const w=weekOf(day),m=MONTHS.find(m=>w>=m.w[0]&&w<m.w[1]);
   let h="";
-  if(today()<START){const n=Math.round((D(START)-D(today()))/864e5);h+=`<p>El plan empieza el lunes 4 de enero, ${n===1?"mañana":`dentro de ${n} días`}. Hasta entonces, prepara materiales y toca libremente.</p>`}
-  else if(today()>END)h+=`<p>El primer trimestre ha terminado. Completa la evaluación del 31 de marzo en Progreso y prepara el plan siguiente.</p>`;
+  if(today()>END)h+=`<p>El primer trimestre ha terminado. Completa la evaluación del 31 de marzo en Progreso y prepara el plan siguiente.</p>`;
   h+=`<div class="daynav"><button class="btn quiet" data-day="-1" aria-label="Día anterior"${day<=START?" disabled":""}>←</button><div><b>${esc(D(day).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}</b><small>Semana ${w+1} de 13${day===today()?", hoy":""}</small></div><button class="btn quiet" data-day="1" aria-label="Día siguiente"${day>=END?" disabled":""}>→</button></div>`;
-  if(dn===0) return h+`<h2>Descanso</h2><p>Sin ejercicios obligatorios. Escucha música o toca libremente, y haz balance de la semana.</p>`;
+  if(isRest(day)) return h+`<h2>Descanso</h2><p>Sin ejercicios obligatorios. Escucha música o toca libremente, y haz balance de lo practicado.</p>`;
   const s=SES[day],a=m.a,j=(...k)=>k.filter(x=>a[x]).map(x=>a[x]).join(". ")+".";
   const t=s?s[2]:[j("Técnica"),WEEKS[w][1]+". "+j("Mástil","Armonía"),j("Ritmo")+" Canción: "+a.Repertorio+".",j("Oído"),j("Improvisación")];
   const ck=db.ses[day]||[],mins=ck.reduce((x,i)=>x+BL[i][1],0);
@@ -343,7 +344,7 @@ function session(){
 }
 
 function render(){
-  const cw=weekOf(today()),wm=WEEKS.map((_,i)=>db.log.filter(l=>weekOf(l.date)===i).reduce((a,l)=>a+l.min,0)),tgt=i=>i===12?180:360;
+  const cw=weekOf(today()),wm=WEEKS.map((_,i)=>db.log.filter(l=>weekOf(l.date)===i).reduce((a,l)=>a+l.min,0)),tgt=()=>360;
   $("#neck").innerHTML=WEEKS.map((_,i)=>{const f=Math.min(1,wm[i]/tgt(i));return`<div class="fret${[3,5,7,9,12].includes(i+1)?" inlay":""}${i===cw?" now":""}${f>=.85?" full":f?" some":""}" style="flex:${(1.6-i*.05).toFixed(2)};--f:${f.toFixed(2)}"><i></i></div>`}).join("")
     +[1,2,3,4,5,6].map(n=>`<span class="str" style="top:${n*14.3}%;height:${1+n*.3}px"></span>`).join("");
   const tq=wm.reduce((a,b)=>a+b,0),hrs=(tq/60).toLocaleString("es-ES",{maximumFractionDigits:1}),txt=(cw>=0?`Semana ${cw+1} de 13, `:"")+`${hrs} de 78 horas`;
@@ -354,7 +355,7 @@ function render(){
   $("#months").innerHTML=MONTHS.map((m,i)=>`<details${(open.length?open[i]:i===Math.max(0,cm))?" open":""}><summary>${m.name}<small>${m.goal}</small></summary><div><ul class="weeks">${WEEKS.slice(...m.w).map((w,k)=>`<li class="${m.w[0]+k===cw?"now":""}"><span>${w[0]}</span>${w[1]}</li>`).join("")}</ul><dl>${Object.entries(m.a).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><b>Materiales de mi mesa</b><div class="links">${m.links.map(([u,t])=>`<a href="../${u}/index.html">${esc(t)}</a>`).join("")}</div></div></details>`).join("");
   $("#years").innerHTML=YEARS.map(([y,t])=>`<li><b>${y}</b>${t}</li>`).join("");
 
-  const mon=add(today(),-((new Date().getDay()+6)%7)),days=[...Array(7)].map((_,i)=>add(mon,i));
+  const mon=add(today(),-((new Date().getDay()+6)%7)),days=[...Array(cw===0?8:7)].map((_,i)=>add(cw>=0&&cw<12?weekStart(cw):mon,i));
   const mins=days.map(d=>db.log.filter(l=>l.date===d).reduce((a,l)=>a+l.min,0)),mx=Math.max(...mins,60),tot=mins.reduce((a,b)=>a+b,0);
   $("#weektext").textContent=`${tot} de 360 minutos esta semana.`;
   $("#week").innerHTML=days.map((d,i)=>`<div class="day${mins[i]?"":" zero"}">${mins[i]||""}<b style="height:${Math.round(mins[i]/mx*75)}px"></b>${D(d).toLocaleDateString("es-ES",{weekday:"short"})}</div>`).join("");
