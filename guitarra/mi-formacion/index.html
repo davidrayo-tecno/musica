@@ -161,6 +161,7 @@ main[inert]{opacity:.45}
 .pl small{color:var(--muted)}
 .pl.on{outline:2px solid var(--accent)}
 .pl.on small{color:var(--accent);font-weight:600;font-size:1rem}
+.crit ul{margin:8px 0 0;padding-left:20px}.crit .exb,.crit li{margin:0 0 6px}
 .exb figure{margin:14px 0}
 .exb details{margin:10px 0;border:0}
 .exb summary{font:500 1rem "IBM Plex Sans",sans-serif;color:var(--accent)}
@@ -342,6 +343,20 @@ voces:{how:["Toca C, G, Am y F con tríadas en las cuerdas 1-2-3.","Para cada ca
 tres:{how:["Tresillos sobre A5: tres golpes iguales por clic.","Cambia de corcheas a tresillos sin que se mueva el pulso.","Después, Zombie: suave en la estrofa y con power chords en el estribillo."],play:[["met","3",60,"Tresillos"],["base",10,70]],test:"Zombie"},
 tonica:{how:["Pon la base y escucha dónde descansa la música.","Tararea esa nota: es la tónica.","Compruébala en la guitarra. En esta base es Do."],play:[["base",9,60]],test:"Otro ejercicio"},
 frase:{how:[...IMP,"Inventa una frase corta y repítela cambiando solo el ritmo.","Luego respóndele con otra frase.","Acaba en una nota del acorde que suena y grábate dos minutos."],play:[["base",9,70]],fig:5,test:"Improvisación de dos minutos"}};
+// Qué debe salir en cada grabación. dur = duración; pts = lo que tiene que verse y oírse
+const SEMI=["Solo la toma de semicorcheas a 80 con A5. No hace falta grabar las corcheas ni Stand by Me.","Deja sonar cuatro clics antes de entrar y toca un minuto entero, sin parar.","Si fallas, sigue tocando. Si te paras, sube la toma igual y apunta en qué segundo fue.","Debe oírse el acento en el primer golpe de cada tiempo.","Encuadre: la mano derecha entera, de la muñeca a las cuerdas."];
+const REC={
+crom:["40 segundos",["Tres recorridos seguidos, de la 4ª a la 1ª cuerda y vuelta, sin parar entre uno y otro.","Di el tempo en voz alta antes de empezar.","Usa el metrónomo, no la batería: así oigo mejor cada nota.","Encuadre: la mano izquierda de cerca, con los cuatro dedos y los trastes 5 a 8. Que también se vea la púa."]],
+lig:["1 minuto",["30 segundos de martillazos y 30 de pull-offs, con el metrónomo.","La segunda nota tiene que oírse tan fuerte como la primera.","Encuadre: la mano izquierda de cerca."]],
+bend:["1 minuto",["Toca primero la nota de destino y después el bend. Repítelo ocho veces.","Termina con cuatro notas largas con vibrato.","Sin base, para que pueda comprobar la afinación.","Encuadre: la mano izquierda de cerca."]],
+sbm:["1 minuto y 5 segundos",SEMI],sbmDos:["1 minuto y 5 segundos",SEMI],
+sbmAlt:["1 minuto",["Un compás de corcheas y otro de semicorcheas sobre A5, con el metrónomo a 60, sin parar.","Lo importante es el cambio: que el pulso no se mueva al pasar de una figura a otra.","Si fallas, sigue tocando.","Encuadre: la mano derecha entera, de la muñeca a las cuerdas."]],
+contra:["1 minuto",["Sobre A5, un compás normal y otro a contratiempo, con el metrónomo.","Marca el pulso con el pie y que se oiga o se vea.","Encuadre: la mano derecha entera."]],
+tres:["1 minuto",["Cuatro compases de corcheas y cuatro de tresillos sobre A5, con el metrónomo a 60, repetidos.","Los tres golpes del tresillo, iguales.","Encuadre: la mano derecha entera."]],
+impro:["2 minutos",["Dos minutos completos sobre la base en La menor. Mira el reloj del móvil.","Escucha una vuelta antes de entrar.","Usa solo las notas que pide la sesión y respeta los silencios: que se note dónde acaba cada frase.","Incluye alguna nota larga y repite al menos una frase cambiando el ritmo.","Encuadre: las dos manos."]]};
+REC.obj=REC.impro;REC.frase=["2 minutos",REC.impro[1].map(x=>x.replace("en La menor","C, G, Am, F"))];
+const RECDAY={"2026-12-27":[0,2,4],"2026-12-28":[2,4]}; // bloques que se graban; si no hay fecha: sábados 0, 2 y 4, el resto solo el 2
+const TIPS=["Volumen: tu guitarra más alta que la base o el metrónomo. Haz una prueba de cinco segundos y escúchala.","Sonido limpio, sin delay y con muy poca reverb.","Móvil en horizontal, apoyado y quieto, a un metro más o menos y con luz de frente.","Una sola toma: la primera, tal como salga."];
 // Guías de cada día detallado y de cada mes, en el orden de los bloques. Los números son el tempo de cada base o metrónomo.
 const PLANG={
 "2026-12-27":[["crom",60,60],["notas"],["sbm",80,80,80,60],["oidoCm"],["impro"]],
@@ -524,7 +539,7 @@ drawBase();
 
 /* ejercicios de la sesión */
 let openEx=null;const tempos={};
-const guide=i=>{const m=MONTHS.findIndex(m=>{const w=weekOf(day);return w>=m.w[0]&&w<m.w[1]});const [k,...b]=(PLANG[day]||MONTHG[m])[i];return{...G[k],play:G[k].play.map((p,j)=>p[0]==="met"?["met",p[1],b[j]||p[2],p[3]]:["base",p[1],b[j]||p[2],BASES[p[1]][0]])}};
+const guide=i=>{const m=MONTHS.findIndex(m=>{const w=weekOf(day);return w>=m.w[0]&&w<m.w[1]});const [k,...b]=(PLANG[day]||MONTHG[m])[i];return{...G[k],key:k,play:G[k].play.map((p,j)=>p[0]==="met"?["met",p[1],b[j]||p[2],p[3]]:["base",p[1],b[j]||p[2],BASES[p[1]][0]])}};
 const pk=(i,j)=>`${day}_${i}_${j}`;
 const bpmOf=(i,j)=>tempos[pk(i,j)]||guide(i).play[j][2];
 function player(i,p,j){const k=pk(i,j),on=playing===k;return`<div class="pl${on?" on":""}"><button class="btn" data-play="${i}_${j}">${on?"Parar":"Tocar"}</button><div><b>${esc(p[3])}</b><small data-live="${k}">${bpmOf(i,j)} bpm</small></div><button class="btn quiet" data-t="-5" data-p="${i}_${j}" aria-label="Bajar 5 bpm">−</button><button class="btn quiet" data-t="5" data-p="${i}_${j}" aria-label="Subir 5 bpm">+</button></div>`}
@@ -536,6 +551,8 @@ function exercise(i,b,n,txt,ok){
     if(g.chords)h+=`<p class="muted">${BASES[0][2]}</p>`;
     if(g.inv)h+=INV();
     for(const f of [g.fig,g.fig2])if(f!=null)h+=g.hide?`<details><summary>Ver el mapa para comprobar</summary>${SHEETS[f][2]}</details>`:`<figure><b>${SHEETS[f][0]}</b><div class="muted">${SHEETS[f][1]}</div>${SHEETS[f][2]}</figure>`;
+    const gr=(RECDAY[day]||(D(day).getDay()===6?[0,2,4]:[2])).includes(i)&&REC[g.key];
+    h+=gr?`<div class="crit"><b>Qué debe salir en la grabación (${gr[0]})</b><ul>${gr[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><details><summary>Cómo colocar el móvil y el sonido</summary><ul>${TIPS.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>`:`<p class="muted">Este ejercicio no hace falta grabarlo hoy.</p>`;
     h+=`<div class="row">${g.quiz?`<button class="btn quiet" data-train>Entrenador de notas</button>`:""}${g.link?`<a class="btn quiet" href="${SITE}${g.link[0]}/">${g.link[1]}</a>`:""}<button class="btn quiet" data-up="${i}">Subir mi grabación</button><button class="btn" data-done="${i}">${i<4?"Hecho, siguiente":"Hecho"}</button></div></div>`;
   }
   return h+"</div>";
