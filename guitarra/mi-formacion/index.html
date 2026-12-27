@@ -223,17 +223,17 @@ main[inert]{opacity:.45}
 
 <section class="view" id="grabaciones" role="tabpanel" aria-labelledby="t-grabaciones">
   <h2>Grabaciones</h2>
-  <div id="recoff"><p>Los vídeos y los comentarios se guardan en la versión completa, que es privada.</p><a class="btn" href="https://claude.ai/artifact/3aHnuzfaqLZauNRT5PCFU4">Abrir la versión completa</a></div>
+  <div id="recoff"><p id="offmsg">Aquí no se pueden subir grabaciones. Se suben en la versión completa, que es privada: ábrela con tu cuenta de Claude.</p><a class="btn" id="offlink" href="https://claude.ai/artifact/3aHnuzfaqLZauNRT5PCFU4">Abrir la versión completa</a><button class="btn" id="offretry" hidden>Volver a intentarlo</button></div>
   <div id="recon" hidden>
-  <p>Sube un vídeo de cada prueba y compara cómo suenas con el paso de las semanas.</p>
+  <p>Sube un vídeo o un audio de cada prueba y compara cómo suenas con el paso de las semanas.</p>
   <form id="fr">
     <label class="full">Prueba<select name="test" id="r-test"></select></label>
     <label>Fecha<input type="date" name="date" id="r-date" required></label>
     <label>Tempo (opcional)<input type="number" name="bpm" id="r-bpm" min="20" max="300" inputmode="numeric"></label>
     <label class="full">Nota (opcional)<input name="note" id="r-note" maxlength="300"></label>
-    <label class="full">Vídeo<input type="file" id="r-file" accept="video/*"></label>
+    <label class="full">Vídeo o audio<input type="file" id="r-file" accept="video/*,audio/*"></label>
     <div class="full"><video id="pv" controls playsinline hidden></video><p id="rmsg" role="status"></p>
-      <div class="row"><button type="button" class="btn" id="shrink" hidden>Reducir el vídeo</button><button class="btn" id="rsave" disabled>Guardar grabación</button></div></div>
+      <div class="row"><button type="button" class="btn" id="shrink" hidden>Preparar la grabación</button><button class="btn" id="rsave" disabled>Guardar grabación</button></div></div>
   </form><div id="recs"></div></div>
 </section>
 
@@ -535,7 +535,7 @@ function exercise(i,b,n,txt,ok){
     if(g.chords)h+=`<p class="muted">${BASES[0][2]}</p>`;
     if(g.inv)h+=INV();
     for(const f of [g.fig,g.fig2])if(f!=null)h+=g.hide?`<details><summary>Ver el mapa para comprobar</summary>${SHEETS[f][2]}</details>`:`<figure><b>${SHEETS[f][0]}</b><div class="muted">${SHEETS[f][1]}</div>${SHEETS[f][2]}</figure>`;
-    h+=`<div class="row">${g.quiz?`<button class="btn quiet" data-train>Entrenador de notas</button>`:""}${g.link?`<a class="btn quiet" href="${SITE}${g.link[0]}/">${g.link[1]}</a>`:""}<button class="btn quiet" data-up="${i}">Subir mi vídeo</button><button class="btn" data-done="${i}">${i<4?"Hecho, siguiente":"Hecho"}</button></div></div>`;
+    h+=`<div class="row">${g.quiz?`<button class="btn quiet" data-train>Entrenador de notas</button>`:""}${g.link?`<a class="btn quiet" href="${SITE}${g.link[0]}/">${g.link[1]}</a>`:""}<button class="btn quiet" data-up="${i}">Subir mi grabación</button><button class="btn" data-done="${i}">${i<4?"Hecho, siguiente":"Hecho"}</button></div></div>`;
   }
   return h+"</div>";
 }
@@ -659,13 +659,19 @@ let vid=null,vdur=0;
 $("#r-test").innerHTML=TESTS.map(x=>`<option>${esc(x)}</option>`).join("");
 const rmsg=m=>$("#rmsg").textContent=m;
 const once=(el,ok,ms=15000)=>new Promise((y,n)=>{const T=setTimeout(()=>n(Error("tiempo")),ms);el.addEventListener(ok,()=>{clearTimeout(T);y()},{once:true});el.addEventListener("error",()=>{clearTimeout(T);n(Error("vídeo"))},{once:true})});
-async function choose(f,dur){
+let vaudio=false;
+const kindOf=f=>{const x=(f.name||"").toLowerCase().split(".").pop();return f.type||({mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime","3gp":"video/3gpp",mkv:"video/x-matroska",mp3:"audio/mpeg",m4a:"audio/mp4",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",amr:"audio/amr"}[x]||"")};
+async function choose(f,dur,audio){
   vid=null;$("#rsave").disabled=true;$("#shrink").hidden=true;const v=$("#pv");v.hidden=true;if(!f){rmsg("");return}
-  if(!f.type.startsWith("video/")){rmsg("Ese archivo no es un vídeo.");return}
-  vid=f;v.src=URL.createObjectURL(f);v.hidden=false;vdur=dur||0;
+  const ty=kindOf(f);
+  if(!/^(video|audio)\//.test(ty)){rmsg("Ese archivo no es un vídeo ni un audio.");return}
+  vid=f.type===ty?f:new File([f],f.name,{type:ty});vaudio=audio??ty.startsWith("audio/");
+  v.src=URL.createObjectURL(vid);v.hidden=false;vdur=dur||0;
   if(!dur){try{if(v.readyState<1)await once(v,"loadedmetadata");vdur=isFinite(v.duration)?v.duration:0}catch(e){}}
-  if(f.size>MAXV){rmsg(`Ocupa ${MB(f.size)} y el máximo es 32 MB. Redúcelo aquí: tarda lo que dura el vídeo.`);$("#shrink").hidden=false}
-  else{rmsg(`Vídeo listo, ${MB(f.size)}.`);$("#rsave").disabled=false}
+  // Claude solo guarda MP4 y WebM de hasta 32 MB; lo demás se convierte antes de subirlo
+  const fmt=ty!=="video/mp4"&&ty!=="video/webm";
+  if(fmt||f.size>MAXV){rmsg((fmt?"Hay que convertir esta grabación antes de guardarla.":`Ocupa ${MB(f.size)} y el máximo es 32 MB.`)+" Pulsa «Preparar la grabación»: tarda lo mismo que dura.");$("#shrink").hidden=false}
+  else{rmsg(`Grabación lista, ${MB(f.size)}.`);$("#rsave").disabled=false}
 }
 $("#r-file").onchange=e=>choose(e.target.files[0]);
 $("#shrink").onclick=async()=>{
@@ -676,32 +682,33 @@ $("#shrink").onclick=async()=>{
     ax=new (window.AudioContext||window.webkitAudioContext)();ax.resume();
     const out=ax.createMediaStreamDestination();ax.createMediaElementSource(v).connect(out);
     if(v.readyState<1)await once(v,"loadedmetadata");
-    const k=Math.min(1,480/Math.min(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;
+    const W=v.videoWidth,H=v.videoHeight,k=W?Math.min(1,480/Math.min(W,H)):1,c=document.createElement("canvas"),au=!W;c.width=W?Math.round(W*k/2)*2:480;c.height=W?Math.round(H*k/2)*2:160;
     const g=c.getContext("2d"),st=c.captureStream(25);out.stream.getAudioTracks().forEach(x=>st.addTrack(x));
     const type=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x))||"";
-    const dur=v.duration,rate=Math.min(900000,Math.floor(26*1048576*8/dur)-128000);if(rate<150000){rmsg("El vídeo es demasiado largo. Recórtalo en el móvil a menos de diez minutos.");return}
+    if(!isFinite(v.duration)){const w=once(v,"seeked");v.currentTime=1e7;await w;const z=once(v,"seeked");v.currentTime=0;await z}
+    const dur=v.duration,rate=Math.min(900000,Math.floor(26*1048576*8/dur)-128000);if(rate<150000){rmsg("Es demasiado larga. Recórtala en el móvil a menos de diez minutos.");return}
     const rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:rate,audioBitsPerSecond:128000}),parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
-    const draw=()=>{g.drawImage(v,0,0,c.width,c.height);rmsg(`Reduciendo, ${Math.round(v.currentTime)} de ${Math.round(dur)} segundos. Deja la pantalla encendida.`);raf=requestAnimationFrame(draw)};
+    const draw=()=>{if(au){g.fillStyle="#211c16";g.fillRect(0,0,480,160);g.fillStyle="#e9a23b";g.fillRect(0,150,480*v.currentTime/dur,10);g.fillStyle="#f3ece0";g.font="600 30px sans-serif";g.fillText("Grabación de audio",24,90)}else g.drawImage(v,0,0,c.width,c.height);rmsg(`Preparando, ${Math.round(v.currentTime)} de ${Math.round(dur)} segundos. Deja la pantalla encendida.`);raf=requestAnimationFrame(draw)};
     const end=once(v,"ended",(dur*2+30)*1000);await v.play();rec.start(1000);draw();await end;
     const stop=once(rec,"stop");rec.stop();await stop;cancelAnimationFrame(raf);
     const ty=(rec.mimeType||type).split(";")[0]||"video/webm";
-    await choose(new File(parts,"practica."+(ty.includes("mp4")?"mp4":"webm"),{type:ty}),dur);
-  }catch(e){rmsg("Este navegador no ha podido reducirlo. Recorta el vídeo o grábalo a 480p o 720p y vuelve a elegirlo.")}
+    await choose(new File(parts,"practica."+(ty.includes("mp4")?"mp4":"webm"),{type:ty}),dur,au);
+  }catch(e){rmsg("Este navegador no ha podido convertirla. Graba en formato MP4, a 720p o menos, y vuelve a elegir el archivo.")}
   finally{cancelAnimationFrame(raf);ax&&ax.close();$("#shrink").disabled=false}
 };
 $("#fr").addEventListener("submit",async e=>{
-  e.preventDefault();if(!vid||!C)return;const f=e.target,o=Object.fromEntries(new FormData(f));$("#rsave").disabled=true;rmsg("Subiendo el vídeo…");
+  e.preventDefault();if(!vid||!C)return;const f=e.target,o=Object.fromEntries(new FormData(f));$("#rsave").disabled=true;rmsg("Subiendo la grabación. No cierres la página.");
   let up;
   try{
     up=await C.assets.upload(vid);
-    await C.db.collection("grabaciones").add({test:o.test,date:o.date,bpm:int(o.bpm,20,300),note:o.note.trim(),assetId:up.id,dur:Math.round(vdur),status:"nuevo",quick:"",review:"",at:new Date().toISOString()});
+    await C.db.collection("grabaciones").add({test:o.test,date:o.date,bpm:int(o.bpm,20,300),note:o.note.trim(),assetId:up.id,dur:Math.round(vdur),audio:vaudio,status:"nuevo",quick:"",review:"",at:new Date().toISOString()});
     f.reset();resetDates();await choose(null);rmsg("Grabación guardada.");
-  }catch(x){if(up)C.assets.delete(up.id).catch(()=>{});rmsg(x&&x.code==="unsupported_type"?x.message:x&&x.code==="quota_exceeded"?"No queda espacio. Borra grabaciones antiguas y vuelve a intentarlo.":BAD);$("#rsave").disabled=false}
+  }catch(x){if(up)C.assets.delete(up.id).catch(()=>{});rmsg(({unsupported_type:x.message,too_large:"Ocupa más de 32 MB. Vuelve a elegir el archivo y pulsa «Preparar la grabación».",quota_or_state:"No queda espacio. Borra grabaciones antiguas y vuelve a intentarlo.",quota_exceeded:"No queda espacio. Borra grabaciones antiguas y vuelve a intentarlo.",upstream_auth:"Tu sesión ha caducado. Recarga la página y entra con tu cuenta.",rate_limited:"Demasiados intentos seguidos. Espera un minuto."}[x&&x.code])||`No se ha podido guardar la grabación${x&&x.code?` (${x.code})`:""}. Vuelve a intentarlo.`);$("#rsave").disabled=false}
 });
 function drawRecs(){
   const h=TESTS.map(t=>[t,recs.filter(r=>r.test===t).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at).localeCompare(String(a.at)))]).filter(x=>x[1].length).map(([t,l])=>`<h3 class="group">${esc(t)}</h3>`+l.map(r=>`<div class="rec"><h4>${isDate(r.date)?nice(r.date):""}${r.bpm?`, ${esc(r.bpm)} bpm`:""}</h4><video controls playsinline preload="metadata" src="/_blob/${encodeURIComponent(r.assetId)}"></video>${r.note?`<p class="muted">${esc(r.note)}</p>`:""}
 ${r.quick?`<div class="fbk"><b>Comentario sobre la imagen</b><p>${esc(r.quick)}</p></div>`:""}${r.review?`<div class="fbk"><b>Revisión de Claude, con sonido</b><p>${esc(r.review)}</p></div>`:""}
-<div class="row">${C&&C.sample?`<button class="btn quiet" data-quick="${esc(r.id)}">${r.quick?"Repetir comentario":"Comentar postura y manos"}</button>`:""}${r.status==="pendiente"?"":`<button class="btn quiet" data-full="${esc(r.id)}">Pedir revisión con sonido</button>`}<button class="btn quiet" data-rdel="${esc(r.id)}">Borrar</button></div>
+<div class="row">${C&&C.sample&&!r.audio?`<button class="btn quiet" data-quick="${esc(r.id)}">${r.quick?"Repetir comentario":"Comentar postura y manos"}</button>`:""}${r.status==="pendiente"?"":`<button class="btn quiet" data-full="${esc(r.id)}">Pedir revisión con sonido</button>`}<button class="btn quiet" data-rdel="${esc(r.id)}">Borrar</button></div>
 ${r.status==="pendiente"?`<p>Revisión pedida. Escribe a Claude «revisa mis grabaciones» en el chat.</p>`:""}</div>`).join("")).join("");
   $("#recs").innerHTML=h||`<div class="none">Tus grabaciones aparecerán aquí, agrupadas por prueba.</div>`;
 }
@@ -733,15 +740,22 @@ async function start(){
   const slow=setTimeout(()=>net("Tus datos tardan en cargar. Comprueba la conexión y que has entrado con tu cuenta de Claude."),12000);
   for(let i=0;i<40&&!(window.claude&&window.claude.use);i++)await new Promise(y=>setTimeout(y,250));
   if(!(window.claude&&window.claude.use))return;
-  const [d,assets,sample]=await Promise.all(["db","assets","sample"].map(n=>window.claude.use(n).catch(()=>null)));
+  const use=n=>window.claude.use(n).catch(()=>null),d=await use("db");
   if(!d){clearTimeout(slow);net("Abre esta página con tu cuenta de Claude para ver y guardar tus datos.");return}
-  let s1=false,s2=false;const c={db:d,assets,sample};
-  const ready=()=>{if(s1&&s2&&!C){clearTimeout(slow);C=c;free();if(assets){$("#recon").hidden=false;$("#recoff").hidden=true}render();drawRecs();drawQuiz()}};
+  let s1=false,s2=false;const c={db:d,assets:null,sample:null};
+  const ready=()=>{if(s1&&s2&&!C){clearTimeout(slow);C=c;free();render();drawRecs();drawQuiz()}};
   const fail=()=>{clearTimeout(slow);net("No se han podido cargar tus datos. Recarga la página.")};
   d.doc("plan/estado").onSnapshot(s=>{if(s.metadata.fromCache&&!C)return;if(!dirty&&!writing){const log=db.log;db=clean(s.exists?s.data():{});db.log=log}s1=true;C?render():ready()},fail);
   d.collection("practicas").onSnapshot(s=>{if(s.metadata.fromCache&&!C)return;db.log=s.docs.flatMap(x=>clean({log:[x.data()]}).log.map(o=>({...o,id:x.id})));s2=true;C?render():ready()},fail);
   d.collection("grabaciones").onSnapshot(s=>{recs=s.docs.map(x=>({...x.data(),id:x.id}));drawRecs()},fail);
-  if(sample)sample.limits().then(l=>{if(!l||!l.images)c.sample=null;drawRecs()}).catch(()=>{c.sample=null;drawRecs()});
+  const up=async()=>{
+    $("#offlink").hidden=true;$("#offretry").hidden=true;$("#offmsg").textContent="Preparando la subida de grabaciones…";
+    c.assets=await use("assets");
+    if(c.assets){$("#recon").hidden=false;$("#recoff").hidden=true}
+    else{$("#offmsg").textContent="No se ha podido activar la subida. Comprueba que has entrado con la cuenta de Claude con la que creamos la página y recárgala.";$("#offretry").hidden=false}
+  };
+  $("#offretry").onclick=up;up();
+  use("sample").then(async s=>{const l=s&&await s.limits();if(l&&l.images)c.sample=s;drawRecs()}).catch(()=>{});
 }
 resetDates();render();drawQuiz();show(location.hash.slice(1));start();
 </script>
