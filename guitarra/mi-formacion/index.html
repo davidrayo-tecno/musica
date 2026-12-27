@@ -234,7 +234,7 @@ main[inert]{opacity:.45}
     <label class="full">Vídeo o audio<input type="file" id="r-file" accept="video/*,audio/*"></label>
     <div class="full"><video id="pv" controls playsinline hidden></video><p id="rmsg" role="status"></p>
       <div class="row"><button type="button" class="btn" id="shrink" hidden>Preparar la grabación</button><button class="btn" id="rsave" disabled>Guardar grabación</button></div></div>
-  </form><div id="recs"></div></div>
+  </form></div><div id="recs"></div>
 </section>
 
 <section class="view" id="herramientas" role="tabpanel" aria-labelledby="t-herramientas">
@@ -707,9 +707,9 @@ $("#fr").addEventListener("submit",async e=>{
   }catch(x){if(up)C.assets.delete(up.id).catch(()=>{});rmsg(({unsupported_type:x.message,too_large:"Ocupa más de 32 MB. Vuelve a elegir el archivo y pulsa «Preparar la grabación».",quota_or_state:"No queda espacio. Borra grabaciones antiguas y vuelve a intentarlo.",quota_exceeded:"No queda espacio. Borra grabaciones antiguas y vuelve a intentarlo.",upstream_auth:"Tu sesión ha caducado. Recarga la página y entra con tu cuenta.",rate_limited:"Demasiados intentos seguidos. Espera un minuto."}[x&&x.code])||`No se ha podido guardar la grabación${x&&x.code?` (${x.code})`:""}. Vuelve a intentarlo.`);$("#rsave").disabled=false}
 });
 function drawRecs(){
-  const h=TESTS.map(t=>[t,recs.filter(r=>r.test===t).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at).localeCompare(String(a.at)))]).filter(x=>x[1].length).map(([t,l])=>`<h3 class="group">${esc(t)}</h3>`+l.map(r=>`<div class="rec"><h4>${isDate(r.date)?nice(r.date):""}${r.bpm?`, ${esc(r.bpm)} bpm`:""}</h4><video controls playsinline preload="metadata" src="/_blob/${encodeURIComponent(r.assetId)}"></video>${r.note?`<p class="muted">${esc(r.note)}</p>`:""}
+  const h=TESTS.map(t=>[t,recs.filter(r=>r.test===t).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at).localeCompare(String(a.at)))]).filter(x=>x[1].length).map(([t,l])=>`<h3 class="group">${esc(t)}</h3>`+l.map(r=>`<div class="rec"><h4>${isDate(r.date)?nice(r.date):""}${r.bpm?`, ${esc(r.bpm)} bpm`:""}</h4>${r.assetId?`<video controls playsinline preload="metadata" src="/_blob/${encodeURIComponent(r.assetId)}"></video>`:""}${r.note?`<p class="muted">${esc(r.note)}</p>`:""}
 ${r.quick?`<div class="fbk"><b>Comentario sobre la imagen</b><p>${esc(r.quick)}</p></div>`:""}${r.review?`<div class="fbk"><b>Revisión de Claude, con sonido</b><p>${esc(r.review)}</p></div>`:""}
-<div class="row">${C&&C.sample&&!r.audio?`<button class="btn quiet" data-quick="${esc(r.id)}">${r.quick?"Repetir comentario":"Comentar postura y manos"}</button>`:""}${r.status==="pendiente"?"":`<button class="btn quiet" data-full="${esc(r.id)}">Pedir revisión con sonido</button>`}<button class="btn quiet" data-rdel="${esc(r.id)}">Borrar</button></div>
+${r.assetId?`<div class="row">${C&&C.sample&&!r.audio?`<button class="btn quiet" data-quick="${esc(r.id)}">${r.quick?"Repetir comentario":"Comentar postura y manos"}</button>`:""}${r.status==="pendiente"?"":`<button class="btn quiet" data-full="${esc(r.id)}">Pedir revisión con sonido</button>`}<button class="btn quiet" data-rdel="${esc(r.id)}">Borrar</button></div>`:""}
 ${r.status==="pendiente"?`<p>Revisión pedida. Escribe a Claude «revisa mis grabaciones» en el chat.</p>`:""}</div>`).join("")).join("");
   $("#recs").innerHTML=h||`<div class="none">Tus grabaciones aparecerán aquí, agrupadas por prueba.</div>`;
 }
@@ -759,7 +759,7 @@ async function start(){
   use("sample").then(async s=>{const l=s&&await s.limits();if(l&&l.images)c.sample=s;drawRecs()}).catch(()=>{});
 }
 // Copia pública de la práctica: se actualiza a mano desde la versión completa
-if(!CLOUD)fetch("datos.json").then(x=>x.json()).then(x=>{const d=clean(x),k=o=>[o.date,o.min,o.what].join("|"),h=new Set(db.log.map(k));db.log.push(...d.log.filter(o=>!h.has(k(o))));for(const s in d.ses)db.ses[s]=[...new Set([...(db.ses[s]||[]),...d.ses[s]])];db.lvl={...d.lvl,...db.lvl};render()}).catch(()=>{});
+if(!CLOUD)fetch("datos.json").then(x=>x.json()).then(x=>{const d=clean(x),k=o=>[o.date,o.min,o.what].join("|"),h=new Set(db.log.map(k));db.log.push(...d.log.filter(o=>!h.has(k(o))));for(const s in d.ses)db.ses[s]=[...new Set([...(db.ses[s]||[]),...d.ses[s]])];db.lvl={...d.lvl,...db.lvl};recs=Array.isArray(x.revisiones)?x.revisiones:[];render();drawRecs()}).catch(()=>{});
 resetDates();render();drawQuiz();show(location.hash.slice(1));start();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

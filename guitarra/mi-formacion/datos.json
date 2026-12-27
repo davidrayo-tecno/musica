@@ -24,5 +24,37 @@
    "bpm": null,
    "q": null
   }
+ ],
+ "revisiones": [
+  {
+   "test": "Improvisación de dos minutos",
+   "date": "2026-12-27",
+   "review": "Lo que he medido: 1 minuto y 32 segundos sobre la base a 70. Se pedían dos minutos. Escuchas la base unos seis segundos antes de entrar y luego tocas casi todo en corcheas, con algunas pausas.\n\nBien: entras después de escuchar, no te pierdes y dejas algún silencio.\n\nA corregir: el ritmo es casi siempre el mismo. Suena a recorrer la escala más que a decir algo. Te faltan notas largas y frases que se repitan.\n\nLo que no puedo juzgar bien: qué nota exacta cae en cada acorde, porque la base la tapa en parte.\n\nMañana: solo La, Do y Re. Frase de dos compases, silencio de dos compases, y así durante dos minutos completos.",
+   "at": "2026-12-27T14:05:57.621Z"
+  },
+  {
+   "test": "Cromático",
+   "date": "2026-12-27",
+   "review": "Lo que he medido: tres recorridos seguidos, subiendo y bajando, sin parar. La base va a 90 bpm, no a los 60 que pedía el plan. Las notas caen cerca del pulso, con una variación habitual de unas dos centésimas de segundo.\n\nBien: a 90 mantienes el orden y no te descuelgas en los cambios de cuerda ni en la vuelta.\n\nA corregir: en las imágenes el meñique se queda estirado y separado del mástil mientras tocan los otros dedos. Tenlo curvado y cerca de la cuerda.\n\nLo que no puedo juzgar: si alguna nota trastea o si la púa alterna siempre. Pídele a Mario que lo mire.\n\nMañana: empieza a 90 y sube a 95 solo si salen tres recorridos limpios seguidos.",
+   "at": "2026-12-27T13:23:07.228Z"
+  },
+  {
+   "test": "Stand by Me",
+   "date": "2026-12-27",
+   "review": "Lo que he medido: unas dos vueltas con la base a 110 bpm, casi el doble de los 60 que pedía el plan. Los cambios a Am, F, G y C coinciden con los de la base en las dos vueltas y no te paras.\n\nBien: rasgueas de forma continua y cambias a tiempo. En la evaluación te pusiste un 0 en rasgueo, y esto no es un 0.\n\nA corregir: el ejercicio era un golpe por compás y te lo has saltado. Tocar rápido no sustituye a dejar sonar el acorde entero y limpio.\n\nLo que no puedo juzgar bien: la limpieza de cada cuerda, porque la base suena a la vez.\n\nMañana: cuatro negras por compás a 80, con todas las cuerdas del acorde sonando, y después cuatro vueltas seguidas a 110.",
+   "at": "2026-12-27T13:50:20.232Z"
+  },
+  {
+   "test": "Otro ejercicio",
+   "date": "2026-12-27",
+   "review": "Lo que he medido: 24 notas, una cada cuatro clics a 60, de La a Sol. Las 24 tienen la altura correcta y no falta ninguna de las que hay entre los trastes 5 y 10.\n\nBien: el recorrido está completo, incluido el Do de la 4ª cuerda, traste 10, que habías fallado en la evaluación escrita.\n\nLo que no demuestra: has ido en orden y con cuatro segundos por nota. Eso prueba que sabes dónde están, no que las encuentres sin pensar.\n\nMañana: notas al azar con el entrenador. Quiero al menos 18 de 20, y luego una nota cada dos clics.",
+   "at": "2026-12-27T13:33:50.734Z"
+  },
+  {
+   "test": "Semicorcheas a 80 bpm",
+   "date": "2026-12-27",
+   "review": "Lo que he medido: unos 12 segundos tocando, cuatro compases a 80. Se pedía un minuto. Empiezas algo por delante del clic y acabas por detrás: en total pierdes unas 8 centésimas de segundo, casi media semicorchea.\n\nBien: se oye el acento en el primer golpe de cada tiempo y no te saltas golpes.\n\nA corregir: te vas frenando. En un minuto entero, ese retraso te sacaría del pulso. Además, el tercer golpe de cada grupo suena más flojo que los demás.\n\nEsta es tu prioridad. Mañana: un minuto completo a 70, relajado y con los cuatro golpes iguales. Si llegas al final pegado al clic, repites a 80 y lo grabas entero.",
+   "at": "2026-12-27T13:48:16.916Z"
+  }
  ]
 }
