@@ -6,6 +6,7 @@ Cada material está en su propia carpeta dentro de `guitarra/`, con un `index.ht
 
 ## Notas
 
+- **Mi formación** sigue el plan 2027-2031. Los contenidos (semanas, sesiones, indicadores) se editan al principio del script de la página. Lo que se apunta se guarda solo en el navegador; se puede descargar y cargar una copia.
 - **Diario de guitarra** y **Rutinas de guitarra** guardan sus datos (historial, vídeos, rutinas, progreso) en la versión original de Claude; la copia de aquí muestra la interfaz pero no esos datos.
 - **C C F G · Práctica** usa una pista `track.mp4` que no está en el repositorio; el audio solo suena en el original.
 - Las fichas *Un buen día* y *Knockin' on Heaven's Door* son documentos exportados a HTML.

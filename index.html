@@ -105,6 +105,9 @@ const CATS = {
 };
 
 const ITEMS = [
+  {cat:"seg", title:"Mi formación como guitarrista", path:"guitarra/mi-formacion/",
+   kind:"Plan", desc:"Proyecto 2027-2031: la sesión de cada día, el plan del trimestre, diario de práctica, metrónomo, entrenador de notas y progreso por competencias.",
+   tags:["2027-2031","Sesión diaria","Progreso"]},
   {cat:"seg", title:"Diario de guitarra", path:"guitarra/diario-de-guitarra/", orig:"https://claude.ai/artifact/BhcyK9FnTXAsMdqniWiJs4",
    kind:"Diario", desc:"Sube el vídeo de cada práctica del plan o del repertorio, recibe un comentario al momento y pide una revisión completa cuando quieras.",
    tags:["Vídeo","Historial"], note:"El historial y los vídeos solo están en el original."},
@@ -192,7 +195,7 @@ function card(it){
     <p>${esc(it.desc)}</p>
     ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
     <div class="meta">${it.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-    <div class="actions"><span class="open">Abrir →</span><a class="orig" href="${it.orig}" target="_blank" rel="noopener">Original</a></div>
+    <div class="actions"><span class="open">Abrir →</span>${it.orig ? `<a class="orig" href="${it.orig}" target="_blank" rel="noopener">Original</a>` : ""}</div>
   </article>`;
 }
 
