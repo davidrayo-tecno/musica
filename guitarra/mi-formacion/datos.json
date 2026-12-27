@@ -1,0 +1,28 @@
+{
+ "lvl": {},
+ "ses": {
+  "2026-12-27": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "ev": {
+  "w1": [],
+  "q1": []
+ },
+ "tasks": [],
+ "quiz": [],
+ "log": [
+  {
+   "date": "2026-12-27",
+   "min": 60,
+   "what": "Evaluación práctica inicial: técnica, mástil y armonía, ritmo y repertorio, oído musical, improvisación",
+   "note": "",
+   "bpm": null,
+   "q": null
+  }
+ ]
+}
