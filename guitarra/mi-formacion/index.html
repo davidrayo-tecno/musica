@@ -126,7 +126,8 @@ dt{color:var(--muted)}dd{margin:0}
 .met output{font:700 3rem/1 "Barlow Condensed",sans-serif}
 .met input{padding:0;accent-color:var(--accent)}
 .met label{color:var(--muted);display:grid;gap:5px;font-size:.9rem}
-.sub{margin:34px 0 6px}
+.ex{scroll-margin-top:60px}
+.sub{margin:34px 0 6px;scroll-margin-top:66px}
 #msg,#tmsg{min-height:1.6em;color:var(--accent)}
 @media(max-width:480px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
 .rec{padding:16px 0;border-top:1px solid var(--line)}
@@ -134,13 +135,44 @@ dt{color:var(--muted)}dd{margin:0}
 .rec h4{margin:0;font:600 1rem/1.4 "IBM Plex Sans",sans-serif}
 .rec p{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
 .fbk{background:var(--panel);border-radius:10px;padding:12px 14px;margin:10px 0}
-.fbk b{display:block}
+.fbk b{display:block}.fbk p{margin:4px 0 0;white-space:pre-line}
 .group{margin:26px 0 8px}
 #net{color:var(--accent);margin:0}
 #net:not(:empty){padding:14px 0 0}
 main[inert]{opacity:.45}
 .btn:disabled{opacity:.5;cursor:default}
 .del.ask{color:var(--accent);font-size:.95rem;font-weight:600}
+.ex{border-top:1px solid var(--line)}
+.exh{display:flex;gap:12px;align-items:flex-start;padding:14px 0}
+.exh input{width:26px;min-height:26px;height:26px;margin:0;accent-color:var(--ok);flex:none}
+.exh button{flex:1;display:flex;gap:10px;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer}
+.exh button>span{flex:1}
+.exh b{display:block;font-size:1.05rem}
+.exh small{color:var(--muted);font-size:.95rem}
+.exh em{font-style:normal;color:var(--accent);white-space:nowrap;text-align:right}
+.exh em u{display:block;color:var(--ink);text-underline-offset:4px}
+.ex.ok .exh b{color:var(--ok)}
+.exb{padding:0 0 22px}
+.exb ol{margin:0 0 16px;padding-left:22px}
+.exb li{margin:0 0 8px}
+.pl{display:grid;grid-template-columns:92px minmax(0,1fr) 44px 44px;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:10px;margin:0 0 8px}
+.pl .btn{padding:10px 0;text-align:center}
+.pl b,.pl small{display:block;line-height:1.3}
+.pl small{color:var(--muted)}
+.pl.on{outline:2px solid var(--accent)}
+.pl.on small{color:var(--accent);font-weight:600;font-size:1rem}
+.exb figure{margin:14px 0}
+.exb details{margin:10px 0;border:0}
+.exb summary{font:500 1rem "IBM Plex Sans",sans-serif;color:var(--accent)}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 8px}
+.chart div{position:relative;overflow:hidden;background:var(--panel);border-radius:8px;padding:14px 0;text-align:center;font:700 1.7rem/1 "Barlow Condensed",sans-serif}
+.chart .on{background:var(--accent);color:#1b140a}
+.beats{display:flex;gap:6px;margin-bottom:14px}
+.beats i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.beats i.on{background:var(--accent)}
+.parts{display:flex;flex-wrap:wrap;gap:4px 20px}
+.parts label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:1rem;color:var(--ink)}
+.parts input{width:22px;min-height:22px;height:22px}
 </style>
 </head>
 <body>
@@ -209,8 +241,18 @@ main[inert]{opacity:.45}
   <h2>Metrónomo</h2>
   <div class="met"><div><output id="bpmo">60</output> bpm</div>
     <input type="range" id="bpm" min="40" max="120" value="60" aria-label="Tempo">
-    <label>Patrón<select id="pat"><option value="1">Negras</option><option value="2">Corcheas, acento cada dos</option><option value="4">Semicorcheas, acento cada cuatro</option><option value="3">Tresillos de corchea</option><option value="d">Semicorcheas, acentos desplazados</option></select></label>
+    <label>Patrón<select id="pat"><option value="1">Negras</option><option value="2">Corcheas, acento cada dos</option><option value="4">Semicorcheas, acento cada cuatro</option><option value="3">Tresillos de corchea</option><option value="a">Un compás de corcheas y otro de semicorcheas</option><option value="d">Semicorcheas, acentos desplazados</option></select></label>
     <div><button class="btn" id="mplay">Empezar</button></div></div>
+  <h2 class="sub" id="bases">Bases para tocar encima</h2><p>Batería, bajo y acordes generados aquí mismo. Tú pones la guitarra.</p>
+  <div class="met">
+    <label>Base<select id="b-set"></select></label>
+    <div><output id="b-bpmo">60</output> bpm</div>
+    <input type="range" id="b-bpm" min="50" max="125" value="60" aria-label="Tempo de la base">
+    <div><div class="chart" id="b-chart"></div><div class="beats" id="b-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="b-now" class="muted"></div></div>
+    <div class="parts"><label><input type="checkbox" id="b-d" checked>Batería</label><label><input type="checkbox" id="b-b" checked>Bajo</label><label><input type="checkbox" id="b-c" checked>Acordes</label></div>
+    <div><button class="btn" id="b-play">Tocar la base</button></div>
+    <p class="muted" id="b-tip"></p>
+  </div>
   <h2 class="sub">Notas entre los trastes 5 y 10</h2><p>20 notas al azar. El objetivo de la semana 1 es acertar 16.</p>
   <div id="quiz"></div>
   <h2 class="sub">Fichas de consulta</h2><p>La primera cuerda está arriba. Úsalas para comprobar después de responder.</p>
@@ -257,6 +299,57 @@ const EV={
 w1:[["Notas","16 de 20 localizadas"],["Octavas","9 de 10"],["Intervalos","8 de 10"],["Cromático","60-65 bpm en corcheas"],["Corcheas","80 bpm durante un minuto"],["Semicorcheas","80 bpm durante un minuto"],["Repertorio","Cuatro vueltas sin detenerme"],["Improvisación","Dos minutos con frases y silencios"],["Grabaciones","Iniciales y finales guardadas"],["Práctica","360 minutos"]],
 q1:[["Mástil","Notas naturales entre trastes 5 y 10 con al menos 90% de aciertos"],["Intervalos","Terceras, quintas y octavas, incluido el cambio de 3ª a 2ª cuerda"],["Tríadas","Tres disposiciones cerradas mayores y menores en cuerdas 1-2-3"],["Arpegios","Mayores y menores dentro de la zona estudiada"],["Armonía","Encadenar Do, Sol, La menor y Fa con mínimo desplazamiento"],["Ritmo","Semicorcheas a 80 bpm un minuto, con precisión y acentos"],["Técnica","Mejora observable en limpieza, coordinación y relajación"],["Oído","Distinguir mayores y menores con al menos 80% de aciertos"],["Improvisación","Dos minutos con frases, silencios y algunas notas objetivo"],["Repertorio","Tres canciones completas sin detenerme"],["Constancia","Al menos el 85% de la práctica prevista"],["Autonomía","Organizar una sesión y detectar dificultades concretas"]]};
 const TESTS=["Cromático","Semicorcheas a 80 bpm","Improvisación de dos minutos","Stand by Me","Have You Ever Seen the Rain","Zombie","Otro ejercicio"];
+// Bases: un acorde por compás de 4/4. [raíz en semitonos desde Do, menor, nombre]
+const _={C:[0,0,"C"],Am:[9,1,"Am"],F:[5,0,"F"],G:[7,0,"G"],A:[9,0,"A"],Fm:[6,1,"F♯m"],D:[2,0,"D"],E:[4,0,"E"],Cm:[0,1,"Cm"],A5:[9,2,"A5"],Em:[4,1,"Em"]};
+// Al final de cada base: partes que suenan (d batería, b bajo, c acordes)
+const BASES=[
+ ["Stand by Me en Do, para estudiar",[_.C,_.C,_.Am,_.Am,_.F,_.G,_.C,_.C],"Digitaciones, de la 6ª a la 1ª cuerda: C x32010, Am x02210, F 133211, G 320003.","dbc"],
+ ["Stand by Me en La, tono original",[_.A,_.A,_.Fm,_.Fm,_.D,_.E,_.A,_.A],"Para tocar con la grabación original. Digitaciones: A x02220, F♯m 244222, D xx0232, E 022100.","dbc"],
+ ["Improvisar en La menor",[_.Am,_.Am,_.F,_.G],"Usa la pentatónica menor de La en el traste 5. Empieza con La (4ª/7), Do (3ª/5) y Re (3ª/7).","dbc"],
+ ["Batería sola",[_.A5,_.A5,_.A5,_.A5].map((c,i)=>[c[0],c[1],String(i+1)]),"Para el cromático y cualquier ejercicio de técnica.","d"],
+ ["Ritmo sobre A5",[_.A5,_.A5,_.A5,_.A5],"A5: 6ª/5 con índice, 5ª/7 con anular y 4ª/7 con meñique. Silencia las demás cuerdas.","db"],
+ ["Do mayor y Do menor",[_.C,_.C,_.Cm,_.Cm],"Dos compases de cada uno. Solo cambia la tercera: Mi baja a Mi♭.","c"],
+ ["La menor y La mayor",[_.Am,_.Am,_.A,_.A],"Dos compases de cada uno. Solo cambia la tercera: Do sube a Do♯.","c"],
+ ["Do mayor y La menor",[_.C,_.C,_.Am,_.Am],"Comparten Do y Mi. Cambia el bajo y Sol pasa a La.","c"],
+ ["Do mayor mantenido",[_.C,_.C,_.C,_.C],"Para tararear Do, Mi y Sol encima.","c"],
+ ["Progresión C, G, Am, F",[_.C,_.G,_.Am,_.F],"La progresión I-V-vi-IV en Do.","dbc"],
+ ["Zombie",[_.Em,_.C,_.G,_.D],"Un acorde por compás en Mi menor. El tempo de estudio llega a 84.","dbc"]];
+// Guías de ejercicio: how = pasos; play = ["met",patrón,bpm,nombre] o ["base",nº de base,bpm]; fig = ficha; test = prueba para el vídeo
+const IMP=["Pon la base y escucha una vuelta entera antes de tocar."];
+const G={
+crom:{how:["Coloca índice, medio, anular y meñique en los trastes 5, 6, 7 y 8 de la 4ª cuerda.","Toca 5-6-7-8 en la 4ª, luego en la 3ª, la 2ª y la 1ª. Después vuelve bajando.","Dos notas por clic, alternando púa abajo y arriba sin parar.","Aprieta lo justo y no levantes mucho los dedos.","Si haces tres recorridos seguidos limpios, sube 5 bpm. Si se ensucia, baja."],play:[["met","2",60,"Metrónomo en corcheas"],["base",3,60]],fig:6,test:"Cromático"},
+notas:{how:["Elige una nota y di su nombre en voz alta.","Búscala en las seis cuerdas, solo entre los trastes 5 y 10. Hay cuerdas en las que no aparece.","Con el metrónomo, toca una cada cuatro clics.","Comprueba con el mapa solo al terminar y apunta las que falles.","Remata con 20 notas al azar en el entrenador."],play:[["met","1",60,"Una nota cada cuatro clics"]],fig:0,hide:1,quiz:1,test:"Otro ejercicio"},
+octavas:{how:["Desde la 6ª o la 5ª cuerda, la octava está dos cuerdas más allá y dos trastes a la derecha.","Desde la 4ª, está dos cuerdas más allá y tres trastes a la derecha.","Toca la nota y su octava, y escucha que es la misma más aguda.","Prueba con La, Re y Sol, y luego con otras notas."],play:[["met","1",60,"Nota y octava, dos clics cada una"]],fig:1,test:"Otro ejercicio"},
+inter:{how:["Toca La en la 6ª cuerda, traste 5, y desde ahí la tercera menor, la mayor, la quinta y la octava.","Di el nombre del intervalo antes de tocarlo.","Repite desde Do, 3ª cuerda, traste 5, hacia la 2ª cuerda: ahí todo se mueve un traste a la derecha.","No fuerces el estiramiento: mueve la mano."],play:[["met","1",60,"Un intervalo cada cuatro clics"]],fig:2,fig2:3,test:"Otro ejercicio"},
+triadas:{how:["Coloca la tríada en las cuerdas 3ª, 2ª y 1ª.","Tócala entera y luego nota a nota, diciendo el nombre de cada una.","Cambia de Do mayor a La menor cuando cambie la base.","Si no llegas a tiempo, baja el tempo."],play:[["base",7,60]],fig:4,test:"Otro ejercicio"},
+repaso:{how:["Diez minutos de notas con el entrenador: el objetivo es 16 de 20.","Cinco minutos de octavas: haz diez y apunta los aciertos.","Cinco minutos de intervalos: otros diez.","Marca los resultados en Progreso."],play:[["met","1",60,"Pulso de apoyo"]],fig:0,hide:1,quiz:1,test:"Otro ejercicio"},
+inv:{how:["Localiza las tres posiciones de Do mayor en las cuerdas 3ª, 2ª y 1ª.","Toca cada una dos compases y pasa a la siguiente sin parar.","Para hacerla menor, baja la tercera un traste.","Repite con Sol, Fa y Re."],play:[["met","1",60,"Pulso para cambiar de posición"],["base",8,60]],inv:1,link:["mastil-de-triadas","Mástil de triadas"],test:"Otro ejercicio"},
+sbmAlt:{how:["Con A5, toca un compás de corcheas y otro de semicorcheas sin parar.","El metrónomo cambia contigo: escucha dónde entra cada subdivisión.","Después, Stand by Me en Do con corcheas continuas.","Si te equivocas, sigue: no pares la base."],play:[["met","a",60,"Corcheas y semicorcheas"],["base",4,60],["base",0,60]],chords:1,test:"Stand by Me"},
+sbm:{how:["Primero, cinco minutos con el acorde A5: índice en la 6ª/5, anular en la 5ª/7 y meñique en la 4ª/7.","Corcheas y luego semicorcheas, marcando el primer golpe de cada tiempo.","Después, Stand by Me con la base en Do.","Si te equivocas, sigue: no pares la base."],play:[["met","2",80,"Corcheas con acento"],["met","4",80,"Semicorcheas con acento"],["base",4,80],["base",0,60]],chords:1,test:"Semicorcheas a 80 bpm"},
+oidoCm:{how:["Pon la base y escucha los dos acordes sin tocar.","Fíjate en la nota del medio: Mi en el mayor y Mi♭ en el menor.","Cierra los ojos y di «mayor» o «menor» en cada cambio.","Toca tú los dos acordes y vuelve a escuchar la diferencia."],play:[["base",5,60]],test:"Otro ejercicio"},
+oidoC:{how:["Con la base puesta, toca Do, Mi y Sol despacio.","Tararea cada nota después de tocarla.","Intenta cantar la siguiente antes de tocarla."],play:[["base",8,60]],test:"Otro ejercicio"},
+oidoA:{how:["Pon la base: suena La menor y luego La mayor.","Toca La-Do sobre el menor y La-Do♯ sobre el mayor.","Canta la segunda nota de cada pareja."],play:[["base",6,60]],test:"Otro ejercicio"},
+oidoRel:{how:["Escucha Do mayor y La menor, dos compases cada uno.","Di en voz alta cuál suena sin mirar la pantalla.","Tararea el bajo: Do en uno y La en el otro."],play:[["base",7,60]],test:"Otro ejercicio"},
+oidoOct:{how:["Toca una nota y su octava.","Repite las dos con la voz, en un registro cómodo.","Cambia de nota cada cuatro compases."],play:[["met","1",60,"Pulso de apoyo"]],fig:1,test:"Otro ejercicio"},
+impro:{how:[...IMP,"Usa la pentatónica menor de La en el traste 5, solo con las notas que indica la sesión.","Frases cortas de tres o cuatro notas y un silencio después de cada una.","Acaba las frases en La.","Para la grabación, dos minutos sin parar, aunque algo salga mal."],play:[["base",2,70]],fig:5,test:"Improvisación de dos minutos"},
+lig:{how:["En la pentatónica de La, traste 5: toca la primera nota y haz sonar la segunda con el dedo, sin púa.","Luego al revés: tira del dedo hacia abajo para que suene la nota anterior.","Las dos notas deben sonar igual de fuertes.","Termina con palm muting: apoya el canto de la mano junto al puente."],play:[["met","2",60,"Metrónomo en corcheas"],["base",3,60]],fig:5,link:["ligados-pentatonicos","Ligados pentatónicos"],test:"Otro ejercicio"},
+arp:{how:["Coloca la tríada y tócala nota a nota, subiendo y bajando.","Di si cada nota es la fundamental, la tercera o la quinta.","Cambia de arpegio cuando cambie el acorde de la base."],play:[["base",7,60],["base",9,60]],fig:4,link:["mastil-de-arpegios","Mástil de arpegios"],test:"Otro ejercicio"},
+contra:{how:["Marca el pulso con el pie.","Toca solo en la «y» de cada tiempo, con la púa hacia arriba.","Alterna un compás normal y otro a contratiempo.","Después trabaja la canción con la partitura o la grabación."],play:[["met","2",70,"Corcheas con acento"],["base",4,70]],test:"Have You Ever Seen the Rain"},
+obj:{how:[...IMP,"Improvisa con la pentatónica menor de La.","Cuando cambie el acorde, cae en una de sus notas: La, Do o Mi en Am; Fa, La o Do en F; Sol, Si o Re en G.","Grábate dos minutos."],play:[["base",2,70]],fig:5,test:"Improvisación de dos minutos"},
+bend:{how:["Toca la nota de destino para tenerla en el oído.","Estira la cuerda con dos o tres dedos hasta igualarla.","Para el vibrato, sube y baja la nota poco y siempre al mismo ritmo.","Para si notas dolor en los dedos o la muñeca."],play:[["met","1",60,"Un bend cada cuatro clics"],["base",2,60]],fig:5,test:"Otro ejercicio"},
+voces:{how:["Toca C, G, Am y F con tríadas en las cuerdas 1-2-3.","Para cada cambio, busca la posición más cercana en vez de saltar.","Deja quietas las notas que se repiten entre acordes."],play:[["base",9,60]],link:["triadas-en-el-mastil","Tríadas en el mástil"],test:"Otro ejercicio"},
+tres:{how:["Tresillos sobre A5: tres golpes iguales por clic.","Cambia de corcheas a tresillos sin que se mueva el pulso.","Después, Zombie: suave en la estrofa y con power chords en el estribillo."],play:[["met","3",60,"Tresillos"],["base",10,70]],test:"Zombie"},
+tonica:{how:["Pon la base y escucha dónde descansa la música.","Tararea esa nota: es la tónica.","Compruébala en la guitarra. En esta base es Do."],play:[["base",9,60]],test:"Otro ejercicio"},
+frase:{how:[...IMP,"Inventa una frase corta y repítela cambiando solo el ritmo.","Luego respóndele con otra frase.","Acaba en una nota del acorde que suena y grábate dos minutos."],play:[["base",9,70]],fig:5,test:"Improvisación de dos minutos"}};
+// Guías de cada día detallado y de cada mes, en el orden de los bloques. Los números son el tempo de cada base o metrónomo.
+const PLANG={
+"2026-12-27":[["crom",60,60],["notas"],["sbm",80,80,80,60],["oidoCm"],["impro"]],
+"2026-12-28":[["crom",60,60],["notas"],["sbm",80,80,80,60],["oidoC"],["impro"]],
+"2026-12-29":[["crom",60,60],["octavas"],["sbmAlt"],["oidoOct"],["impro"]],
+"2026-12-30":[["crom",60,60],["inter"],["sbm",60,60,60,65],["oidoA"],["impro"]],
+"2026-12-31":[["crom",65,65],["triadas"],["sbm",80,70,70,70],["oidoRel"],["impro"]],
+"2027-01-02":[["crom",65,65],["repaso"],["sbm",80,80,80,70],["oidoCm"],["impro"]]};
+const MONTHG=[[["crom",65,65],["inv"],["sbm",80,80,80,80],["oidoCm"],["impro"]],[["lig"],["arp"],["contra"],["oidoA"],["obj"]],[["bend"],["voces"],["tres"],["tonica"],["frase"]]];
 const SITE="https://davidrayo-tecno.github.io/musica/guitarra/";
 const MATS=[["knockin-on-heavens-door","Knockin' on Heaven's Door"],["triadas-c-f-g","Triadas de C, F y G"],["mastil-de-triadas","Mástil de triadas, cuatro grupos"],["mastil-de-triadas-v2","Mástil de triadas y escalas"],["triadas-en-el-mastil","Tríadas en el mástil"],["ritmica-con-triadas","Rítmica con tríadas"],["triadas-backing-tracks","Tríadas sobre backing tracks"],["un-buen-dia","Un buen día"],["mastil-de-arpegios","Mástil de arpegios"],["arpegios-i-iv-v","Arpegios I, IV y V por zonas"],["ccfg-practica","C C F G"],["its-a-heartache","It's a Heartache"],["tunnel-of-love","Tunnel of Love"],["ligados-pentatonicos","Ligados pentatónicos"],["cuaderno-bluest-blues","Cuaderno Bluest Blues"],["love-gun","Love Gun"],["repertorio-de-estudio","Repertorio de estudio"]];
 /* ---------- Fin del contenido ---------- */
@@ -279,7 +372,7 @@ function clean(d){
   const r={lvl:{},ses:{},ev:{w1:idx(d.ev?.w1,EV.w1.length),q1:idx(d.ev?.q1,EV.q1.length)}};
   COMP.forEach((c,i)=>{const v=d.lvl?.[i];if(Number.isInteger(v)&&v>=0&&v<=5)r.lvl[i]=v});
   for(const k in d.ses||{}) if(isDate(k)) r.ses[k]=idx(d.ses[k],5);
-  r.log=arr(d.log).filter(o=>isDate(o.date)&&+o.min>0).map(o=>({date:o.date,min:int(o.min,1,600),what:str(o.what),note:str(o.note),bpm:int(o.bpm,20,300),q:int(o.q,1,5)}));
+  r.log=arr(d.log).filter(o=>isDate(o.date)&&+o.min>0).map(o=>({date:o.date,min:int(o.min,1,600),what:str(o.what),note:str(o.note),mentor:String(o.mentor??"").slice(0,1500),bpm:int(o.bpm,20,300),q:int(o.q,1,5)}));
   r.tasks=arr(d.tasks).filter(o=>isDate(o.date)&&o.text).map(o=>({date:o.date,text:str(o.text),who:str(o.who),done:!!o.done}));
   r.quiz=arr(d.quiz).filter(o=>isDate(o.date)).map(o=>({date:o.date,ok:int(o.ok,0,20)||0})).slice(-50);
   return r;
@@ -330,7 +423,7 @@ function fb(a,b,marks){
 const OPEN=[4,11,7,2,9,4], NAT={0:"Do",2:"Re",4:"Mi",5:"Fa",7:"Sol",9:"La",11:"Si"};
 const ALL=[];for(let s=1;s<=6;s++)for(let f=5;f<=10;f++){const n=NAT[(OPEN[s-1]+f)%12];if(n)ALL.push([s,f,n])}
 const penta=[[1,5],[1,8],[2,5],[2,8],[3,5],[3,7],[4,5],[4,7],[5,5],[5,7],[6,5],[6,8]].map(([s,f])=>{const n=NAT[(OPEN[s-1]+f)%12];return[s,f,n,n==="La"]});
-$("#sheets").innerHTML=[
+const SHEETS=[
  ["Notas naturales","Trastes 5 a 10, afinación estándar.",fb(5,10,ALL)],
  ["Octavas","La: 6ª/5 y 4ª/7. Re: 5ª/5 y 3ª/7. Sol: 4ª/5 y 2ª/8, un traste más por la afinación Sol-Si.",fb(5,8,[[6,5,"La",1],[4,7,"La",1]])+fb(5,8,[[5,5,"Re",1],[3,7,"Re",1]])+fb(5,8,[[4,5,"Sol",1],[2,8,"Sol",1]])],
  ["Intervalos desde La","Tercera menor, tercera mayor, quinta justa y octava.",fb(3,7,[[6,5,"1",1],[5,3,"♭3"],[5,4,"3"],[5,7,"5"],[4,7,"8",1]])],
@@ -338,7 +431,8 @@ $("#sheets").innerHTML=[
  ["Tríadas de Do mayor y La menor","Las dos en primera inversión, cuerdas 1-2-3.",fb(5,10,[[3,9,"Mi"],[2,8,"Sol"],[1,8,"Do",1]])+fb(5,10,[[3,5,"Do"],[2,5,"Mi"],[1,5,"La",1]])],
  ["Pentatónica menor de La","Primera posición. Para improvisar, empieza con La (4ª/7), Do (3ª/5) y Re (3ª/7).",fb(5,8,penta)],
  ["Cromático","Trastes 5-6-7-8 con dedos 1-2-3-4, de la 4ª a la 1ª cuerda y vuelta. Sube el tempo tras tres recorridos limpios seguidos.",fb(5,8,[1,2,3,4].flatMap(s=>[5,6,7,8].map((f,i)=>[s,f,i+1])))]
-].map(([t,d,b])=>`<details><summary>${t}<small>${d}</small></summary><div>${b}</div></details>`).join("");
+];
+$("#sheets").innerHTML=SHEETS.map(([t,d,b])=>`<details><summary>${t}<small>${d}</small></summary><div>${b}</div></details>`).join("");
 
 $("#mats").innerHTML=MATS.map(([u,n])=>`<a href="${SITE}${u}/">${esc(n)}</a>`).join("");
 
@@ -361,22 +455,98 @@ function answer(v){
 }
 
 /* metrónomo */
-let ac,tm,nt,step;
+let ac,tm,nt,step,playing=null,bt,bm,bnt,bst,bq=[],braf;
 function tick(){
-  const p=$("#pat").value,sub=p==="d"?4:+p,bar=4*sub;
+  const p=$("#pat").value,sub=p==="d"||p==="a"?4:+p,bar=(p==="a"?8:4)*sub;
   while(nt<ac.currentTime+.12){
     const acc=p==="d"?step%3===0:p==="1"?step===0:step%sub===0, o=ac.createOscillator(),g=ac.createGain();
-    o.frequency.value=step===0?1500:acc?1100:750;g.gain.setValueAtTime(acc?.5:.18,nt);g.gain.exponentialRampToValueAtTime(.001,nt+.045);
+    if(step%sub===0)bq.push([nt,null,(step/sub)%4,0]);
+    if(p==="a"&&step<16&&step%2){nt+=60/$("#bpm").value/sub;step=(step+1)%bar;continue}
+    o.frequency.value=step%(4*sub)===0?1500:acc?1100:750;g.gain.setValueAtTime(acc?.5:.18,nt);g.gain.exponentialRampToValueAtTime(.001,nt+.045);
     o.connect(g).connect(ac.destination);o.start(nt);o.stop(nt+.05);
     nt+=60/$("#bpm").value/sub;step=(step+1)%bar;
   }
 }
-$("#mplay").onclick=()=>{
-  if(tm){clearInterval(tm);tm=0;$("#mplay").textContent="Empezar";return}
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();nt=ac.currentTime+.08;step=0;tm=setInterval(tick,25);$("#mplay").textContent="Parar";
-};
+function metStop(){if(!tm)return;clearInterval(tm);tm=0;bq=[];cancelAnimationFrame(braf);$("#mplay").textContent="Empezar"}
+const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()};
+function metStart(){stopAll();audio();nt=ac.currentTime+.12;step=0;tm=setInterval(tick,25);baseDraw();$("#mplay").textContent="Parar"}
+function stopAll(){const p=playing;playing=null;metStop();baseStop();if(p)paintPlay()}
+$("#mplay").onclick=()=>tm?stopAll():metStart();
 $("#bpm").oninput=()=>$("#bpmo").textContent=$("#bpm").value;
 $("#pat").onchange=()=>step=0;
+
+/* bases */
+const base=()=>BASES[+$("#b-set").value];
+$("#b-set").innerHTML=BASES.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
+function drawBase(){$("#b-chart").innerHTML=base()[1].map(c=>`<div>${c[2]}</div>`).join("");$("#b-tip").textContent=base()[2];$("#b-now").textContent="Cuatro golpes de entrada y empieza."}
+const hz=m=>440*2**((m-69)/12);
+function tone(c,o,type,f,t,d,v,cut){const a=c.createOscillator(),g=c.createGain(),l=c.createBiquadFilter();a.type=type;a.frequency.value=f;l.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(v*.35,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d);a.connect(l).connect(g).connect(o);a.start(t);a.stop(t+d+.02)}
+let nb;
+function noise(c,o,t,d,v,hp){if(!nb||nb.sampleRate!==c.sampleRate){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+  const s=c.createBufferSource(),g=c.createGain(),h=c.createBiquadFilter();s.buffer=nb;h.type="highpass";h.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(h).connect(g).connect(o);s.start(t,0,d+.02)}
+// una corchea de la base: n es la corchea dentro del compás (0-7)
+function eighth(c,o,ch,n,t,b,on){
+  const root=ch[0]<4?36+ch[0]:24+ch[0];
+  if(on.d){
+    noise(c,o,t,.05,n%2?.05:.09,7500);
+    if(n===0||n===4||n===5){const k=c.createOscillator(),g=c.createGain();k.frequency.setValueAtTime(130,t);k.frequency.exponentialRampToValueAtTime(45,t+.09);g.gain.setValueAtTime(n===5?.3:.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);k.connect(g).connect(o);k.start(t);k.stop(t+.24)}
+    if(n===2||n===6){noise(c,o,t,.16,.26,1400);tone(c,o,"triangle",190,t,.1,.16,2000)}
+  }
+  if(on.b){const m={0:root,3:root+7,4:root,6:root+7}[n];if(m!=null)tone(c,o,"triangle",hz(m+(m<33?12:0)),t,b*(n===3?.45:.9),.42,900)}
+  if(on.c&&(n===0||n===4)) for(const i of ch[1]===2?[0,7]:[0,ch[1]?3:4,7]){let m=60+ch[0]+i;while(m>69)m-=12;tone(c,o,"triangle",hz(m),t,b*1.9,.085,1500)}
+}
+function baseTick(){
+  while(bnt<ac.currentTime+.2){
+    const b=60/$("#b-bpm").value,ch=base()[1],k=bst-8;
+    if(k<0){if(bst%2===0){tone(ac,bm,"square",bst?900:1300,bnt,.05,.2,4000);bq.push([bnt,-1,bst/2,0])}}
+    else{const bar=Math.floor(k/8);eighth(ac,bm,ch[bar%ch.length],k%8,bnt,b,{d:$("#b-d").checked,b:$("#b-b").checked,c:$("#b-c").checked});if(k%2===0)bq.push([bnt,bar%ch.length,(k%8)/2,Math.floor(bar/ch.length)+1])}
+    bnt+=b/2;bst++;
+  }
+}
+function baseDraw(){
+  let x;while(bq.length&&bq[0][0]<=ac.currentTime)x=bq.shift();
+  if(x){
+    const l=playing&&document.querySelector(`[data-live="${playing}"]`);
+    if(l)l.textContent=x[1]===null?"Pulso "+(x[2]+1):x[1]<0?"Entrada "+(x[2]+1):`${base()[1][x[1]][2]}, luego ${base()[1][(x[1]+1)%base()[1].length][2]}`;
+  }
+  if(x&&x[1]!==null){const c=base()[1];[...$("#b-chart").children].forEach((e,i)=>e.classList.toggle("on",i===x[1]));[...$("#b-beats").children].forEach((e,i)=>e.classList.toggle("on",i<=x[2]));
+    $("#b-now").textContent=x[1]<0?`Entrada: ${x[2]+1}`:`Vuelta ${x[3]}. Siguiente compás: ${c[(x[1]+1)%c.length][2]}`}
+  braf=requestAnimationFrame(baseDraw);
+}
+function baseStop(){if(!bt)return;clearInterval(bt);bt=0;cancelAnimationFrame(braf);bm.disconnect();bq=[];$("#b-play").textContent="Tocar la base";document.querySelectorAll("#b-chart .on,#b-beats .on").forEach(e=>e.classList.remove("on"));$("#b-now").textContent="Cuatro golpes de entrada y empieza."}
+function baseStart(){stopAll();audio();bm=ac.createDynamicsCompressor();bm.connect(ac.destination);bnt=ac.currentTime+.12;bst=0;bt=setInterval(baseTick,25);baseDraw();$("#b-play").textContent="Parar"}
+$("#b-play").onclick=()=>bt?stopAll():baseStart();
+$("#b-bpm").oninput=()=>$("#b-bpmo").textContent=$("#b-bpm").value;
+function pickBase(i){$("#b-set").value=i;const p=BASES[i][3];for(const k of "dbc")$("#b-"+k).checked=p.includes(k);drawBase()}
+$("#b-set").onchange=()=>{stopAll();pickBase(+$("#b-set").value)};
+drawBase();
+
+/* ejercicios de la sesión */
+let openEx=null;const tempos={};
+const guide=i=>{const m=MONTHS.findIndex(m=>{const w=weekOf(day);return w>=m.w[0]&&w<m.w[1]});const [k,...b]=(PLANG[day]||MONTHG[m])[i];return{...G[k],play:G[k].play.map((p,j)=>p[0]==="met"?["met",p[1],b[j]||p[2],p[3]]:["base",p[1],b[j]||p[2],BASES[p[1]][0]])}};
+const pk=(i,j)=>`${day}_${i}_${j}`;
+const bpmOf=(i,j)=>tempos[pk(i,j)]||guide(i).play[j][2];
+function player(i,p,j){const k=pk(i,j),on=playing===k;return`<div class="pl${on?" on":""}"><button class="btn" data-play="${i}_${j}">${on?"Parar":"Tocar"}</button><div><b>${esc(p[3])}</b><small data-live="${k}">${bpmOf(i,j)} bpm</small></div><button class="btn quiet" data-t="-5" data-p="${i}_${j}" aria-label="Bajar 5 bpm">−</button><button class="btn quiet" data-t="5" data-p="${i}_${j}" aria-label="Subir 5 bpm">+</button></div>`}
+const INV=()=>`<figure><b>Fundamental</b>${fb(3,5,[[3,5,"Do",1],[2,5,"Mi"],[1,3,"Sol"]])}<b>Primera inversión</b>${fb(8,10,[[3,9,"Mi"],[2,8,"Sol"],[1,8,"Do",1]])}<b>Segunda inversión</b>${fb(12,14,[[3,12,"Sol"],[2,13,"Do",1],[1,12,"Mi"]])}</figure>`;
+function exercise(i,b,n,txt,ok){
+  const o=openEx===i,g=o&&guide(i);let h=`<div class="ex${ok?" ok":""}"><div class="exh"><input type="checkbox" data-ses="${i}"${ok?" checked":""} aria-label="${b} hecho"><button data-ex="${i}" aria-expanded="${o}"><span><b>${b}</b><small>${esc(txt)}</small></span><em>${n} min<u>${o?"Cerrar":"Abrir"}</u></em></button></div>`;
+  if(o){
+    h+=`<div class="exb"><ol>${g.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${g.play.map((p,j)=>player(i,p,j)).join("")}`;
+    if(g.chords)h+=`<p class="muted">${BASES[0][2]}</p>`;
+    if(g.inv)h+=INV();
+    for(const f of [g.fig,g.fig2])if(f!=null)h+=g.hide?`<details><summary>Ver el mapa para comprobar</summary>${SHEETS[f][2]}</details>`:`<figure><b>${SHEETS[f][0]}</b><div class="muted">${SHEETS[f][1]}</div>${SHEETS[f][2]}</figure>`;
+    h+=`<div class="row">${g.quiz?`<button class="btn quiet" data-train>Entrenador de notas</button>`:""}${g.link?`<a class="btn quiet" href="${SITE}${g.link[0]}/">${g.link[1]}</a>`:""}<button class="btn quiet" data-up="${i}">Subir mi vídeo</button><button class="btn" data-done="${i}">${i<4?"Hecho, siguiente":"Hecho"}</button></div></div>`;
+  }
+  return h+"</div>";
+}
+const paintPlay=()=>{$("#hoy").innerHTML=session()};
+function toggle(i,j){
+  const k=pk(i,j);if(playing===k)return stopAll();
+  const p=guide(i).play[j],b=bpmOf(i,j);stopAll();
+  if(p[0]==="met"){$("#pat").value=p[1];$("#bpm").value=b;$("#bpmo").textContent=b;metStart()}
+  else{pickBase(p[1]);$("#b-bpm").value=b;$("#b-bpmo").textContent=b;baseStart()}
+  playing=k;paintPlay();
+}
 
 function session(){
   const w=weekOf(day),m=MONTHS.find(m=>w>=m.w[0]&&w<m.w[1]);
@@ -388,10 +558,10 @@ function session(){
   const t=s?s[2]:[j("Técnica"),WEEKS[w][1]+". "+j("Mástil","Armonía"),j("Ritmo")+" Canción: "+a.Repertorio+".",j("Oído"),j("Improvisación")];
   const ck=db.ses[day]||[],mins=ck.reduce((x,i)=>x+BL[i][1],0);
   h+=`<h2>${esc(s?s[0]:WEEKS[w][1])}</h2><p>${esc(s?s[1]:m.goal)}</p>`;
-  h+=BL.map(([b,n],i)=>`<label class="block"><input type="checkbox" data-ses="${i}"${ck.includes(i)?" checked":""}><div><b>${b}</b><span>${esc(t[i])}</span></div><em>${n} min</em></label>`).join("");
+  h+=BL.map(([b,n],i)=>exercise(i,b,n,t[i],ck.includes(i))).join("");
   if(s)h+=`<div class="crit"><b>Lo consigo si</b>${esc(s[3])}</div>`;
   else h+=`<p class="muted">Esta semana aún no tiene sesiones detalladas; ves los contenidos del mes repartidos en tu rutina de 60 minutos.</p>`;
-  return h+`<div class="row"><button class="btn" data-logses${mins?"":" disabled"}>${mins?`Apuntar ${mins} minutos`:"Marca lo que practiques"}</button><button class="btn quiet" data-go="herramientas">Metrónomo y fichas</button><button class="btn quiet" data-go="grabaciones">Subir un vídeo</button></div>`;
+  return h+`<div class="row"><button class="btn" data-logses${mins?"":" disabled"}>${mins?`Apuntar ${mins} minutos`:"Marca lo que practiques"}</button><button class="btn quiet" data-base>Todas las bases</button></div>`;
 }
 
 function render(){
@@ -413,7 +583,7 @@ function render(){
   const del=(k,i,n)=>`<button class="del" data-del="${k}" data-i="${i}" aria-label="Borrar ${esc(n)}">×</button>`;
   const list=(r,none)=>r.length?`<ul class="list">${r.join("")}</ul>`:`<div class="none">${none}</div>`;
   const byDate=a=>a.map((o,i)=>[o,i]).sort((x,y)=>y[0].date.localeCompare(x[0].date)||y[1]-x[1]);
-  $("#log").innerHTML=list(byDate(db.log).slice(0,30).map(([l,i])=>`<li><div>${esc(l.what)}<small>${[nice(l.date),l.min+" min",l.bpm&&l.bpm+" bpm",l.q&&"calidad "+l.q+"/5"].filter(Boolean).join(", ")}</small>${l.note?`<small>Dificultad: ${esc(l.note)}</small>`:""}</div>${del("log",i,l.what)}</li>`),"Apunta tu primera práctica y aparecerá aquí.");
+  $("#log").innerHTML=list(byDate(db.log).slice(0,30).map(([l,i])=>`<li><div>${esc(l.what)}<small>${[nice(l.date),l.min+" min",l.bpm&&l.bpm+" bpm",l.q&&"calidad "+l.q+"/5"].filter(Boolean).join(", ")}</small>${l.note?`<small>Dificultad: ${esc(l.note)}</small>`:""}${l.mentor?`<div class="fbk"><b>Nota de Claude</b><p>${esc(l.mentor)}</p></div>`:""}</div>${del("log",i,l.what)}</li>`),"Apunta tu primera práctica y aparecerá aquí.");
   $("#tasks").innerHTML=list(byDate(db.tasks).sort((a,b)=>a[0].done-b[0].done).map(([o,i])=>`<li><input type="checkbox" data-task="${i}"${o.done?" checked":""} aria-label="${esc(o.text)}"><div><span class="${o.done?"done":""}">${esc(o.text)}</span><small>${esc(o.who)}, clase del ${nice(o.date)}</small></div>${del("tasks",i,o.text)}</li>`),"No hay tareas apuntadas.");
 
   $("#comps").innerHTML=COMP.map(([n,s,g],i)=>{const v=db.lvl[i]??s;return`<div class="comp"><div>${n}</div><div class="lv" role="img" aria-label="Nivel ${v}, meta ${g}">${[1,2,3,4,5].map(k=>`<i class="${k<=v?"on":k<=g?"goal":""}"></i>`).join("")}</div><select data-lvl="${i}" aria-label="Nivel de ${n}">${[0,1,2,3,4,5].map(k=>`<option${k===v?" selected":""}>${k}</option>`).join("")}</select></div>`}).join("");
@@ -441,7 +611,15 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tab)go(d.tab);
   else if(d.go)go(d.go);
-  else if(d.day){day=add(day,+d.day);$("#hoy").innerHTML=session();const n=$(`[data-day="${d.day}"]`);if(!n.disabled)n.focus({preventScroll:true})}
+  else if("base" in d){go("herramientas");$("#bases").scrollIntoView()}
+  else if(d.ex){const i=+d.ex;stopAll();openEx=openEx===i?null:i;paintPlay();$(`[data-ex="${i}"]`).focus({preventScroll:true})}
+  else if(d.play){const [i,j]=d.play.split("_");toggle(+i,+j);$(`[data-play="${d.play}"]`).focus({preventScroll:true})}
+  else if(d.t){const [i,j]=d.p.split("_").map(Number),met=guide(i).play[j][0]==="met",v=Math.min(met?120:125,Math.max(met?40:50,bpmOf(i,j)+ +d.t));tempos[pk(i,j)]=v;
+    const s=met?"":"b-";if(playing===pk(i,j)){$(`#${s}bpm`).value=v;$(`#${s}bpmo`).textContent=v;net("")}b.parentNode.querySelector("small").textContent=v+" bpm"}
+  else if(d.done){const i=+d.done;stopAll();openEx=i<4?i+1:null;db.ses[day]=flip(db.ses[day]||[],i,true);save();const n=$(`[data-ex="${Math.min(4,i+1)}"]`);n.focus({preventScroll:true});n.closest(".ex").scrollIntoView({block:"start"})}
+  else if("train" in d){go("herramientas");$("#quiz").scrollIntoView({block:"center"})}
+  else if(d.up){const i=+d.up,g=guide(i);stopAll();go("grabaciones");$("#r-test").value=g.test;$("#r-date").value=day>today()?today():day;$("#r-bpm").value=i===3||i===1?"":bpmOf(i,g.test.startsWith("Semi")?1:0);if(C&&C.assets)$("#r-file").click()}
+  else if(d.day){stopAll();openEx=null;day=add(day,+d.day);$("#hoy").innerHTML=session();const n=$(`[data-day="${d.day}"]`);if(!n.disabled)n.focus({preventScroll:true})}
   else if(d.q)answer(d.q);
   else if("logses" in d){
     const ck=(db.ses[day]||[]).slice().sort(),f=$("#fp").elements;
@@ -522,7 +700,7 @@ $("#fr").addEventListener("submit",async e=>{
 });
 function drawRecs(){
   const h=TESTS.map(t=>[t,recs.filter(r=>r.test===t).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at).localeCompare(String(a.at)))]).filter(x=>x[1].length).map(([t,l])=>`<h3 class="group">${esc(t)}</h3>`+l.map(r=>`<div class="rec"><h4>${isDate(r.date)?nice(r.date):""}${r.bpm?`, ${esc(r.bpm)} bpm`:""}</h4><video controls playsinline preload="metadata" src="/_blob/${encodeURIComponent(r.assetId)}"></video>${r.note?`<p class="muted">${esc(r.note)}</p>`:""}
-${r.quick?`<div class="fbk"><b>Comentario sobre la imagen</b><p>${esc(r.quick)}</p></div>`:""}${r.review?`<div class="fbk"><b>Revisión completa</b><p>${esc(r.review)}</p></div>`:""}
+${r.quick?`<div class="fbk"><b>Comentario sobre la imagen</b><p>${esc(r.quick)}</p></div>`:""}${r.review?`<div class="fbk"><b>Revisión de Claude, con sonido</b><p>${esc(r.review)}</p></div>`:""}
 <div class="row">${C&&C.sample?`<button class="btn quiet" data-quick="${esc(r.id)}">${r.quick?"Repetir comentario":"Comentar postura y manos"}</button>`:""}${r.status==="pendiente"?"":`<button class="btn quiet" data-full="${esc(r.id)}">Pedir revisión con sonido</button>`}<button class="btn quiet" data-rdel="${esc(r.id)}">Borrar</button></div>
 ${r.status==="pendiente"?`<p>Revisión pedida. Escribe a Claude «revisa mis grabaciones» en el chat.</p>`:""}</div>`).join("")).join("");
   $("#recs").innerHTML=h||`<div class="none">Tus grabaciones aparecerán aquí, agrupadas por prueba.</div>`;
