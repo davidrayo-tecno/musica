@@ -68,10 +68,10 @@ ul.list input{width:24px;min-height:24px;margin:1px 0 0;accent-color:var(--ok);f
 .none{color:var(--muted);padding:12px 0;border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #msg{min-height:1.6em;color:var(--accent)}
-.hours{margin:14px 0 18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
+.hours{margin:14px 0 18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .hnum{display:flex;flex-wrap:wrap;gap:10px 28px}
 .hours p{margin:0;display:grid;gap:4px}
-.hours p b{font-size:2.3rem;white-space:nowrap;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.hours p b{font-size:min(2.3rem,9.5vw);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 .hours small{color:var(--muted);font-size:1rem}
 .hbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .hbar i{display:block;height:100%;background:var(--accent)}
