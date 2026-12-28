@@ -69,8 +69,9 @@ ul.list input{width:24px;min-height:24px;margin:1px 0 0;accent-color:var(--ok);f
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #msg{min-height:1.6em;color:var(--accent)}
 .hours{margin:14px 0 18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
-.hours p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
-.hours p b{font-size:2.8rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.hnum{display:flex;flex-wrap:wrap;gap:10px 28px}
+.hours p{margin:0;display:grid;gap:4px}
+.hours p b{font-size:2.3rem;white-space:nowrap;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 .hours small{color:var(--muted);font-size:1rem}
 .hbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .hbar i{display:block;height:100%;background:var(--accent)}
@@ -691,8 +692,10 @@ const GOALS=[[10,"primeras 10 horas"],[25,"25 horas"],[50,"50 horas"],[78,"78 ho
 const hm=m=>{const h=Math.floor(m/60),r=m%60;return h?`${h.toLocaleString("es-ES")} h${r?` ${r} min`:""}`:`${r} min`};
 function hours(){
   const T=db.log.reduce((a,l)=>a+l.min,0),k=GOALS.findIndex(g=>T<g[0]*60),g=GOALS[k],from=k>0?GOALS[k-1][0]*60:0,n=new Set(db.log.map(l=>l.date)).size;
+  const wk=s=>s<W2?0:1+Math.floor(Math.round((D(s)-D(W2))/864e5)/7),cw=Math.max(0,wk(today())),sum=q=>db.log.filter(q).reduce((a,l)=>a+l.min,0);
+  const now=sum(l=>wk(l.date)===cw),avg=cw?Math.round(sum(l=>wk(l.date)<cw)/cw):now;
   const f=g?(T-from)/(g[0]*60-from)*100:100;
-  $("#hours").innerHTML=`<p><b>${hm(T)}</b><span>de práctica</span></p><div class="hbar"><i style="width:${f.toFixed(1)}%"></i></div><small>${g?`Te faltan ${hm(g[0]*60-T)} para tus ${g[1]}.`:"Has completado las 1.500 horas del plan."}</small><small>${db.log.length} ${db.log.length===1?"sesión":"sesiones"} en ${n} ${n===1?"día":"días"}.</small>`;
+  $("#hours").innerHTML=`<div class="hnum"><p><span>Total de horas</span><b>${hm(T)}</b></p><p><span>Media semanal</span><b>${hm(avg)}</b></p></div><div class="hbar"><i style="width:${f.toFixed(1)}%"></i></div><small>${g?`Te faltan ${hm(g[0]*60-T)} para tus ${g[1]}.`:"Has completado las 1.500 horas del plan."}</small><small>${cw?`Esta semana llevas ${hm(now)} de 6 h. La media cuenta las semanas terminadas.`:"Estás en la primera semana: la media es lo que llevas hasta hoy."}</small><small>${db.log.length} ${db.log.length===1?"sesión":"sesiones"} en ${n} ${n===1?"día":"días"}.</small>`;
 }
 
 function render(){
