@@ -191,6 +191,9 @@ main[inert]{opacity:.45}
 #s-next.soon b,#s-next.soon small{color:var(--ink)}
 #s-left{color:var(--accent);font-weight:600;height:40px;display:grid;place-items:center;font-size:calc(17px/var(--z))}
 #s-next.soon #s-left{font:700 calc(38px/var(--z))/1 "Barlow Condensed",sans-serif}
+.s-now.one{grid-template-columns:minmax(0,1fr)}
+.words .s-now b{font-size:calc(36px/var(--z))}.words #s-next b{font-size:calc(30px/var(--z))}.words .s-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+.s-now>div{min-height:150px}
 .s-beats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .s-beats div{display:grid;justify-items:center;gap:4px;padding:8px 0;border-radius:12px;background:var(--panel);color:#6d6252}
 .s-beats svg{height:52px;width:auto;fill:currentColor;stroke:currentColor}
@@ -368,7 +371,7 @@ repaso:{how:["Minutos 0 a 10, notas|Haz dos rondas en el entrenador de aquí aba
 inv:{how:["Qué es una inversión|El mismo acorde con las notas en otro orden. Do mayor siempre es Do, Mi y Sol, pero puede empezar por cualquiera de las tres.", "Minutos 0 a 6|Aprende las tres posiciones de Do mayor del dibujo. Los trastes, de la 3ª a la 1ª cuerda: 5-5-3, 9-8-8 y 12-13-12.", "Minutos 6 a 12|Pulsa «Tocar» en «Do mayor mantenido». Toca cada posición durante dos compases y pasa a la siguiente sin parar.", "Minutos 12 a 16, en menor|Baja un traste la nota Mi de cada posición. Quedan 5-4-3, 8-8-8 y 12-13-11.", "Minutos 16 a 20, otra tonalidad|Sol mayor: 4-3-3, 7-8-7 y 12-12-10. Fa mayor: 2-1-1, 5-6-5 y 10-10-8."],play:[["met","1",60,"Pulso para cambiar de posición"],["base",8,60]],inv:1,link:["mastil-de-triadas","Mástil de triadas"],test:"Otro ejercicio"},
 sbmAlt:{how:["Minutos 0 a 1|Acorde A5: índice en la 6ª cuerda, traste 5; anular en la 5ª, traste 7; meñique en la 4ª, traste 7. Tumba un poco el índice para que las cuerdas 3ª, 2ª y 1ª no suenen.", "Minutos 1 a 5|Pulsa «Tocar» en «Corcheas y semicorcheas». El metrónomo da un compás con dos clics por tiempo y otro con cuatro. Toca un golpe de púa en cada clic, alternando abajo y arriba.", "En qué fijarte|El pulso no cambia: solo pasas de dos golpes por tiempo a cuatro. No te aceleres al entrar en las semicorcheas.", "Minutos 5 a 13, Stand by Me|Pulsa «Tocar» en «Stand by Me en Do». Rasguea en corcheas: abajo y arriba en cada tiempo, ocho golpes por compás. La pantalla dice qué acorde suena y cuál viene.", "Minutos 13 a 15|Repite solo el cambio que peor te salga, sin base y despacio."],play:[["met","a",60,"Corcheas y semicorcheas"],["base",4,60],["base",0,60]],chords:1,test:"Stand by Me"},
 semiMin:{how:["Por qué|El segundo día aguantaste unos 30 segundos y luego te retrasaste hasta parar. Hoy se construye ese minuto por escalones.","Minutos 0 a 1|Acorde A5: índice en la 6ª cuerda, traste 5; anular en la 5ª, traste 7; meñique en la 4ª, traste 7. Suelta el hombro y sujeta la púa sin apretar.","La regla de hoy|Solo subes de escalón si acabas el minuto con el antebrazo suelto. Si está tenso, sacude la mano, descansa un minuto y repite el mismo tempo.","Púa alternada, no todo hacia abajo|Abajo, arriba, abajo, arriba. A 80, tocarlo todo hacia abajo carga el antebrazo. Si la púa se traba al subir, saca menos punta, inclínala un poco y roza solo dos cuerdas.","Minutos 1 a 3, a 70|Pulsa «Tocar» en «Primer escalón». Cuatro golpes por tiempo durante un minuto. Mueve la púa muy poco, desde la muñeca y no desde el brazo.","Los cuatro golpes|El acento es solo un poco más fuerte. Los otros tres tienen que oírse claros e iguales.","Minutos 3 a 5, a 75|Descansa medio minuto y pulsa «Tocar» en «Segundo escalón». Otro minuto. A partir del segundo 30 es donde te caes: ahí relaja la mano y escucha el clic.","Minutos 5 a 8, a 80|Solo si a 75 has acabado suelto. Descansa un minuto entero, pulsa «Tocar» en «Para grabar» y haz el minuto completo: 20 compases. Si no llegas a 80 suelto, graba el minuto a 75 o a 70 y pon ese tempo.","Si te retrasas|No aceleres de golpe. Quédate solo con el primer golpe de cada tiempo hasta volver al clic y recupera los cuatro. Si notas dolor u hormigueo, para y no sigas hoy con este ejercicio.","Minutos 8 a 14, Stand by Me|Pulsa «Tocar» en «Stand by Me en Do». Rasguea en corcheas, abajo y arriba, ocho golpes por compás, sin parar."],play:[["met","4",70,"Primer escalón"],["met","4",75,"Segundo escalón"],["met","4",80,"Para grabar"],["base",0,80]],chords:1,test:"Semicorcheas a 80 bpm"},
-semiEB:{how:["Minutos 0 a 4, volver al clic|Pulsa «Tocar» en «Semicorcheas sobre A5», a 60. Toca un compás de semicorcheas y uno de negras, alternando, durante dos minutos. En las negras comprueba que caes justo encima del clic. Si no, espera al siguiente y vuelve a entrar.","Escucha antes que tocar|Pon el metrónomo tan alto como la guitarra. Si dejas de oír el clic, es que vas con él. Si lo oyes separado de tu golpe, te has ido.","Mano pequeña|La púa solo cruza las tres cuerdas que tocas. Ni un centímetro más abajo.","Minutos 4 a 6, las quintas|Sin base, coloca las cuatro: A, F♯m, D y E. Los trastes están debajo de los botones. Es la misma forma de mano en todas: solo cambias de sitio.","Minutos 6 a 10, Every Breath You Take|Pulsa «Tocar» en «Every Breath You Take». Cuatro golpes por tiempo con quintas. Los acordes: dos compases de A, dos de F♯m, uno de D, uno de E y dos de F♯m. Después se repite, pero acaba en A.","Una vuelta entera|Son 16 compases: a 60 dura algo más de un minuto. Es tu minuto de semicorcheas, pero con música.","Púa alternada siempre|Nada de tocarlo todo hacia abajo: es lo que te carga el brazo. Al subir basta con rozar dos cuerdas.","El tempo|Solo sube 5 bpm si se cumplen las tres cosas: vuelta entera sin parar, pegado al clic hasta el final y antebrazo suelto. Si falla una, repite el mismo tempo. Las canciones originales van mucho más rápido: aquí las usas para practicar las semicorcheas, no para tocarlas como en el disco.","Si notas dolor u hormigueo|Para y no sigas hoy con las semicorcheas.","Minutos 10 a 15, Stand by Me|Pulsa «Tocar» en «Stand by Me en Do» y rasguea en corcheas, con las cuerdas sonando limpias."],play:[["met","4",60,"Semicorcheas sobre A5"],["base",11,60],["base",0,80]],tip:11,chords:1,up:1,test:"Every Breath You Take"},
+semiEB:{how:["Minutos 0 a 4, volver al clic|Pulsa «Tocar» en «Un compás y uno», a 60. La pantalla te dice cuándo tocan semicorcheas y cuándo negras, y el metrónomo cambia contigo. Hazlo dos minutos; arriba tienes el tiempo. En las negras comprueba que caes justo encima del clic. Si no, espera al siguiente y vuelve a entrar.","Escucha antes que tocar|Pon el metrónomo tan alto como la guitarra. Si dejas de oír el clic, es que vas con él. Si lo oyes separado de tu golpe, te has ido.","Mano pequeña|La púa solo cruza las tres cuerdas que tocas. Ni un centímetro más abajo.","Minutos 4 a 6, las quintas|Sin base, coloca las cuatro: A, F♯m, D y E. Los trastes están debajo de los botones. Es la misma forma de mano en todas: solo cambias de sitio.","Minutos 6 a 10, Every Breath You Take|Pulsa «Tocar» en «Every Breath You Take». Cuatro golpes por tiempo con quintas. Los acordes: dos compases de A, dos de F♯m, uno de D, uno de E y dos de F♯m. Después se repite, pero acaba en A.","Una vuelta entera|Son 16 compases: a 60 dura algo más de un minuto. Es tu minuto de semicorcheas, pero con música.","Púa alternada siempre|Nada de tocarlo todo hacia abajo: es lo que te carga el brazo. Al subir basta con rozar dos cuerdas.","El tempo|Solo sube 5 bpm si se cumplen las tres cosas: vuelta entera sin parar, pegado al clic hasta el final y antebrazo suelto. Si falla una, repite el mismo tempo. Las canciones originales van mucho más rápido: aquí las usas para practicar las semicorcheas, no para tocarlas como en el disco.","Si notas dolor u hormigueo|Para y no sigas hoy con las semicorcheas.","Minutos 10 a 15, Stand by Me|Pulsa «Tocar» en «Stand by Me en Do» y rasguea en corcheas, con las cuerdas sonando limpias."],play:[["met","4",60,"Un compás y uno, sobre A5","burst"],["base",11,60],["base",0,80]],tip:11,chords:1,up:1,test:"Every Breath You Take"},
 semiES:{how:["Minutos 0 a 3, calentar|Pulsa «Tocar» en «Semicorcheas sobre A5». Un minuto con púa alternada: abajo, arriba, abajo, arriba. Suelta el hombro y sujeta la púa lo justo. Descansa medio minuto.","Minutos 3 a 5, las quintas|Sin base, coloca las tres: Bm, G y D. Los trastes están debajo de los botones.","Minutos 5 a 10, Eye in the Sky|Pulsa «Tocar» en «Eye in the Sky». Cuatro golpes por tiempo con quintas. La introducción es Bm y G, dos compases cada uno, dos veces. La estrofa es D y Bm, dos compases cada uno, dos veces.","Una vuelta entera|Son 16 compases: a 60 dura algo más de un minuto.","Púa alternada siempre|Nada de tocarlo todo hacia abajo: es lo que te carga el brazo. Al subir basta con rozar dos cuerdas.","El tempo|Solo sube 5 bpm si se cumplen las tres cosas: vuelta entera sin parar, pegado al clic hasta el final y antebrazo suelto. Si falla una, repite el mismo tempo. Las canciones originales van mucho más rápido: aquí las usas para practicar las semicorcheas, no para tocarlas como en el disco.","Si notas dolor u hormigueo|Para y no sigas hoy con las semicorcheas.","Minutos 10 a 15, Stand by Me|Pulsa «Tocar» en «Stand by Me en Do»: cuatro vueltas seguidas sin parar, en corcheas."],play:[["met","4",60,"Semicorcheas sobre A5"],["base",12,60],["base",0,80]],tip:12,chords:1,up:1,test:"Eye in the Sky"},
 semiMes:{how:["Minutos 0 a 3, calentar|Pulsa «Tocar» en «Semicorcheas sobre A5». Un minuto con púa alternada: abajo, arriba, abajo, arriba. Suelta el hombro y sujeta la púa lo justo. Descansa medio minuto.","Minutos 3 a 9, una canción|Los días impares, Every Breath You Take; los pares, Eye in the Sky. Cuatro golpes por tiempo con quintas, una vuelta entera sin parar.","Púa alternada siempre|Nada de tocarlo todo hacia abajo: es lo que te carga el brazo. Al subir basta con rozar dos cuerdas.","El tempo|Solo sube 5 bpm si se cumplen las tres cosas: vuelta entera sin parar, pegado al clic hasta el final y antebrazo suelto. Si falla una, repite el mismo tempo. Las canciones originales van mucho más rápido: aquí las usas para practicar las semicorcheas, no para tocarlas como en el disco.","Si notas dolor u hormigueo|Para y no sigas hoy con las semicorcheas.","Minutos 9 a 15, Stand by Me|Pulsa «Tocar» en «Stand by Me en Do» y tócala entera, sin parar la base."],play:[["met","4",70,"Semicorcheas sobre A5"],["base",11,65],["base",12,65],["base",0,80]],tip:11,tip2:12,chords:1,up:1,test:"Every Breath You Take"},
 sbmDos:{how:["Minutos 0 a 1|Acorde A5: índice en la 6ª cuerda, traste 5; anular en la 5ª, traste 7; meñique en la 4ª, traste 7. Tumba un poco el índice para que las cuerdas 3ª, 2ª y 1ª no suenen.", "Minutos 1 a 3, semicorcheas a 70|Pulsa «Tocar» en «Semicorcheas, primera toma». Oirás cuatro clics por tiempo: da un golpe de púa en cada clic, abajo, arriba, abajo, arriba. Aguanta un minuto entero.", "El acento|El primero de cada cuatro golpes, un poco más fuerte. Los otros tres, iguales entre sí.", "Minutos 3 a 6, semicorcheas a 80|Descansa medio minuto. Pulsa «Tocar» en «Semicorcheas, para grabar» y haz lo mismo durante un minuto: son 20 compases. Esta es la que grabas.", "Minutos 6 a 10, Stand by Me a 80|Un golpe hacia abajo en cada tiempo, cuatro por compás. Deja que suenen todas las cuerdas del acorde. La pantalla dice qué acorde suena y cuál viene.", "Minutos 10 a 14, Stand by Me a 110|Pulsa «Tocar» en la segunda base y rasguea como te salga natural. La canción dura ocho compases y se repite: haz cuatro vueltas seguidas, algo más de un minuto, sin parar.", "Si fallas|No pares. Vuelve a entrar en el siguiente acorde."],play:[["met","4",70,"Semicorcheas, primera toma"],["met","4",80,"Semicorcheas, para grabar"],["base",0,80],["base",0,110]],chords:1,test:"Semicorcheas a 80 bpm"},
@@ -520,21 +523,22 @@ function answer(v){
 }
 
 /* metrónomo */
-let ac,tm,nt,step,playing=null,bt,bm,bnt,bst,bq=[],braf;
+let ac,tm,nt,step,mb=0,playing=null,bt,bm,bnt,bst,bq=[],braf;
 function tick(){
   const p=$("#pat").value,sub=p==="d"||p==="a"?4:+p,bar=(p==="a"?8:4)*sub;
   while(nt<ac.currentTime+.12){
     const acc=p==="d"?step%3===0:p==="1"?step===0:step%sub===0, o=ac.createOscillator(),g=ac.createGain();
-    if(step%sub===0)bq.push([nt,null,(step/sub)%4,0]);
+    if(step%sub===0)bq.push([nt,null,(step/sub)%4,mb++]);
+    if(burst&&Math.floor((mb-1)/4)%2&&step%sub){nt+=60/$("#bpm").value/sub;step=(step+1)%bar;continue}
     if(p==="a"&&step<16&&step%2){nt+=60/$("#bpm").value/sub;step=(step+1)%bar;continue}
     o.frequency.value=step%(4*sub)===0?1500:acc?1100:750;g.gain.setValueAtTime(acc?.5:.18,nt);g.gain.exponentialRampToValueAtTime(.001,nt+.045);
     o.connect(g).connect(ac.destination);o.start(nt);o.stop(nt+.05);
     nt+=60/$("#bpm").value/sub;step=(step+1)%bar;
   }
 }
-function metStop(){if(!tm)return;clearInterval(tm);tm=0;bq=[];cancelAnimationFrame(braf);$("#mplay").textContent="Empezar"}
+function metStop(){if(!tm)return;clearInterval(tm);tm=0;bq=[];cancelAnimationFrame(braf);scrClose();burst=false;$("#mplay").textContent="Empezar"}
 const audio=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()};
-function metStart(){stopAll();audio();nt=ac.currentTime+.12;step=0;tm=setInterval(tick,25);baseDraw();$("#mplay").textContent="Parar"}
+function metStart(bu){stopAll();burst=bu===true;audio();nt=ac.currentTime+.12;step=0;mb=0;tm=setInterval(tick,25);if(burst||$("#pat").value!=="1")scrOpen();baseDraw();$("#mplay").textContent="Parar"}
 function stopAll(){const p=playing;playing=null;metStop();baseStop();if(p)paintPlay()}
 $("#mplay").onclick=()=>tm?stopAll():metStart();
 $("#bpm").oninput=()=>$("#bpmo").textContent=$("#bpm").value;
@@ -570,45 +574,56 @@ function baseTick(){
 }
 /* pantalla para tocar */
 const NOTE='<svg viewBox="0 0 30 60" aria-hidden="true"><ellipse cx="11" cy="50" rx="10" ry="7.5" transform="rotate(-20 11 50)" stroke="none"/><path d="M20 47V4" stroke-width="3" fill="none"/></svg>';
-let wl;
+let wl,M,burst=false;
+const ARW={1:"↓",2:"↓↑",3:"•••",4:"↓↑↓↑"};
+// M: qué se ve. cs = compases, sub = golpes por negra en cada compás, sh = digitaciones, num = mostrar el número de pulso en grande
+function model(){
+  if(bt){const b=base(),i=+$("#b-set").value,f=i===11||i===12;
+    return{name:b[0],cs:b[1].map(c=>i===3?"":c[2]),sub:b[1].map(()=>f?4:i===3?2:0),sh:f?FIFTH:OPENSH,num:i===3,pre:1}}
+  const p=$("#pat").value,q=burst?[["Semis",4],["Negras",1]]:p==="a"?[["Corcheas",2],["Semis",4]]:[["",p==="d"?4:+p]];
+  return{name:burst?"Un compás de semicorcheas y uno de negras":$("#pat").selectedOptions[0].textContent,cs:q.map(a=>a[0]),sub:q.map(a=>a[1]),sh:{},num:q.length===1}
+}
 function scrOpen(){
-  const pr=document.createElement("span");pr.style.cssText="font-size:100px;position:absolute;visibility:hidden";document.body.append(pr);$("#scr").style.setProperty("--z",Math.max(1,parseFloat(getComputedStyle(pr).fontSize)/100||1));pr.remove();
-  const b=base(),i=+$("#b-set").value,semi=i===11||i===12;
-  $("#s-name").textContent=b[0];$("#s-lap").textContent="Entrada";
-  $("#s-beats").innerHTML=[1,2,3,4].map(()=>`<div>${NOTE}<span>${semi?"↓↑↓↑":""}</span></div>`).join("");
-  $("#s-bars").innerHTML=b[1].map((c,k)=>`<div class="${k&&b[1][k-1][2]===c[2]?"":"chg"}">${c[2]}<u></u></div>`).join("");
-  $("#s-bpm").textContent=$("#b-bpm").value+" bpm";scrDraw([0,-1,-1,0]);
+  M=model();const pr=document.createElement("span");pr.style.cssText="font-size:100px;position:absolute;visibility:hidden";document.body.append(pr);$("#scr").style.setProperty("--z",Math.max(1,parseFloat(getComputedStyle(pr).fontSize)/100||1));pr.remove();
+  $("#s-name").textContent=M.name;$("#s-lap").textContent="";
+  $("#scr").classList.toggle("words",M.cs.some(c=>c.length>4));
+  $("#s-beats").innerHTML=[1,2,3,4].map(()=>`<div>${NOTE}<span></span></div>`).join("");
+  $("#s-bars").hidden=M.num;$("#s-bars").innerHTML=M.cs.map((c,k)=>`<div class="${k&&M.cs[k-1]===c?"":"chg"}">${c}<u></u></div>`).join("");
+  $("#s-bpm").textContent=$(bt?"#b-bpm":"#bpm").value+" bpm";scrDraw(M.pre?[0,-1,-1,0]:[0,0,-1,1]);
   if(!$("#scr").open)$("#scr").showModal();
   try{navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{})}catch(e){}
 }
+function scrClose(){if($("#scr").open)$("#scr").close();if(wl){wl.release().catch(()=>{});wl=null}}
 const setT=(s,v)=>{const e=$(s);if(e.textContent!==v)e.textContent=v};
-function scrDraw([,bar,beat,lap]){
-  const i=+$("#b-set").value,c=base()[1],n=c.length,sh=x=>/^\d$/.test(x)?"":((i===11||i===12?FIFTH:OPENSH)[x]||""),pre=bar<0,cur=pre?null:c[bar][2];
-  let k=pre?0:1;while(!pre&&k<=n&&c[(bar+k)%n][2]===cur)k++;
-  const fixed=!pre&&k>n,nx=pre?c[0][2]:fixed?"":c[(bar+k)%n][2],left=pre?4-Math.max(0,beat):4*k-beat;
-  setT("#s-ch",pre?String(beat<0?"·":beat+1):cur);setT("#s-sh",pre?"Entrada":sh(cur));
-  setT("#s-nch",fixed?"=":nx);setT("#s-nsh",fixed?"":sh(nx));
-  const soon=!fixed&&left<=4;$("#s-next").classList.toggle("soon",soon);
-  setT("#s-left",fixed?"No cambia":soon?String(left):`en ${left} negras`);
-  [...$("#s-beats").children].forEach((e,j)=>{e.classList.toggle("on",j===beat);e.classList.toggle("past",j<beat)});
+let s0=0;
+function scrDraw([at,bar,beat,lap]){
+  const c=M.cs,n=c.length,pre=bar<0,cur=pre?null:c[bar];if(!pre&&bar===0&&beat===0&&lap===1)s0=at;
+  let k=pre?0:1;while(!pre&&k<=n&&c[(bar+k)%n]===cur)k++;
+  const fixed=!pre&&k>n,nx=pre?c[0]:fixed?"":c[(bar+k)%n],left=pre?4-Math.max(0,beat):4*k-Math.max(0,beat),num=M.num||pre;
+  setT("#s-ch",num?String(beat<0?"·":beat+1):cur);setT("#s-sh",pre?"Entrada":M.sh[cur]||"");
+  $("#s-next").hidden=M.num||fixed;$(".s-now").classList.toggle("one",M.num||fixed);
+  setT("#s-nch",nx);setT("#s-nsh",M.sh[nx]||"");
+  const soon=!fixed&&left<=4;$("#s-next").classList.toggle("soon",soon);setT("#s-left",soon?String(left):`en ${left} negras`);
+  const ar=ARW[M.sub[pre?0:bar]]||"";
+  [...$("#s-beats").children].forEach((e,j)=>{e.classList.toggle("on",j===beat);e.classList.toggle("past",j<beat);if(e.lastChild.textContent!==ar)e.lastChild.textContent=ar});
   [...$("#s-bars").children].forEach((e,j)=>{e.classList.toggle("on",j===bar);e.lastChild.style.width=j===bar?(beat+1)*25+"%":"0"});
-  if(!pre)setT("#s-lap","Vuelta "+lap);
+  if(!pre&&beat>=0){const s=Math.max(0,Math.floor(at-s0));setT("#s-lap",(M.pre?`Vuelta ${lap}, `:"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"))}
 }
 $("#s-stop").onclick=()=>stopAll();
-$("#scr").addEventListener("close",()=>{if(bt)stopAll()});
-$("#scr").addEventListener("click",e=>{const d=e.target.closest("[data-s]");if(!d)return;const v=Math.min(125,Math.max(50,+$("#b-bpm").value+ +d.dataset.s));$("#b-bpm").value=v;$("#b-bpmo").textContent=v;$("#s-bpm").textContent=v+" bpm";if(playing)tempos[playing]=v});
+$("#scr").addEventListener("close",()=>{if(bt||tm)stopAll()});
+$("#scr").addEventListener("click",e=>{const d=e.target.closest("[data-s]");if(!d)return;const s=bt?"#b-bpm":"#bpm",v=Math.min(bt?125:120,Math.max(bt?50:40,+$(s).value+ +d.dataset.s));$(s).value=v;$(s+"o").textContent=v;$("#s-bpm").textContent=v+" bpm";if(playing)tempos[playing]=v});
 function baseDraw(){
   let x;while(bq.length&&bq[0][0]<=ac.currentTime)x=bq.shift();
   if(x){
     const l=playing&&document.querySelector(`[data-live="${playing}"]`);
     if(l)l.textContent=x[1]===null?"Pulso "+(x[2]+1):x[1]<0?"Entrada "+(x[2]+1):`${base()[1][x[1]][2]}, luego ${base()[1][(x[1]+1)%base()[1].length][2]}`;
   }
-  if(x&&x[1]!==null)scrDraw(x);
+  if(x&&$("#scr").open){if(x[1]!==null)scrDraw(x);else{const q=Math.floor(x[3]/4);scrDraw([x[0],q%M.cs.length,x[2],Math.floor(q/M.cs.length)+1])}}
   if(x&&x[1]!==null){const c=base()[1];[...$("#b-chart").children].forEach((e,i)=>e.classList.toggle("on",i===x[1]));[...$("#b-beats").children].forEach((e,i)=>e.classList.toggle("on",i<=x[2]));
     $("#b-now").textContent=x[1]<0?`Entrada: ${x[2]+1}`:`Vuelta ${x[3]}. Siguiente compás: ${c[(x[1]+1)%c.length][2]}`}
   braf=requestAnimationFrame(baseDraw);
 }
-function baseStop(){if(!bt)return;clearInterval(bt);bt=0;cancelAnimationFrame(braf);bm.disconnect();bq=[];if($("#scr").open)$("#scr").close();if(wl){wl.release().catch(()=>{});wl=null}$("#b-play").textContent="Tocar la base";document.querySelectorAll("#b-chart .on,#b-beats .on").forEach(e=>e.classList.remove("on"));$("#b-now").textContent="Cuatro golpes de entrada y empieza."}
+function baseStop(){if(!bt)return;clearInterval(bt);bt=0;cancelAnimationFrame(braf);bm.disconnect();bq=[];scrClose();$("#b-play").textContent="Tocar la base";document.querySelectorAll("#b-chart .on,#b-beats .on").forEach(e=>e.classList.remove("on"));$("#b-now").textContent="Cuatro golpes de entrada y empieza."}
 function baseStart(){stopAll();audio();bm=ac.createDynamicsCompressor();bm.connect(ac.destination);bnt=ac.currentTime+.12;bst=0;bt=setInterval(baseTick,25);scrOpen();baseDraw();$("#b-play").textContent="Parar"}
 $("#b-play").onclick=()=>bt?stopAll():baseStart();
 $("#b-bpm").oninput=()=>$("#b-bpmo").textContent=$("#b-bpm").value;
@@ -618,7 +633,7 @@ drawBase();
 
 /* ejercicios de la sesión */
 let openEx=null;const tempos={};
-const guide=i=>{const m=MONTHS.findIndex(m=>{const w=weekOf(day);return w>=m.w[0]&&w<m.w[1]});const [k,...b]=(PLANG[day]||MONTHG[m])[i];return{...G[k],key:k,play:G[k].play.map((p,j)=>p[0]==="met"?["met",p[1],b[j]||p[2],p[3]]:["base",p[1],b[j]||p[2],BASES[p[1]][0]])}};
+const guide=i=>{const m=MONTHS.findIndex(m=>{const w=weekOf(day);return w>=m.w[0]&&w<m.w[1]});const [k,...b]=(PLANG[day]||MONTHG[m])[i];return{...G[k],key:k,play:G[k].play.map((p,j)=>p[0]==="met"?["met",p[1],b[j]||p[2],p[3],p[4]]:["base",p[1],b[j]||p[2],BASES[p[1]][0]])}};
 const pk=(i,j)=>`${day}_${i}_${j}`;
 const bpmOf=(i,j)=>tempos[pk(i,j)]||guide(i).play[j][2];
 function player(i,p,j){const k=pk(i,j),on=playing===k;return`<div class="pl${on?" on":""}"><button class="btn" data-play="${i}_${j}">${on?"Parar":"Tocar"}</button><div><b>${esc(p[3])}</b><small data-live="${k}">${bpmOf(i,j)} bpm</small></div><button class="btn quiet" data-t="-5" data-p="${i}_${j}" aria-label="Bajar 5 bpm">−</button><button class="btn quiet" data-t="5" data-p="${i}_${j}" aria-label="Subir 5 bpm">+</button></div>`}
@@ -642,7 +657,7 @@ const paintPlay=()=>{$("#hoy").innerHTML=session()};
 function toggle(i,j){
   const k=pk(i,j);if(playing===k)return stopAll();
   const p=guide(i).play[j],b=bpmOf(i,j);stopAll();
-  if(p[0]==="met"){$("#pat").value=p[1];$("#bpm").value=b;$("#bpmo").textContent=b;metStart()}
+  if(p[0]==="met"){$("#pat").value=p[1];$("#bpm").value=b;$("#bpmo").textContent=b;metStart(p[4]==="burst")}
   else{pickBase(p[1]);$("#b-bpm").value=b;$("#b-bpmo").textContent=b;baseStart()}
   playing=k;paintPlay();
 }
