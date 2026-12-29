@@ -539,7 +539,7 @@ async function addLog(o){
 const today=()=>iso(new Date());
 // Las clases van numeradas. La clave interna (la fecha del plan original) no se enseña: la fecha prevista se calcula desde hoy.
 const SLOTS=[];for(let s=START;s<=END;s=add(s,1))if(!isRest(s))SLOTS.push(s);
-const FREE=["2026-12-30","2026-12-31"]; // días sueltos sin clase, además de domingos y REST
+const FREE=["2026-12-31"]; // días sueltos sin clase, además de domingos y REST
 const DONE0={"2026-12-27":"2026-12-27","2026-12-28":"2026-12-27","2026-12-29":"2026-12-28","2026-12-30":"2026-12-28"}; // clases hechas antes de guardar la fecha
 const doneOn=s=>(db.ses[s]||[]).length?db.fechas[s]||DONE0[s]||"":"";
 const nextSlot=()=>{let k=-1;SLOTS.forEach((s,i)=>{if((db.ses[s]||[]).length)k=i});if(k>=0&&db.ses[SLOTS[k]].length<5)return SLOTS[k];return SLOTS[Math.min(k+1,SLOTS.length-1)]};
