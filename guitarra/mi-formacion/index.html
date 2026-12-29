@@ -193,7 +193,7 @@ main[inert]{opacity:.45}
 .m-now{display:flex;align-items:center;gap:14px;min-height:64px}.m-now>b{font:700 3.6rem/1 "Barlow Condensed",sans-serif;color:var(--accent);min-width:1.6em}.m-now span{font-size:1.15rem;font-weight:600}
 #m-svg{width:100%;height:auto;max-height:52vh;background:var(--panel);border-radius:12px;display:block;touch-action:pan-y}
 .mw{fill:var(--wood)}.mb{fill:#241a12}.mf{stroke:#a99c87;stroke-width:2}.mf.nut{stroke:#efe6d5;stroke-width:5}.mi{fill:#6d5238}.mn{fill:var(--muted);font-size:12px;text-anchor:middle}.mo{fill:var(--ink);font-size:15px;text-anchor:middle}
-.ms{stroke:#cfc4b0}.ms.hit{stroke:var(--accent);filter:drop-shadow(0 0 3px var(--accent))}
+.mc{fill:var(--ink);font-size:11px;text-anchor:middle;paint-order:stroke;stroke:#241a12;stroke-width:4px}.ms{stroke:#cfc4b0}.ms.hit{stroke:var(--accent);filter:drop-shadow(0 0 3px var(--accent))}
 .sk{fill:#c98f6b;stroke:#7b4f38;stroke-width:1.5}.fo{stroke:#7b4f38}.fi{stroke:#d9a27e}.fo,.fi{fill:none;stroke-linecap:round;stroke-linejoin:round}.pk{fill:#7fb3a6;stroke:#1d3a34;stroke-width:1.5}
 #m-lh{opacity:.93}#m-lh text{font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#1b140a}.dn circle{fill:var(--accent);stroke:#1b140a;stroke-width:1.5}.up{opacity:0}
 .m-rt{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.m-rt i{font-style:normal;text-align:center;background:var(--panel);border-radius:8px;padding:6px 0;font-size:1.3rem;line-height:1.1}.m-rt i.no{color:var(--muted)}.m-rt i.on{background:var(--accent);color:#1b140a}.m-rt i.on small{color:#1b140a!important}
@@ -347,13 +347,13 @@ main[inert]{opacity:.45}
   <div class="m-now"><b id="m-ch"></b><div><span id="m-es"></span><small id="m-nx"></small></div></div>
   <svg id="m-svg" role="img" aria-label="Mástil con las dos manos"></svg>
   <div class="m-rt" id="m-rt" aria-hidden="true"></div>
-  <small>Toca el mástil para empezar o parar.</small>
+  <small>Toca el mástil para empezar o parar. <span id="m-vw"></span></small>
   <p id="m-tx"></p><p class="muted" id="m-fg"></p>
   <div class="m-row"><button class="btn quiet" id="m-prev">← Acorde</button><button class="btn" id="m-play">Tocar</button><button class="btn quiet" id="m-next">Acorde →</button></div>
   <div class="m-row"><button class="btn quiet" data-mb="-5" aria-label="Bajar 5 bpm">−</button><output id="m-bpm" data-v="80">80 bpm</output><button class="btn quiet" data-mb="5" aria-label="Subir 5 bpm">+</button></div>
   <label>Parte de la canción<select id="m-part"></select></label>
   <div class="m-ck"><label><input type="checkbox" id="m-loop">Repetir solo esta parte</label><label><input type="checkbox" id="m-gt" checked>Oír la guitarra</label></div>
-  <button class="btn quiet" id="m-flip" aria-pressed="false">Girar: 1ª cuerda arriba</button>
+  <button class="btn quiet" id="m-flip"></button>
 </div></dialog>
 <dialog id="scr" aria-label="Pantalla para tocar"><div>
   <div class="s-top"><span id="s-name"></span><span id="s-lap"></span></div>
@@ -1028,7 +1028,8 @@ const SIM=(()=>{
     for(let i=0;i<n;i++){y+=(Math.random()*2-1-y)*(pm?.3:.55);r[i]=y}
     const g=pm?.965:.9965;for(let i=0,j=0;i<L;i++){const q=(j+1)%n,v=r[j];x[i]=v;r[j]=g*(v+r[q])/2;j=q}
     return KS[k]=b}
-  let pos=-8,on=false,tm=0,nt=0,ni=0,q=[],bus,raf=0,flip=false,hit={},el;
+  let pos=-8,on=false,tm=0,nt=0,ni=0,q=[],bus,raf=0,flip=true,hit={},el;try{flip=localStorage.getItem("sbm-vista")!=="6"}catch(e){}
+  const vista=()=>{$("#m-flip").textContent=flip?"Girar: 6ª cuerda arriba":"Girar: 1ª cuerda arriba";$("#m-vw").textContent="El golpe ↓ va de la 6ª a la 1ª."};
   const bpm=()=>+$("#m-bpm").dataset.v,e8=()=>30/bpm();
   function sound(i,t){const s=strokeAt(i);if(!s||!$("#m-gt").checked)return;const sh=shapeAt(i),st=[];for(let c=s.hi;c>=s.lo;c--)st.push(c);if(!s.d)st.reverse();
     st.forEach((c,j)=>{const o=ac.createBufferSource(),g=ac.createGain(),a=t+j*.011,d=Math.max(.09,s.dur*e8());o.buffer=pluck(TUN[c]+fretOf(sh,c),s.pm);const v=s.v*(s.hi===s.lo?.75:.3);g.gain.setValueAtTime(v,a);g.gain.setValueAtTime(v,a+d*.85);g.gain.exponentialRampToValueAtTime(.001,a+d+.08);o.connect(g).connect(bus);o.start(a);o.stop(a+d+.1)})}
@@ -1055,13 +1056,13 @@ const SIM=(()=>{
     for(let f=0;f<=9;f++)h+=`<line class="mf${f?"":" nut"}" data-f x1="${X(f)}" x2="${X(f)}"/>`;
     for(const f of [3,5,7,9])h+=`<circle class="mi" cx="${(X(f)+X(f-1))/2}" r="5"/>`;
     for(let f=1;f<=9;f++)h+=`<text class="mn" data-n x="${(X(f)+X(f-1))/2}">${f}</text>`;
-    for(let s=6;s>0;s--)h+=`<line class="ms" data-s="${s}" x1="${X0}" x2="400" stroke-width="${.9+s*.32}"/><text class="mo" data-o="${s}" x="13"></text>`;
+    for(let s=6;s>0;s--)h+=`<line class="ms" data-s="${s}" x1="${X0}" x2="400" stroke-width="${.9+s*.32}"/><text class="mo" data-o="${s}" x="13"></text><text class="mc" data-c="${s}" x="309">${s}ª</text>`;
     h+=`<g id="m-lh"><path class="sk" id="m-arm"/><ellipse class="sk" id="m-palm" rx="50" ry="36"/>${[4,3,2,1].map(d=>`<path class="fo" data-fo="${d}" stroke-width="${WD[d]+3}"/><path class="fi" data-fi="${d}" stroke-width="${WD[d]}"/>`).join("")}${[1,2,3,4].map(d=>`<g data-d="${d}"><circle r="9.5"/><text>${d}</text></g>`).join("")}</g>
       <g id="m-rh"><path class="sk" d="M34-40 118-104 146-66 62-14Z"/><ellipse class="sk" cx="42" cy="-30" rx="27" ry="21"/><path class="fo" d="M44-42Q22-36 6-10" stroke-width="19"/><path class="fi" d="M44-42Q22-36 6-10" stroke-width="16"/><path class="pk" d="M-7-12Q4-19 13-9L1 11Z"/><path class="fo" d="M50-16Q28-4 9-5" stroke-width="18"/><path class="fi" d="M50-16Q28-4 9-5" stroke-width="15"/></g>`;
     el.innerHTML=h;place()}
   function place(){el.setAttribute("viewBox",flip?"0 -140 400 354":"0 -34 400 354");el.querySelectorAll(".mw,.mb").forEach(r=>r.setAttribute("y",32));
     el.querySelectorAll("[data-f]").forEach(l=>{l.setAttribute("y1",32);l.setAttribute("y2",148)});el.querySelectorAll(".mi").forEach(c=>c.setAttribute("cy",90));
-    el.querySelectorAll("[data-n]").forEach(t=>t.setAttribute("y",flip?164:26));el.querySelectorAll("[data-s]").forEach(l=>{const y=sy(Y(+l.dataset.s));l.setAttribute("y1",y);l.setAttribute("y2",y)});el.querySelectorAll("[data-o]").forEach(t=>t.setAttribute("y",sy(Y(+t.dataset.o))+5))}
+    el.querySelectorAll("[data-n]").forEach(t=>t.setAttribute("y",flip?164:26));el.querySelectorAll("[data-s]").forEach(l=>{const y=sy(Y(+l.dataset.s));l.setAttribute("y1",y);l.setAttribute("y2",y)});el.querySelectorAll("[data-o]").forEach(t=>t.setAttribute("y",sy(Y(+t.dataset.o))+5));el.querySelectorAll("[data-c]").forEach(t=>t.setAttribute("y",sy(Y(+t.dataset.c))+4))}
   const pickY=(i,end)=>{const s=strokeAt(i);if(!s)return null;const a=Y(s.hi)-13,b=Y(s.lo)+13;return s.d===!end||(!s.d&&end)?(s.d?a:a):b};
   const ends=s=>{const a=Y(s.hi)-13,b=Y(s.lo)+13;return s.d?[a,b]:[b,a]};
   let last="";
@@ -1091,10 +1092,10 @@ const SIM=(()=>{
   function step(d){pause();let b=Math.floor(pos/8)*8;const k=shapeAt(Math.floor(pos)).k;
     if(partAt(pos).m==="solo"){const p=P[5],l=SOLO.map(s=>s[0]+p.a),x=d>0?l.find(v=>v>pos):[...l].reverse().find(v=>v<pos);if(x!=null){pos=x;last="";draw();return}b=d>0?p.b-8:p.a}
     do b+=8*d;while(b>=0&&b<N&&shapeAt(b).k===k);if(d<0)while(b-8>=0&&shapeAt(b-8).k===shapeAt(b).k&&partAt(b-8)===partAt(b))b-=8;pos=Math.max(0,Math.min(N-8,b));last="";draw()}
-  function open(){stopAll();pos=0;cnt=0;last="";build();$("#m-part").innerHTML=P.map((p,i)=>`<option value="${i}">${p.n}</option>`).join("");$("#sim").showModal();draw();$("#sim").scrollTop=0}
+  function open(){stopAll();pos=0;cnt=0;last="";build();vista();$("#m-part").innerHTML=P.map((p,i)=>`<option value="${i}">${p.n}</option>`).join("");$("#sim").showModal();draw();$("#sim").scrollTop=0}
   $("#m-play").onclick=()=>{if(on)pause();else{play();$("#sim").scrollTop=0}};$("#m-svg").onclick=()=>on?pause():play();$("#m-prev").onclick=()=>step(-1);$("#m-next").onclick=()=>step(1);
   $("#m-part").onchange=e=>{const w=on;pause();pos=P[+e.target.value].a;last="";draw();e.target.blur();if(w)play()};
-  $("#m-flip").onclick=()=>{flip=!flip;$("#m-flip").setAttribute("aria-pressed",flip);place();last="";draw()};
+  $("#m-flip").onclick=()=>{flip=!flip;try{localStorage.setItem("sbm-vista",flip?"1":"6")}catch(e){}vista();place();last="";draw();$("#sim").scrollTop=0};
   $("#m-close").onclick=()=>$("#sim").close();$("#sim").addEventListener("close",pause);
   document.querySelectorAll("[data-mb]").forEach(b=>b.onclick=()=>{const v=Math.max(50,Math.min(120,bpm()+ +b.dataset.mb));$("#m-bpm").dataset.v=v;$("#m-bpm").textContent=v+" bpm"});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
