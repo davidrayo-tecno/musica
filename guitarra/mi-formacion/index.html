@@ -238,6 +238,11 @@ main[inert]{opacity:.45}
 <section class="view" id="plan" role="tabpanel" aria-labelledby="t-plan">
   <h2>Primer trimestre</h2><p>Del 27 de diciembre al 31 de marzo: 81 clases, seis por semana y un día libre. Cada clase tiene su número y su fecha prevista. Si te adelantas o te saltas un día, las fechas que faltan se recalculan solas. Meta: tres canciones completas.</p>
   <div id="months"></div>
+  <h2 class="sub">Repertorio de 2027: rock clásico</h2>
+  <p>Rumbo: una banda de versiones de los 70, 80 y 90. Diez canciones este año.</p>
+  <ul class="weeks" id="reper"></ul>
+  <p><b>Una canción está lista cuando cumple las cinco:</b></p>
+  <ul><li>Entera, a su tempo original y de memoria</li><li>Tres veces seguidas sin parar, en días distintos</li><li>Con principio y final claros</li><li>Con su sonido preparado en la Headrush</li><li>Un mes después sale a la primera</li></ul>
   <h2 class="sub">Hoja de ruta</h2><ul class="weeks" id="years"></ul>
   <h2 class="sub">En diciembre de 2031 quiero</h2>
   <ul><li>Tocar en un grupo y actuar en directo</li><li>Tocar solos de elevada dificultad técnica</li><li>Improvisar solos melódicos sobre distintas progresiones</li><li>Moverme con soltura por todo el mástil</li><li>Comprender la armonía de las canciones</li><li>Dominar la guitarra rítmica en diferentes estilos</li><li>No depender de tablaturas ni tutoriales</li></ul>
@@ -339,6 +344,7 @@ const MONTHS=[
  {name:"Mes 3: aplicación musical",goal:"Aplicar lo aprendido a progresiones y canciones completas.",w:[8,13],a:{"Mástil":"Conexión de zonas estudiadas","Tríadas":"Conducción de voces","Arpegios":"Seguimiento de cambios de acordes","Armonía":"Progresiones I-IV-V e I-V-vi-IV","Ritmo":"Combinación de figuras y tresillos","Técnica":"Bending afinado y vibrato básico","Oído":"Reconocer la tónica","Improvisación":"Fraseo sobre progresiones","Repertorio":"Zombie"},
   links:[["triadas-en-el-mastil","Tríadas en el mástil"],["triadas-backing-tracks","Tríadas sobre backing tracks"],["arpegios-i-iv-v","Arpegios I, IV y V por zonas"],["its-a-heartache","It's a Heartache"]]}];
 const YEARS=[["2027","Fundamentos: mástil, tríadas, ritmo, técnica básica, repertorio e iniciación a la improvisación"],["2028","Consolidación: arpegios, CAGED, séptimas, conexión de escalas y práctica en grupo"],["2029","Desarrollo instrumental: fraseo avanzado, técnica solista, armonía aplicada y versatilidad"],["2030","Identidad musical: creatividad, composición, improvisación avanzada y actuaciones"],["2031","Autonomía: aprender, interpretar, crear e improvisar de forma independiente"]];
+const REPER=[["Ene-mar","Stand by Me. Have You Ever Seen the Rain, Creedence. Zombie, The Cranberries"],["Abr-jun","Knockin' on Heaven's Door, Bob Dylan. Eye in the Sky, Alan Parsons Project. Every Breath You Take, The Police"],["Jul-sep","Come As You Are, Nirvana. Smoke on the Water, Deep Purple. Highway to Hell, AC/DC"],["Oct-dic","Sweet Home Alabama, Lynyrd Skynyrd. Y repaso de las diez seguidas, como en un concierto"]];
 const BL=[["Técnica",10],["Mástil y armonía",20],["Ritmo y repertorio",15],["Oído musical",5],["Improvisación",10]];
 // Sesiones detalladas: fecha → [título, objetivo, [5 bloques], criterio]
 const SES={
@@ -751,6 +757,7 @@ function render(){
 
   const open=[...document.querySelectorAll("#months details")].map(d=>d.open),cm=MONTHS.findIndex(m=>cw>=m.w[0]&&cw<m.w[1]);
   $("#months").innerHTML=MONTHS.map((m,i)=>`<details${(open.length?open[i]:i===Math.max(0,cm))?" open":""}><summary>${m.name}<small>${m.goal}</small></summary><div><ul class="weeks">${WEEKS.slice(...m.w).map((w,k)=>`<li class="${m.w[0]+k===cw?"now":""}"><span>${w[0]}</span>${w[1]}</li>`).join("")}</ul><dl>${Object.entries(m.a).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><b>Materiales de mi mesa</b><div class="links">${m.links.map(([u,t])=>`<a href="${SITE}${u}/">${esc(t)}</a>`).join("")}</div></div></details>`).join("");
+  $("#reper").innerHTML=REPER.map(([y,t])=>`<li><b>${y}</b>${t}</li>`).join("");
   $("#years").innerHTML=YEARS.map(([y,t])=>`<li><b>${y}</b>${t}</li>`).join("");
 
   const mon=add(today(),-((new Date().getDay()+6)%7)),days=[...Array(cw===0?8:7)].map((_,i)=>add(cw>=0&&cw<12?weekStart(cw):mon,i));
